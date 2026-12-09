@@ -1,0 +1,20 @@
+2820 blocks
+
+ISOLINUX 6.04   Copyright (C) 1994-2015 H. Peter Anvin et al
+Loading /linux... ok
+Loading /initrd.xz...ok
+booting system configuration /nix/store/8qs08g09sxyc5r0dy3kmkdvs4lrr90m8-nixos-system-nixos-26.05.15577.02c2b5b48355
+running activation script...
+appliance# sh /root/probe
+[0m[Knix (Nix) 2.28.3
+[K[0m[K[K[35;1mwarning:[0m you don't have Internet access; disabling some network-dependent features[0m
+[K[K[0m[Kcopying '/root/builder' to the store[0m[K[0m[K[[32;1m0[0m/1 built] [0m[K[[34;1m1[0m/[32;1m0[0m/1 built] [0m[K[[32;1m1[0m built] building [1mguest-hello[0m[0m[K[K[0m[K[K[35;1mwarning:[0m you don't have Internet access; disabling some network-dependent features[0m
+[K/nix/store/5hb3c5wbd0g1zcmwjl03gbiq4lj0pdlh-guest-hello
+[K[0m[K[KNIX_OK_42
+poweroff
+appliance# poweroff
+appliance# The system is going down NOW!
+Sent SIGTERM to all processes
+Sent SIGKILL to all processes
+Requesting system poweroff
+[   15.440998] reboot: Power down

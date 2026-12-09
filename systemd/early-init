@@ -1,0 +1,26 @@
+#!/bin/busybox sh
+set -eu
+export PATH=/bin
+mount -t devtmpfs devtmpfs /dev
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+i=0
+while [ ! -b /dev/vda2 ]; do i=$((i+1)); [ "$i" -lt 100 ] || exit 1; sleep 0.1; done
+mount -t tmpfs tmpfs /new
+mkdir -p /new/root /new/nix/store /new/run /new/dev /new/proc /new/sys /new/etc /new/bin /new/.rw-etc/upper /new/.rw-etc/work
+mount -t squashfs -o ro,nosuid,nodev /dev/vda2 /new/nix/store
+mount -t tmpfs tmpfs /new/run
+mkdir -p /new/run/nixos-etc-metadata
+mount -t erofs -o loop,ro /new/nix/store/c08ylsdvsj15scaxgs98kbxmm9jrq6mq-etc-metadata.erofs /new/run/nixos-etc-metadata
+mount -t overlay -o lowerdir=/new/run/nixos-etc-metadata::/new/nix/store/h1rg333ik8g70y9xbxcvv5drab5b3lhy-etc-lowerdir,upperdir=/new/.rw-etc/upper,workdir=/new/.rw-etc/work,redirect_dir=on,metacopy=on overlay /new/etc
+cat >/new/start <<'START'
+#!/nix/store/9g53s4a9kv7k5xbfjhyaxjymgw62di6r-bash-interactive-5.3p9/bin/bash
+set -e
+export IN_NIXOS_SYSTEMD_STAGE1=true
+/nix/store/8qs08g09sxyc5r0dy3kmkdvs4lrr90m8-nixos-system-nixos-26.05.15577.02c2b5b48355/prepare-root
+unset IN_NIXOS_SYSTEMD_STAGE1
+exec /run/current-system/systemd/lib/systemd/systemd
+START
+chmod 755 /new/start
+for fs in dev proc sys; do mount -o move "/$fs" "/new/$fs"; done
+exec switch_root /new /start

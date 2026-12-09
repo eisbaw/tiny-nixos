@@ -1,0 +1,18 @@
+
+ISOLINUX 6.04   Copyright (C) 1994-2015 H. Peter Anvin et al
+Loading /linux... ok
+Loading /initrd.xz...ok
+appliance# test "$(id -u)" = 0 && test "$(readlink /proc/1/exe)" = /bin/busybox 
+&& test "$(tr '\000' ' ' </proc/1/cmdline)" = '/bin/busybox init ' && test ! -e 
+/nix/store && echo $$ >/run/first-shell && printf 'PASS_%d\n' 1
+PASS_1
+appliance# exit
+appliance# test "$$" != "$(cat /run/first-shell)" && printf 'PASS_%d\n' 2
+PASS_2
+poweroff
+appliance# poweroff
+The system is going down NOW!
+Sent SIGTERM to all processes
+appliance# Sent SIGKILL to all processes
+Requesting system poweroff
+[    4.417183] reboot: Power down

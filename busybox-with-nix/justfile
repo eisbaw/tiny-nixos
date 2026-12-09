@@ -1,0 +1,35 @@
+# Recipes for the busybox-with-nix image; also loaded as module `busybox-with-nix` by the root justfile.
+
+# Guest RAM in MiB used by `run`.
+memory := "128"
+
+# List available recipes.
+default:
+    @just --list
+
+# Build the disk image into ./result.
+[group('build')]
+build:
+    nix-build -o result
+
+# Print the size of the built disk image.
+[group('build')]
+size: build
+    @stat -L -c %s result | awk '{ printf "busybox-with-nix: %d bytes (%.3f MiB)\n", $1, $1 / 1048576 }'
+
+# Remove the ./result symlink.
+[group('build')]
+clean:
+    rm -f result
+
+# Boot the image under QEMU (TCG) and run the automated serial-console probe.
+[group('test')]
+check:
+    nix-build -E '(import ./. {}).check' --no-out-link
+
+# Boot the image interactively on the serial console (Ctrl-A X quits).
+[group('run')]
+run: build
+    "$(nix-build --no-out-link -E '(import (import ./pin.nix) {}).qemu')/bin/qemu-system-x86_64" \
+      -accel tcg -cpu max -m {{memory}} -display none -serial mon:stdio -nic none \
+      -drive file=result,format=raw,if=virtio,readonly=on

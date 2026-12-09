@@ -1,0 +1,22 @@
+
+ISOLINUX 6.04   Copyright (C) 1994-2015 H. Peter Anvin et al
+Loading /linux... ok
+Loading /initrd.xz...ok
+booting system configuration /nix/store/8qs08g09sxyc5r0dy3kmkdvs4lrr90m8-nixos-system-nixos-26.05.15577.02c2b5b48355
+running activation script...
+appliance# test "$(id -u)" = 0 && test "$(readlink /proc/1/exe)" = /bin/busybox 
+&& test "$(tr '\000' ' ' </proc/1/cmdline)" = '/bin/busybox init ' && test -x /r
+un/current-system/activate && test "$(readlink /run/current-system)" = "$(readli
+nk /run/booted-system)" && test -L /usr/bin/env && test -L /bin/sh && . /etc/os-
+release && test "$ID $VERSION_ID" = 'nixos 26.05' && grep -q ' /nix/store squash
+fs ro,' /proc/mounts && echo $$ >/run/first-shell && printf 'PASS_%d\n' 1
+PASS_1
+appliance# exit
+appliance# test "$$" != "$(cat /run/first-shell)" && printf 'PASS_%d\n' 2
+PASS_2
+poweroffappliance# poweroff
+The system is going down NOW!
+Sent SIGTERM to all processes
+appliance# Sent SIGKILL to all processes
+Requesting system poweroff
+[    6.373260] reboot: Power down

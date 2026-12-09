@@ -1,0 +1,10 @@
+set -eu
+nix --version
+test "$(nix eval --expr '6 * 7')" = 42
+out=$(nix build --offline --impure --no-link --print-out-paths -f /root/demo.nix)
+test "$("$out/bin/hello")" = built-in-guest
+nix-store --verify-path "$out"
+nix path-info -r "$out"
+nix profile install --offline --impure -f /root/demo.nix
+test "$(/root/.nix-profile/bin/hello)" = built-in-guest
+printf 'NIX_OK_%d\n' 42

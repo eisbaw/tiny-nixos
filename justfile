@@ -1,0 +1,35 @@
+# Tiny NixOS images. Run recipes inside `nix develop`, which provides just and QEMU.
+# Each variant folder's justfile is a module: `just systemd-slim build`, `just busybox-with-nix check`, ...
+
+mod systemd
+mod systemd-slim
+mod busybox-activation
+mod busybox-initramfs
+mod busybox-with-nix
+
+variants := "systemd systemd-slim busybox-activation busybox-initramfs busybox-with-nix"
+
+# List recipes, including every variant module.
+default:
+    @just --list --list-submodules
+
+# Build all images into ./result/<variant>.img.
+[group('build')]
+build:
+    nix build .#default
+
+# Print the size of every image.
+[group('build')]
+sizes: build
+    @for v in {{variants}}; do stat -L -c "%s $v" result/$v.img; done \
+      | awk '{ printf "%-20s %10d bytes %8.3f MiB\n", $2, $1, $1 / 1048576 }'
+
+# Remove ./result symlinks here and in every variant folder.
+[group('build')]
+clean:
+    rm -f result */result
+
+# Boot every image under QEMU and run its probe (nix flake check).
+[group('test')]
+check:
+    nix flake check -L
