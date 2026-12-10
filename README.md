@@ -25,6 +25,36 @@ The `-nix` images carry the pinned Nix 2.34.9, built without the S3/AWS store an
 
 Each `-nix` check boots its image twice. The first boot runs the base variant's probe. In the second, the unprivileged `nobody` user builds a derivation through the daemon. That derivation fails if it is not sandboxed. The second boot then verifies store contents, collects garbage and rebuilds.
 
+## nix-tiny size history
+
+Disk bytes after each committed step of [nix-tiny](nix-tiny/); details, trade-offs and experiments that weren't kept are in its [README](nix-tiny/README.md). Each step passed `check.py` and `check-nix.py`; the networked steps also passed an HTTPS/substitution test against cache.nixos.org.
+
+| # | Change | Disk bytes | Δ bytes | hyp |
+|---:|---|---:|---:|---|
+| 0 | Start: copy of busybox-initramfs-nix (dynamic Nix 2.34.9 projection, ISO9660 + ISOLINUX) | 19,787,776 | | |
+| 1 | Static musl Nix from `pkgsStatic`, `strip --strip-all`, `nuke-refs`; embedded sandbox shell replaces busybox-sandbox-shell | 15,241,216 | −4,546,560 | H-90bf138a |
+| 2 | Trimmed kernel (savedefconfig, rounds 1–3: 2,909,184 → 1,745,920 B bzImage) | 14,192,640 | −1,048,576 | H-f417a09f |
+| 3 | MBR + FAT12 + SYSLINUX instead of ISO9660 (no cylinder padding) | 13,764,096 | −428,544 | H-797192aa |
+| 4 | BusyBox from allnoconfig with 75 applets (1,414,352 → 444,432 B) | 13,265,408 | −498,688 | H-8a6ff635 |
+| 5 | Nix without AWS, meson `minsize`, `-ffunction-sections -fdata-sections`, `--gc-sections` | 10,054,144 | −3,211,264 | H-ae097ec1 |
+| 6 | Kernel rounds 4–5 (EXPERT trims, printk off) | 9,917,952 | −136,192 | H-f417a09f |
+| 7 | Dependency diet: curl without optional protocols/compressors, libarchive without XAR, no libcpuid | 9,419,264 | −498,688 | H-baeb2c5e |
+| 8 | 440-byte custom MBR loader (`source/mbr.asm`) loads raw kernel + initrd sectors; no FAT/SYSLINUX | 9,158,144 | −261,120 | H-ccddd6c5 |
+| 9 | All static C dependencies built with `-Os -ffunction-sections -fdata-sections` (section GC now reaches into them); curl without TLS | 7,491,072 | −1,667,072 | H-87d0e1d7 |
+| 10 | No OpenSSL users besides Nix's own MD5/SHA (libgit2 without HTTPS/SSH, libarchive `--without-openssl`) | 6,143,488 | −1,347,584 | H-bb339919 |
+| 11 | No embedded sandbox shell; system BusyBox mapped to `/bin/sh` in the sandbox | 6,036,992 | −106,496 | H-f774e342 |
+| 12 | Kernel round 6 (no Intel MEI, perf PMU drivers, kernel crypto manager, …): bzImage 1,541,120 B | 5,967,360 | −69,632 | H-f417a09f |
+| 13 | Nix patch: drop the Brotli sinks, so no libbrotli at all | 5,697,024 | −270,336 | H-1f98b8df |
+| 14 | Minimal SQLite (no FTS/RTREE/JSON/…, extension loading off) | 5,500,416 | −196,608 | H-15672739 |
+| 15 | Kernel without IPv4 (+ Nix sandbox patch), curl protocol trim | 5,258,752 | −241,664 | H-0cbcabcd |
+| 16 | **Requirement change:** IPv4/TCP back in, virtio-net, DHCP, curl with OpenSSL TLS, CA bundle, default substituter; no-IPv4 patch reverted | 6,998,016 | +1,739,264 | |
+| 17 | curl TLS via mbedTLS instead of OpenSSL (Nix xz 4,931,880 → 3,837,120 B) | 5,875,712 | −1,122,304 | H-9cf4c5e1 |
+| 18 | mbedTLS trimmed to a TLS 1.2/1.3 client (no server, DTLS, PSK/DHE, legacy ciphers, rare curves, error strings) | 5,793,792 | −81,920 | H-f77d5af0 |
+| 19 | nixpkgs hardening flags off for Nix and its C deps (stack protector, fortify3, zero-call-used-regs, PIC, ...) | 5,687,296 | −106,496 | H-3caad714 |
+| 20 | No unwind tables in leaf C libraries that never call back into Nix (zstd, xz, zlib, openssl digests, mbedtls, …) | **5,666,816** | −20,480 | H-25ce91b3 |
+
+Overall the image went from 19,787,776 to 5,666,816 bytes, 71.4% smaller.
+
 ## Usage
 
 Requires Nix with flakes on x86-64 Linux.
