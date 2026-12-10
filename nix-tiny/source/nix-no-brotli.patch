@@ -1,0 +1,165 @@
+diff -ru a/src/libutil/compression.cc b/src/libutil/compression.cc
+--- a/src/libutil/compression.cc	2026-12-10 07:15:45.287640957 +0100
++++ b/src/libutil/compression.cc	2026-12-10 07:15:45.407404366 +0100
+@@ -9,8 +9,6 @@
+ #include <cstdio>
+ #include <cstring>
+ 
+-#include <brotli/decode.h>
+-#include <brotli/encode.h>
+ 
+ namespace nix {
+ 
+@@ -190,55 +188,6 @@
+     }
+ };
+ 
+-struct BrotliDecompressionSink : ChunkedCompressionSink
+-{
+-    Sink & nextSink;
+-    BrotliDecoderState * state;
+-    bool finished = false;
+-
+-    BrotliDecompressionSink(Sink & nextSink)
+-        : nextSink(nextSink)
+-    {
+-        state = BrotliDecoderCreateInstance(nullptr, nullptr, nullptr);
+-        if (!state)
+-            throw CompressionError("unable to initialize brotli decoder");
+-    }
+-
+-    ~BrotliDecompressionSink()
+-    {
+-        BrotliDecoderDestroyInstance(state);
+-    }
+-
+-    void finish() override
+-    {
+-        flush();
+-        writeInternal({});
+-    }
+-
+-    void writeInternal(std::string_view data) override
+-    {
+-        auto next_in = (const uint8_t *) data.data();
+-        size_t avail_in = data.size();
+-        uint8_t * next_out = outbuf;
+-        size_t avail_out = sizeof(outbuf);
+-
+-        while (!finished && (!data.data() || avail_in)) {
+-            checkInterrupt();
+-
+-            if (!BrotliDecoderDecompressStream(state, &avail_in, &next_in, &avail_out, &next_out, nullptr))
+-                throw CompressionError("error while decompressing brotli file");
+-
+-            if (avail_out < sizeof(outbuf) || avail_in == 0) {
+-                nextSink({(char *) outbuf, sizeof(outbuf) - avail_out});
+-                next_out = outbuf;
+-                avail_out = sizeof(outbuf);
+-            }
+-
+-            finished = BrotliDecoderIsFinished(state);
+-        }
+-    }
+-};
+-
+ std::string decompress(const std::string & method, std::string_view in)
+ {
+     StringSink ssink;
+@@ -253,7 +202,7 @@
+     if (method == "none" || method == "" || method == "identity")
+         return std::make_unique<NoneSink>(nextSink);
+     else if (method == "br")
+-        return std::make_unique<BrotliDecompressionSink>(nextSink);
++        throw UnimplementedError("brotli decompression is not available in this Nix build");
+     else
+         return sourceToSink([method, &nextSink](Source & source) {
+             auto decompressionSource = std::make_unique<ArchiveDecompressionSource>(source, method);
+@@ -261,70 +210,13 @@
+         });
+ }
+ 
+-struct BrotliCompressionSink : ChunkedCompressionSink
+-{
+-    Sink & nextSink;
+-    uint8_t outbuf[BUFSIZ];
+-    BrotliEncoderState * state;
+-    bool finished = false;
+-
+-    BrotliCompressionSink(Sink & nextSink)
+-        : nextSink(nextSink)
+-    {
+-        state = BrotliEncoderCreateInstance(nullptr, nullptr, nullptr);
+-        if (!state)
+-            throw CompressionError("unable to initialise brotli encoder");
+-    }
+-
+-    ~BrotliCompressionSink()
+-    {
+-        BrotliEncoderDestroyInstance(state);
+-    }
+-
+-    void finish() override
+-    {
+-        flush();
+-        writeInternal({});
+-    }
+-
+-    void writeInternal(std::string_view data) override
+-    {
+-        auto next_in = (const uint8_t *) data.data();
+-        size_t avail_in = data.size();
+-        uint8_t * next_out = outbuf;
+-        size_t avail_out = sizeof(outbuf);
+-
+-        while (!finished && (!data.data() || avail_in)) {
+-            checkInterrupt();
+-
+-            if (!BrotliEncoderCompressStream(
+-                    state,
+-                    data.data() ? BROTLI_OPERATION_PROCESS : BROTLI_OPERATION_FINISH,
+-                    &avail_in,
+-                    &next_in,
+-                    &avail_out,
+-                    &next_out,
+-                    nullptr))
+-                throw CompressionError("error while compressing brotli compression");
+-
+-            if (avail_out < sizeof(outbuf) || avail_in == 0) {
+-                nextSink({(const char *) outbuf, sizeof(outbuf) - avail_out});
+-                next_out = outbuf;
+-                avail_out = sizeof(outbuf);
+-            }
+-
+-            finished = BrotliEncoderIsFinished(state);
+-        }
+-    }
+-};
+-
+ ref<CompressionSink> makeCompressionSink(CompressionAlgo method, Sink & nextSink, const bool parallel, int level)
+ {
+     switch (method) {
+     case CompressionAlgo::none:
+         return make_ref<NoneSink>(nextSink);
+     case CompressionAlgo::brotli:
+-        return make_ref<BrotliCompressionSink>(nextSink);
++        throw UnimplementedError("brotli compression is not available in this Nix build");
+         /* Everything else is supported via libarchive. */
+ #define NIX_DEF_LA_ALGO_CASE(algo) case CompressionAlgo::algo:
+         NIX_FOR_EACH_LA_ALGO(NIX_DEF_LA_ALGO_CASE)
+diff -ru a/src/libutil/meson.build b/src/libutil/meson.build
+--- a/src/libutil/meson.build	2026-12-10 07:15:45.321176615 +0100
++++ b/src/libutil/meson.build	2026-12-10 07:15:45.407907374 +0100
+@@ -94,12 +94,6 @@
+ sodium = dependency('libsodium', 'sodium')
+ deps_private += sodium
+ 
+-brotli = [
+-  dependency('libbrotlicommon'),
+-  dependency('libbrotlidec'),
+-  dependency('libbrotlienc'),
+-]
+-deps_private += brotli
+ 
+ cpuid_required = get_option('cpuid')
+ if host_machine.cpu_family() != 'x86_64' and cpuid_required.enabled()
