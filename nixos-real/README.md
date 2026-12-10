@@ -1,0 +1,105 @@
+# Minimal, rebuildable NixOS VM
+
+A **521,142,272-byte (497 MiB) raw BIOS VM disk**, with a **281,783,400-byte (268.7 MiB) uncompressed system closure** at the current tested checkpoint. This is a real NixOS installation on writable ext4, not an ISO or a pruned store projection. It has NixOS activation, a system profile, a boot menu with generations, `nix-shell`, sandboxed builds, switching and rollback.
+
+The root filesystem and disk are **not compressed**. The initrd is xz-compressed, which is allowed in this experiment. Free space and ext4 overhead are included in the raw disk size; source downloads and compiler toolchains are separate costs. These figures are not comparable to the other variants' compressed squashfs sizes.
+
+## Build and use
+
+From this folder, inside the repository's `nix develop` shell:
+
+```sh
+just build                  # ./result is the immutable build output
+just size
+just run                    # creates and retains writable ./disk.img; Ctrl-A X quits
+just check                  # offline three-boot regression test
+just check online=true      # networked test, disposable disk, 2 GiB RAM
+```
+
+`just run` uses virtio networking with QEMU user-mode NAT and 1 GiB RAM. The serial console logs in as root without a password: this is an experimental VM, not a hardened production configuration. There is no SSH client or server.
+
+The editable configuration is installed in `/etc/nixos`. For a local rebuild, first make room for nixpkgs and build tools. The base image has enough free space for the small generation used by the offline test, **not** a complete development toolchain. On the host, with QEMU stopped:
+
+```sh
+truncate -s +4G disk.img
+```
+
+Then in the guest:
+
+```sh
+echo ',+' | sfdisk --no-reread --no-tell-kernel -N 1 /dev/vda
+partx -u /dev/vda
+resize2fs /dev/vda1
+nix-channel --add https://releases.nixos.org/nixos/26.05/nixos-26.05.15577.02c2b5b48355 nixos
+nix-channel --update
+nix-shell -p hello --run hello
+# Edit /etc/nixos/configuration.nix, then:
+nixos-rebuild switch
+nixos-rebuild list-generations
+nixos-rebuild switch --rollback
+```
+
+Alternatively, build a system on the host and deliver its closure through a binary cache; the guest can install it with `nixos-rebuild switch --no-reexec --store-path /nix/store/…-nixos-system-…`. `--no-reexec` is necessary without a channel because the pinned rebuild tool otherwise tries to rebuild itself from `<nixpkgs/nixos>`, even with `--store-path` or `--rollback`.
+
+A manual in-guest rebuild on the earlier 624,951,296-byte checkpoint succeeded in 98 seconds after installing the channel. The final smaller image's complete networked `nix-shell -p`/local-rebuild regression remains to be run; the offline `nix-shell` smoke test already passes.
+
+## What is retained
+
+- NixOS's normal system closure and store hashes: no installed store paths are altered or pruned.
+- Writable ext4 `/`, persistent Nix database and system generations.
+- NixOS's extlinux generation builder, plus a small syslinux BIOS installer.
+- Static, stripped, LTO Nix from `nix-tiny`, with systemd daemon units and a BusyBox sandbox shell.
+- systemd PID 1, journald, udev, login, PAM/security wrappers, DHCP and IP routing.
+- NixOS's perlless profile: userborn and an editable, persistent `/etc` overlay.
+- The pinned kernel, with built-in virtio block/network, ext4 and the features NixOS needs.
+
+Optional systemd subsystems, SSH, X11 integration, hardware vendor tables, archive/FUSE population in e2fsprogs and some default PATH utilities are omitted. Packages explicitly added through `environment.systemPackages` are still installed; the configuration does not force away future package additions.
+
+## Measurements
+
+Every retained step below passed the three-boot build/switch/rollback test. Later steps also passed the offline `nix-shell --pure` smoke test.
+
+| Checkpoint | Raw disk bytes |
+|---|---:|
+| Stock minimal NixOS, stock kernel and GRUB | 1,494,220,800 |
+| Minimal Python for rebuild, extlinux, optional tools off | 1,209,008,128 |
+| Small kernel and perlless profile | 837,812,224 |
+| Nix without ICU | 795,869,184 |
+| Global slim systemd | 721,420,288 |
+| dbus uses the same systemd | 692,060,160 |
+| xz initrd | 689,963,008 |
+| Retain rebuilt packages' man outputs to avoid recompiling them in the guest | 708,837,376 |
+| Static Nix from nix-tiny | 660,602,880 |
+| No OpenSSH client | 649,068,544 |
+| systemdMinimal flags, with NixOS-required features retained | 624,951,296 |
+| Minimal util-linux and no lastlog | 602,931,200 |
+| No dbus X11 / su X-auth | 592,445,440 |
+| No hardware database | 567,279,616 |
+| No initrd bsod/qrencode | 567,279,616 |
+| Lean coreutils | 552,599,552 |
+| Optional PATH tools and locale archive removed | 527,433,728 |
+| e2fsprogs without archive/FUSE support | **521,142,272** |
+
+Removing bsod saved 120,784 closure bytes but did not cross a raw-image rounding boundary. Do not interpret raw disk reductions as equal to NAR reductions: ext4 allocation, inode budgeting and boot copies contribute too.
+
+Hypotheses, procedures, failures and judgments are tracked with [`hyp`](../hyp/): start with `hyp show H-8722a365` or `hyp list --tag nixos-real`. Unimplemented possibilities are not reported as measured wins. The siraben [ISO minimization gist](https://gist.github.com/siraben/a8fce9912891d85e1ec3cf74081ba4f6) supplied useful dependency trims, but its no-Nix/no-switch/no-network ISO is not our acceptance target or size benchmark.
+
+## Tests and open experiments
+
+`check.py` boots a disposable writable image three times. It verifies store contents, a non-root sandboxed daemon build, an offline pure `nix-shell` using a cache dependency, switching to a system that adds `hello`, the generation menu, rebooting into that system, rollback and rebooting into generation 1. Its optional online mode also installs the pinned channel, runs `nix-shell -p hello`, rebuilds edited configuration and boots the locally built generation.
+
+`nix-build --arg musl true` is **experimental**, not a tested release image. It evaluates NixOS with a genuine musl target platform and a derivation-level full-strip overlay; merely changing `hostPlatform` inside `pkgs.nixos` would leave the original glibc package set in place. Cross-package build/test failures currently prevent a working musl image. No tests are disabled to conceal those failures. `hyp show H-e517804e` records the details.
+
+Further possibilities include tighter ext4 sizing, full stripping and eliminating additional unused library dependencies. Keep the required shell/build/switch/boot behavior as the gate for each change.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `configuration.nix` | NixOS configuration and package reductions; ships editable copies of its sources |
+| `default.nix` | Native NixOS disk builder, generation-2 test cache and check derivation |
+| `kernel.nix`, `kernel.config` | Small NixOS-compatible kernel, all needed drivers built in |
+| `nix-static.nix`, `nix-tiny-nix.nix`, `source/nix-no-brotli.patch` | Self-contained copy of the static Nix build and NixOS daemon packaging |
+| `musl.nix` | Experimental musl target and full-strip overlay |
+| `check.py`, `check-online.sh`, `nix-demo.nix`, `source/shell-probe.nix` | Offline and networked regression checks |
+| `pin.nix`, `justfile` | Pinned package set and build/test/run commands |

@@ -1,0 +1,183 @@
+# Generation 1 of a minimal but real NixOS: persistent ext4 root, extlinux with generations,
+# nix-daemon and nixos-rebuild. It ships itself as /etc/nixos/configuration.nix (see below).
+{ config, lib, pkgs, modulesPath, ... }:
+let
+  # Native tools, without this module's overlays (also works when the target is musl).
+  tools = import pkgs.path { localSystem = pkgs.stdenv.buildPlatform; };
+  extlinuxBuilder = import (modulesPath + "/system/boot/loader/generic-extlinux-compatible/extlinux-conf-builder.nix") { inherit lib pkgs; };
+  # Only the syslinux pieces BIOS boot needs; the whole package pulls in Perl and mtools.
+  syslinuxBios = pkgs.runCommand "syslinux-bios" { nativeBuildInputs = [ pkgs.removeReferencesTo ]; } ''
+    mkdir -p $out/bin $out/share
+    cp ${pkgs.syslinux}/bin/extlinux $out/bin/
+    remove-references-to -t ${pkgs.syslinux} $out/bin/extlinux
+    cp ${pkgs.syslinux}/share/syslinux/{altmbr.bin,menu.c32,libutil.c32,libcom32.c32} $out/share/
+  '';
+in
+{
+  # perlless: userborn for users and an overlay-mounted /etc instead of the Perl activation
+  # scripts; it also asserts that nothing in the system depends on Perl.
+  disabledModules = [ "config/system-path.nix" ];
+  imports = [
+    (modulesPath + "/profiles/minimal.nix")
+    (modulesPath + "/profiles/perlless.nix")
+    # Reuse the stock system-path module, changing only its default PATH utilities.
+    # Do not force environment.systemPackages: later rebuilds must still be able to add
+    # packages, and NixOS must retain its generated nixos-rebuild and Nix tools.
+    (args@{ pkgs, ... }: import (modulesPath + "/config/system-path.nix") (args // {
+      pkgs = pkgs // lib.genAttrs [ "curl" "netcat" "gnutar" "bzip2" "cpio" "diffutils"
+        "which" "time" "mkpasswd" "getconf" ] (_: pkgs.emptyDirectory);
+    }))
+  ];
+  i18n.defaultLocale = "C.UTF-8";
+  i18n.supportedLocales = lib.mkForce [ ];
+
+  system.stateVersion = "26.05";
+
+  # Boot loader: NixOS's extlinux module (a bash builder that writes one menu entry per
+  # generation) instead of GRUB, whose installer needs Perl. Syslinux reads that menu; its
+  # BIOS boot code is installed only on --install-bootloader, as GRUB would be.
+  boot.loader.grub.enable = false;
+  boot.loader.generic-extlinux-compatible.enable = true;
+  boot.loader.timeout = 1;
+  system.build.installBootLoader = lib.mkForce (pkgs.writeScript "install-extlinux" ''
+    #!${pkgs.runtimeShell}
+    set -e
+    export PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.gnused ]}
+    ${extlinuxBuilder} -g 20 -t 1 -c "$@"
+    sed -i '1i SERIAL 0 115200\nUI menu.c32' /boot/extlinux/extlinux.conf
+    if [ "''${NIXOS_INSTALL_BOOTLOADER-}" = 1 ]; then
+      cp ${syslinuxBios}/share/*.c32 /boot/extlinux/
+      ${syslinuxBios}/bin/extlinux --install /boot/extlinux
+      # altmbr.bin boots the partition whose number is stored in byte 0x1b7.
+      dd if=${syslinuxBios}/share/altmbr.bin of=/dev/vda bs=439 count=1 conv=notrunc
+      printf '\001' | dd of=/dev/vda bs=1 seek=439 count=1 conv=notrunc
+    fi
+  '');
+  # A small kernel with every driver built in, instead of the 144 MiB stock modules tree.
+  boot.kernelPackages = pkgs.linuxPackagesFor (import ./kernel.nix { inherit pkgs; });
+  boot.initrd.includeDefaultModules = false;
+  boot.initrd.allowMissingModules = true; # efivarfs, tpm-*: not in this kernel
+  boot.kernelParams = [ "console=ttyS0,115200" ];
+  boot.initrd.compressor = "xz";
+  # Normal boot does not need the QR-code error screen.
+  boot.initrd.systemd.suppressedUnits = [ "systemd-bsod.service" ];
+  boot.initrd.systemd.suppressedStorePaths = [ "${config.boot.initrd.systemd.package}/lib/systemd/systemd-bsod" ];
+  fileSystems."/" = { device = "/dev/disk/by-label/nixos"; fsType = "ext4"; };
+
+  # Tools and services a headless VM doesn't need. nixos-rebuild and nixos-version stay.
+  security.sudo.enable = false;
+  programs.nano.enable = false;
+  programs.fuse.enable = false;
+  # NixOS always installs the OpenSSH client (programs.ssh has no enable switch). The guest
+  # doesn't need one: --target-host deploys run ssh on the host side.
+  programs.ssh.package = pkgs.runCommand "no-ssh-client" { } "mkdir $out";
+  services.lvm.enable = false;
+  boot.bcache.enable = false;
+  boot.kexec.enable = false;
+  fonts.fontconfig.enable = false;
+  system.tools = {
+    nixos-generate-config.enable = false;
+    nixos-option.enable = false;
+    nixos-install.enable = false;
+    nixos-enter.enable = false;
+    nixos-build-vms.enable = false;
+  };
+  systemd.coredump.enable = false;
+  systemd.oomd.enable = false;
+  security.pam.services.login.lastlog.enable = lib.mkForce false;
+  security.pam.services.su.forwardXAuth = lib.mkForce false;
+  services.timesyncd.enable = false; # not in this systemd
+  # nixos-rebuild-ng only needs the Python standard library: run the normally built package
+  # with python3Minimal (no ssl, sqlite, tkinter, ...) instead of the full python3.
+  nixpkgs.overlays = [ (final: prev: {
+    # systemd without the features a VM like this doesn't use. As an overlay, so dbus-broker
+    # and the dhcpcd hostname hook (which use pkgs.systemd) get it too; NixOS's systemd module
+    # reads these flags and leaves out the matching units.
+    systemd = prev.systemd.override {
+      # systemdMinimal's feature set (pkgs/top-level/all-packages.nix), except what NixOS needs:
+      # vconsole (console setup), logind (the rebuild tool's
+      # DBus bindings require login1.Manager.xml), PAM (user-sessions.service) and kmod.
+      withAcl = false; withAnalyze = false; withApparmor = false; withAudit = false;
+      withHwdb = false; # the matching NixOS hardware database is overridden below
+      withQrencode = false; # both initrd references to bsod are suppressed above
+      withCompression = false; withCoredump = false; withCryptsetup = false; withRepart = false;
+      withDocumentation = false; withEfi = false; withFido2 = false; withGcrypt = false;
+      withHostnamed = false; withHomed = false; withImportd = false; withLibBPF = false;
+      withLibidn2 = false; withLocaled = false; withLogind = true; withMachined = false;
+      withNetworkd = false; withNss = false; withOomd = false; withOpenSSL = false;
+      withPCRE2 = false; withPam = true; withPolkit = false; withPortabled = false;
+      withRemote = false; withResolved = false; withShellCompletions = false;
+      withSysupdate = false; withSysusers = false; withTimedated = false; withTimesyncd = false;
+      withTpm2Tss = false; withUserDb = false; withUkify = false; withBootloader = false;
+      withPasswordQuality = false; withVmspawn = false; withLibarchive = false;
+      withVConsole = true; withFirstboot = false; withKexectools = false;
+      withLibseccomp = false; withNspawn = false;
+    };
+    # The lean coreutils is already in the closure through systemd.
+    coreutils-full = prev.coreutils;
+    host = prev.emptyDirectory; # optional bind DNS client, not networking/DHCP
+    # The full util-linux is used by mount/agetty, not just PATH. Retain systemdSupport
+    # for the tmpfiles definitions collected by NixOS, but omit unused optional libraries.
+    util-linux = prev.util-linux.override {
+      cryptsetupSupport = false; nlsSupport = false; ncursesSupport = false;
+      shadowSupport = false; translateManpages = false; pamSupport = false;
+      withLastlog = false;
+    };
+    # ext4 maintenance needs neither archive-population nor FUSE mounting. libarchive
+    # otherwise keeps OpenSSL and its optional codecs in the guest.
+    e2fsprogs = (prev.e2fsprogs.override { withFuse = false; }).overrideAttrs (p: {
+      buildInputs = builtins.filter (x: lib.getName x != "libarchive") p.buildInputs;
+      configureFlags = map (f: if f == "--with-libarchive=direct" then "--without-libarchive" else f) p.configureFlags;
+    });
+    # libdbus otherwise links against (and keeps) the separate 20 MiB systemd-minimal.
+    dbus = prev.dbus.override { systemdMinimal = final.systemd; x11Support = false; };
+    nixos-rebuild-ng = lib.makeOverridable ({ nix ? final.nix }:
+      let orig = tools.nixos-rebuild-ng.override { withShellFiles = false; }; in
+      final.runCommand "nixos-rebuild-ng-${orig.version}" {
+        nativeBuildInputs = [ tools.makeWrapper ];
+        inherit (orig) meta;
+      } ''
+        mkdir -p $out/lib && cp -r ${orig}/${final.python3.sitePackages}/nixos_rebuild $out/lib/
+        chmod -R u+w $out/lib && rm -r $out/lib/nixos_rebuild/__pycache__
+        ${tools.python3Minimal}/bin/python3 -m compileall -q $out/lib
+        makeWrapper ${final.python3Minimal}/bin/python3 $out/bin/nixos-rebuild \
+          --add-flags "-m nixos_rebuild" --set PYTHONPATH $out/lib --set PYTHONNOUSERSITE true \
+          --prefix PATH : ${lib.getBin nix}/bin
+      '') { };
+  }) ];
+
+  # nix-tiny's single static, LTO-built Nix binary instead of the shared-library Nix (+ Boost).
+  # It has no embedded sandbox shell, so builds get BusyBox's as /bin/sh.
+  nix.package = import ./nix-static.nix { pkgs = tools; };
+  nix.settings.sandbox-paths = [ "/bin/sh=${pkgs.busybox-sandbox-shell}/bin/busybox" ];
+
+  # This configuration ships itself as editable files in /etc/nixos, where nixos-rebuild
+  # looks for it. (Mode 0644 makes them real files; edits land in the persistent /etc
+  # overlay layer, and the next generation carries the edited files.)
+  environment.etc = lib.genAttrs (map (f: "nixos/${f}") [ "configuration.nix" "kernel.nix" "kernel.config"
+    "nix-static.nix" "nix-tiny-nix.nix" "source/nix-no-brotli.patch" ])
+    (f: { source = ./. + "/${lib.removePrefix "nixos/" f}"; mode = "0644"; })
+    // { # Virtio devices do not need the large vendor/model hardware database.
+      "udev/hwdb.bin".source = lib.mkForce (pkgs.writeText "empty-hwdb.bin" "");
+    }
+    // lib.optionalAttrs pkgs.stdenv.hostPlatform.isMusl {
+      # A local rebuild must retain the musl platform and strip overlay.
+      "nixos/configuration.nix" = {
+        text = ''{ imports = [ ./base-configuration.nix ./musl.nix ]; }'';
+        mode = "0644";
+      };
+      "nixos/base-configuration.nix" = { source = ./configuration.nix; mode = "0644"; };
+      "nixos/musl.nix" = { source = ./musl.nix; mode = "0644"; };
+    };
+
+  # system-path links each package's meta.outputsToInstall, i.e. also its man pages. For the
+  # packages rebuilt above no binary cache has those outputs, so without them in the closure
+  # a rebuild in the guest would compile systemd and dbus again (1.7 MB).
+  system.extraDependencies = with pkgs; [ systemd.man dbus.man ];
+
+  networking.hostName = "nixos";
+  networking.firewall.enable = false;
+  networking.dhcpcd.wait = "background";
+  services.getty.autologinUser = "root";
+  users.allowNoPasswordLogin = true;
+}

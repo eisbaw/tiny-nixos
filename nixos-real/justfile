@@ -1,0 +1,37 @@
+# Recipes for the nixos-real image; also loaded as module `nixos-real` by the root justfile.
+
+# Guest RAM in MiB used by `run`.
+memory := "1024"
+
+# List available recipes.
+default:
+    @just --list
+
+# Build the disk image into ./result.
+[group('build')]
+build:
+    nix-build -o result
+
+# Print the size of the built disk image.
+[group('build')]
+size: build
+    @stat -L -c %s result | awk '{ printf "nixos-real: %d bytes (%.3f MiB)\n", $1, $1 / 1048576 }'
+
+# Remove the ./result symlink and the writable disk.img used by `run`.
+[group('build')]
+clean:
+    rm -f result disk.img
+
+# Test shells/builds/generations under QEMU; online=true also rebuilds from the pinned channel.
+[group('test')]
+check online="false":
+    if [ "{{online}}" = true ]; then bash check-online.sh; else nix-build -E '(import ./. {}).check' --no-out-link; fi
+
+# Boot the writable ./disk.img (created from the image on first use, kept across runs) with
+# user-mode networking; generations persist like on a real machine. Ctrl-A X quits.
+[group('run')]
+run: build
+    [ -e disk.img ] || install -m 644 "$(readlink -f result)" disk.img
+    "$(nix-build --no-out-link -E '(import (import ./pin.nix) {}).qemu')/bin/qemu-system-x86_64" \
+      -machine accel=kvm:tcg -cpu max -m {{memory}} -display none -serial mon:stdio \
+      -nic user,model=virtio-net-pci -drive file=disk.img,format=raw,if=virtio
