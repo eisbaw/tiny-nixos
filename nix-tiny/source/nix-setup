@@ -6,6 +6,7 @@ $bb chmod 1777 /tmp
 $bb cat >/etc/nix/nix.conf <<'CONF'
 build-users-group = nixbld
 sandbox = true
+sandbox-paths = /bin/sh=/bin/busybox
 substituters =
 experimental-features = nix-command
 CONF

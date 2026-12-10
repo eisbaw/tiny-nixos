@@ -5,7 +5,7 @@
 #   OpenSSL; libgit2 without HTTPS/SSH (so libcrypto shrinks to the digests Nix calls directly);
 # - Nix itself is built with meson buildtype=minsize;
 # - the binary is stripped and its build-time store references are removed.
-# The static build embeds its sandbox shell.
+# The sandbox shell is the system BusyBox (see source/nix-setup), not one embedded in Nix.
 { pkgs }:
 let
   lib = pkgs.lib;
@@ -33,7 +33,8 @@ let
     libgit2 = s.libgit2.overrideAttrs (p: {
       cmakeFlags = (p.cmakeFlags or [ ]) ++ [ "-DUSE_HTTPS=OFF" "-DUSE_SSH=OFF" "-DUSE_SHA1=CollisionDetection" "-DUSE_SHA256=Builtin" ];
     });
-    nix-store = prev.nix-store.override { withAWS = false; };
+    # No embedded sandbox shell: nix.conf maps /bin/sh in the sandbox to the system's static BusyBox.
+    nix-store = prev.nix-store.override { withAWS = false; embeddedSandboxShell = false; withSandboxShell = false; };
     nix-util = (prev.nix-util.override { libcpuid = null; }).overrideAttrs (p: {
       mesonFlags = map (f: if f == "-Dcpuid=enabled" then "-Dcpuid=disabled" else f) (p.mesonFlags or [ ]);
     });
