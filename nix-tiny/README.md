@@ -1,6 +1,6 @@
 # nix-tiny: smallest image with a working nix-daemon
 
-An x86-64 BIOS disk image that boots BusyBox init with a multi-user, sandboxed `nix-daemon`, IPv4/TCP networking (DHCP over virtio-net) and HTTPS access to binary caches. The disk is **5,875,712 bytes (5.60 MiB)**. It started as a copy of [busybox-initramfs-nix](../busybox-initramfs-nix/) at 19,787,776 bytes. Every step below was measured and boot-tested. The hypotheses, falsification criteria and evidence are recorded in [`../hyp/`](../hyp/) (`hyp status`, `hyp show H-…`), and the work items are tracked in Backlog.md as TASK-15.\*.
+An x86-64 BIOS disk image that boots BusyBox init with a multi-user, sandboxed `nix-daemon`, IPv4/TCP networking (DHCP over virtio-net) and HTTPS access to binary caches. The disk is **5,793,792 bytes (5.53 MiB)**. It started as a copy of [busybox-initramfs-nix](../busybox-initramfs-nix/) at 19,787,776 bytes. Every step below was measured and boot-tested. The hypotheses, falsification criteria and evidence are recorded in [`../hyp/`](../hyp/) (`hyp status`, `hyp show H-…`), and the work items are tracked in Backlog.md as TASK-15.\*.
 
 ## What still works
 
@@ -44,9 +44,10 @@ Disk bytes after each committed step. Each step passed `check.py` and `check-nix
 | 14 | Minimal SQLite (no FTS/RTREE/JSON/…, extension loading off) | 5,500,416 | −196,608 | H-15672739 |
 | 15 | Kernel without IPv4 (+ Nix sandbox patch), curl protocol trim | 5,258,752 | −241,664 | H-0cbcabcd |
 | 16 | **Requirement change:** IPv4/TCP back in, virtio-net, DHCP, curl with OpenSSL TLS, CA bundle, default substituter; no-IPv4 patch reverted | 6,998,016 | +1,739,264 | |
-| 17 | curl TLS via mbedTLS instead of OpenSSL (Nix xz 4,931,880 → 3,837,120 B) | **5,875,712** | −1,122,304 | H-9cf4c5e1 |
+| 17 | curl TLS via mbedTLS instead of OpenSSL (Nix xz 4,931,880 → 3,837,120 B) | 5,875,712 | −1,122,304 | H-9cf4c5e1 |
+| 18 | mbedTLS trimmed to a TLS 1.2/1.3 client (no server, DTLS, PSK/DHE, legacy ciphers, rare curves, error strings) | **5,793,792** | −81,920 | H-f77d5af0 |
 
-Overall the image went from 19,787,776 to 5,875,712 bytes, 70.3% smaller.
+Overall the image went from 19,787,776 to 5,793,792 bytes, 70.7% smaller.
 
 ## Tried and not kept
 
@@ -67,7 +68,7 @@ Overall the image went from 19,787,776 to 5,875,712 bytes, 70.3% smaller.
 | MBR: 440-byte loader + partition table | 512 |
 | Partition 1 (type 0xda): bzImage, Linux 6.18.66 | 1,573,888 |
 | Partition 1: initrd.xz (BusyBox, init, Nix registration, setup/probe scripts) | ≈225,000 |
-| Partition 2: squashfs (xz, 1 MiB blocks): static `nix` + CA bundle | 4,075,520 |
+| Partition 2: squashfs (xz, 1 MiB blocks): static `nix` + CA bundle | ≈3,994,000 |
 
 ## Build and test
 

@@ -30,9 +30,26 @@ let
     };
     configureFlags = (p.configureFlags or [ ]) ++ [ "--disable-math" "--disable-json" "--disable-load-extension" ];
   });
+  # mbedTLS as a TLS 1.2/1.3 client for curl only: no server side, DTLS, PSK/static-DH key exchanges,
+  # legacy ciphers, rare curves, X.509/PEM writing, error strings or self tests.
+  minimalMbedtls = mbedtls: mbedtls.overrideAttrs (p: {
+    doCheck = false; # its TLS test suite needs the server side removed here
+    nativeBuildInputs = (p.nativeBuildInputs or [ ]) ++ [ pkgs.buildPackages.python3 ];
+    postPatch = (p.postPatch or "") + "\n" + lib.concatMapStrings (o: "python3 scripts/config.py unset MBEDTLS_${o}\n") [
+      "SSL_SRV_C" "SSL_PROTO_DTLS" "SSL_DTLS_ANTI_REPLAY" "SSL_DTLS_HELLO_VERIFY" "SSL_DTLS_CLIENT_PORT_REUSE"
+      "SSL_DTLS_CONNECTION_ID" "SSL_DTLS_CONNECTION_ID_COMPAT" "SSL_COOKIE_C" "SSL_TICKET_C" "SSL_RENEGOTIATION"
+      "KEY_EXCHANGE_PSK_ENABLED" "KEY_EXCHANGE_DHE_PSK_ENABLED" "KEY_EXCHANGE_ECDHE_PSK_ENABLED" "KEY_EXCHANGE_RSA_PSK_ENABLED"
+      "KEY_EXCHANGE_RSA_ENABLED" "KEY_EXCHANGE_DHE_RSA_ENABLED" "KEY_EXCHANGE_ECDH_ECDSA_ENABLED" "KEY_EXCHANGE_ECDH_RSA_ENABLED"
+      "ECP_DP_SECP192R1_ENABLED" "ECP_DP_SECP224R1_ENABLED" "ECP_DP_SECP192K1_ENABLED" "ECP_DP_SECP224K1_ENABLED"
+      "ECP_DP_SECP256K1_ENABLED" "ECP_DP_BP256R1_ENABLED" "ECP_DP_BP384R1_ENABLED" "ECP_DP_BP512R1_ENABLED" "ECP_DP_CURVE448_ENABLED"
+      "CAMELLIA_C" "ARIA_C" "CCM_C" "CMAC_C" "DES_C" "DHM_C" "NIST_KW_C" "RIPEMD160_C" "SHA3_C" "LMS_C" "PKCS7_C"
+      "PEM_WRITE_C" "PK_WRITE_C" "X509_CRT_WRITE_C" "X509_CSR_WRITE_C" "ERROR_C" "SELF_TEST" "VERSION_FEATURES"
+    ];
+  });
   s = pkgs.pkgsStatic.appendOverlays [ (final: prev:
     if prev.stdenv.hostPlatform.isStatic
-    then lib.genAttrs libs (n: sectionFlags (if n == "sqlite" then minimalSqlite prev.sqlite else prev.${n}))
+    then lib.genAttrs libs (n: sectionFlags (
+      if n == "sqlite" then minimalSqlite prev.sqlite else if n == "mbedtls" then minimalMbedtls prev.mbedtls else prev.${n}))
     else { }) ];
   # source/nix-no-brotli.patch drops libutil's brotli sinks, so no brotli library is linked.
   components = ((s.nixVersions.nixComponents_2_34.appendPatches [ ./source/nix-no-brotli.patch ]).overrideScope (final: prev: {
