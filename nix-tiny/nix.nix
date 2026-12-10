@@ -1,7 +1,8 @@
 # Static musl Nix 2.34.9 for the image, built for size:
 # - every static C library Nix links is compiled with -Os -ffunction-sections -fdata-sections,
 #   and the final link uses --gc-sections, so unused functions and data are dropped;
-# - no AWS S3 store, no libcpuid; curl without TLS or optional protocols; libarchive without XAR;
+# - no AWS S3 store, no libcpuid; curl without TLS or optional protocols; libarchive without XAR or
+#   OpenSSL; libgit2 without HTTPS/SSH (so libcrypto shrinks to the digests Nix calls directly);
 # - Nix itself is built with meson buildtype=minsize;
 # - the binary is stripped and its build-time store references are removed.
 # The static build embeds its sandbox shell.
@@ -25,7 +26,13 @@ let
       scpSupport = false; gssSupport = false; zstdSupport = false; websocketSupport = false; ldapSupport = false;
       rtmpSupport = false; opensslSupport = false;
     };
-    libarchive = s.libarchive.override { xarSupport = false; };
+    # No other OpenSSL users than Nix's own MD5/SHA calls: libcrypto shrinks to those digests.
+    libarchive = (s.libarchive.override { xarSupport = false; }).overrideAttrs (p: {
+      configureFlags = (p.configureFlags or [ ]) ++ [ "--without-openssl" ];
+    });
+    libgit2 = s.libgit2.overrideAttrs (p: {
+      cmakeFlags = (p.cmakeFlags or [ ]) ++ [ "-DUSE_HTTPS=OFF" "-DUSE_SSH=OFF" "-DUSE_SHA1=CollisionDetection" "-DUSE_SHA256=Builtin" ];
+    });
     nix-store = prev.nix-store.override { withAWS = false; };
     nix-util = (prev.nix-util.override { libcpuid = null; }).overrideAttrs (p: {
       mesonFlags = map (f: if f == "-Dcpuid=enabled" then "-Dcpuid=disabled" else f) (p.mesonFlags or [ ]);
