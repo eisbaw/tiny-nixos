@@ -34,13 +34,20 @@ let
     if prev.stdenv.hostPlatform.isStatic
     then lib.genAttrs libs (n: sectionFlags (if n == "sqlite" then minimalSqlite prev.sqlite else prev.${n}))
     else { }) ];
-  # source/nix-no-brotli.patch drops libutil's brotli sinks, so no brotli library is linked.
-  components = ((s.nixVersions.nixComponents_2_34.appendPatches [ ./source/nix-no-brotli.patch ]).overrideScope (final: prev: {
-    curl = s.curl.override {
+  # source/nix-no-brotli.patch drops libutil's brotli sinks, so no brotli library is linked;
+  # source/nix-no-inet.patch lets the sandbox run on a kernel without IPv4 (no loopback to set up).
+  components = ((s.nixVersions.nixComponents_2_34.appendPatches [ ./source/nix-no-brotli.patch ./source/nix-no-inet.patch ]).overrideScope (final: prev: {
+    curl = (s.curl.override {
       brotliSupport = false; http2Support = false; http3Support = false; idnSupport = false; pslSupport = false;
       scpSupport = false; gssSupport = false; zstdSupport = false; websocketSupport = false; ldapSupport = false;
       rtmpSupport = false; opensslSupport = false;
-    };
+    }).overrideAttrs (p: {
+      # Only http(s)/file: transfers; Nix does not use the other protocols or the MIME/form API.
+      configureFlags = (p.configureFlags or [ ]) ++ map (f: "--disable-${f}") [
+        "ftp" "ldap" "ldaps" "rtsp" "dict" "telnet" "tftp" "pop3" "imap" "smb" "smtp" "gopher" "mqtt" "ipfs"
+        "manual" "ntlm" "aws" "doh" "alt-svc" "hsts" "mime" "form-api" "bindlocal" "kerberos-auth" "negotiate-auth"
+      ];
+    });
     # No other OpenSSL users than Nix's own MD5/SHA calls: libcrypto shrinks to those digests.
     libarchive = (s.libarchive.override { xarSupport = false; }).overrideAttrs (p: {
       configureFlags = (p.configureFlags or [ ]) ++ [ "--without-openssl" ];
