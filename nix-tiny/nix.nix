@@ -1,8 +1,8 @@
 # Static musl Nix 2.34.9 for the image, built for size:
 # - every static C library Nix links is compiled with -Os -ffunction-sections -fdata-sections,
 #   and the final link uses --gc-sections, so unused functions and data are dropped;
-# - no AWS S3 store, no libcpuid; curl without TLS or optional protocols; libarchive without XAR or
-#   OpenSSL; libgit2 without HTTPS/SSH (so libcrypto shrinks to the digests Nix calls directly);
+# - no AWS S3 store, no libcpuid; curl with TLS but without optional protocols; libarchive without
+#   XAR or OpenSSL; libgit2 without HTTPS/SSH (Nix fetches git remotes with the git CLI anyway);
 # - Nix itself is built with meson buildtype=minsize, without brotli (.nar.br caches unsupported);
 # - the binary is stripped and its build-time store references are removed.
 # The sandbox shell is the system BusyBox (see source/nix-setup), not one embedded in Nix.
@@ -34,15 +34,14 @@ let
     if prev.stdenv.hostPlatform.isStatic
     then lib.genAttrs libs (n: sectionFlags (if n == "sqlite" then minimalSqlite prev.sqlite else prev.${n}))
     else { }) ];
-  # source/nix-no-brotli.patch drops libutil's brotli sinks, so no brotli library is linked;
-  # source/nix-no-inet.patch lets the sandbox run on a kernel without IPv4 (no loopback to set up).
-  components = ((s.nixVersions.nixComponents_2_34.appendPatches [ ./source/nix-no-brotli.patch ./source/nix-no-inet.patch ]).overrideScope (final: prev: {
+  # source/nix-no-brotli.patch drops libutil's brotli sinks, so no brotli library is linked.
+  components = ((s.nixVersions.nixComponents_2_34.appendPatches [ ./source/nix-no-brotli.patch ]).overrideScope (final: prev: {
     curl = (s.curl.override {
       brotliSupport = false; http2Support = false; http3Support = false; idnSupport = false; pslSupport = false;
       scpSupport = false; gssSupport = false; zstdSupport = false; websocketSupport = false; ldapSupport = false;
-      rtmpSupport = false; opensslSupport = false;
+      rtmpSupport = false;
     }).overrideAttrs (p: {
-      # Only http(s)/file: transfers; Nix does not use the other protocols or the MIME/form API.
+      # Only http(s)/file: transfers (TLS via OpenSSL); Nix does not use the other protocols or the MIME/form API.
       configureFlags = (p.configureFlags or [ ]) ++ map (f: "--disable-${f}") [
         "ftp" "ldap" "ldaps" "rtsp" "dict" "telnet" "tftp" "pop3" "imap" "smb" "smtp" "gopher" "mqtt" "ipfs"
         "manual" "ntlm" "aws" "doh" "alt-svc" "hsts" "mime" "form-api" "bindlocal" "kerberos-auth" "negotiate-auth"

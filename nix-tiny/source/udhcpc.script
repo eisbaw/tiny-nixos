@@ -1,0 +1,14 @@
+#!/bin/busybox sh
+# udhcpc event script: configure the interface, default route and resolver from the DHCP lease.
+case "$1" in
+  deconfig)
+    ifconfig "$interface" 0.0.0.0 up
+    ;;
+  bound|renew)
+    ifconfig "$interface" "$ip" netmask "${subnet:-255.255.255.0}" up
+    while route del default 2>/dev/null; do :; done
+    for r in $router; do route add default gw "$r" dev "$interface"; done
+    : >/etc/resolv.conf
+    for d in $dns; do echo "nameserver $d" >>/etc/resolv.conf; done
+    ;;
+esac

@@ -3,18 +3,20 @@
 let
   kernel = import ./kernel.nix { inherit pkgs; };
   nix = import ./nix.nix { inherit pkgs; };
-  closure = pkgs.closureInfo { rootPaths = [ nix.cli ]; };
+  # Only the CA bundle file from cacert, for curl's TLS (nix.conf ssl-cert-file).
+  caBundle = pkgs.runCommand "ca-bundle" { } "install -Dm444 ${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt $out/ca-bundle.crt";
+  closure = pkgs.closureInfo { rootPaths = [ nix.cli caBundle ]; };
   busybox = "${import ./busybox.nix { inherit pkgs; }}/bin/busybox";
   init = pkgs.replaceVars ./source/initramfs-init { nix = nix.cli; };
-  setup = pkgs.replaceVars ./source/nix-setup { nix = nix.cli; roots = "${nix.cli}"; };
+  setup = pkgs.replaceVars ./source/nix-setup { nix = nix.cli; roots = "${nix.cli} ${caBundle}"; caBundle = "${caBundle}/ca-bundle.crt"; };
   probe = pkgs.replaceVars ./source/nix-probe { nix = nix.cli; };
 
   image = pkgs.runCommand "nix-tiny.img" {
     nativeBuildInputs = with pkgs; [ python3 cpio xz squashfsTools nasm util-linux ];
-    passthru = { inherit kernel nix check; };
+    passthru = { inherit kernel nix caBundle check; };
   } ''
     mkdir -p store boot early/{dev,proc,sys,new,bin,run}
-    cp -a ${nix.cli} store/
+    cp -a ${nix.cli} ${caBundle} store/
     python3 ${./source/register.py} store ${closure}/registration early/run/nix-registration
 
     cp ${busybox} early/bin/busybox
@@ -24,6 +26,7 @@ let
     install -m644 ${setup} early/run/nix-setup
     install -m644 ${probe} early/run/nix-probe
     install -m644 ${./source/nix-demo.nix} early/run/nix-demo.nix
+    install -m755 ${./source/udhcpc.script} early/run/udhcpc.script
     (cd early && find . -print0 | sort -z | cpio --null -o -H newc --owner=0:0 --reproducible) \
       | xz -T1 -9e --lzma2=dict=1MiB --check=crc32 >boot/initrd.xz
     mksquashfs store store.sqfs -noappend -all-root -comp xz -b 1M -Xbcj x86 -no-progress

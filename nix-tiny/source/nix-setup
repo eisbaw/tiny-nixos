@@ -7,7 +7,7 @@ $bb cat >/etc/nix/nix.conf <<'CONF'
 build-users-group = nixbld
 sandbox = true
 sandbox-paths = /bin/sh=/bin/busybox
-substituters =
+ssl-cert-file = @caBundle@
 experimental-features = nix-command
 CONF
 if ! $bb grep -q '^nixbld1:' /etc/passwd; then

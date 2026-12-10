@@ -13,7 +13,7 @@ mkdir -p /new/bin /new/dev /new/proc /new/sys /new/etc /new/root /new/run /new/t
   /new/nix/store /new/nix/.ro-store /new/nix/.rw-store
 cp /bin/busybox /new/bin/busybox
 cp /console /new/console
-cp /run/nix-registration /run/nix-setup /run/nix-probe /run/nix-demo.nix /new/run/
+cp /run/nix-registration /run/nix-setup /run/nix-probe /run/nix-demo.nix /run/udhcpc.script /new/run/
 mount -t squashfs -o ro,nosuid,nodev /dev/vda2 /new/nix/.ro-store
 mount -t tmpfs tmpfs /new/nix/.rw-store
 mkdir -p /new/nix/.rw-store/upper /new/nix/.rw-store/work
@@ -29,7 +29,10 @@ mount -t devpts -o gid=5,mode=620,ptmxmode=666 devpts /dev/pts
 chmod 1777 /tmp
 printf 'root:x:0:0:root:/root:/bin/ash\n' >/etc/passwd
 printf 'root:x:0:\n' >/etc/group
-printf 'ttyS0::respawn:/console\n::sysinit:/bin/busybox sh /run/nix-setup\n::respawn:/bin/busybox sh -c "exec @nix@/bin/nix-daemon >>/run/nix-daemon.log 2>&1"\n::shutdown:/bin/busybox sync\n' >/etc/inittab
+ifconfig lo 127.0.0.1 up
+chmod 755 /run/udhcpc.script
+# DHCP on eth0 in the background (no-op without a NIC); its log stays off the serial console.
+printf 'ttyS0::respawn:/console\n::sysinit:/bin/busybox sh /run/nix-setup\n::once:/bin/busybox sh -c "exec udhcpc -b -i eth0 -s /run/udhcpc.script >/run/udhcpc.log 2>&1"\n::respawn:/bin/busybox sh -c "exec @nix@/bin/nix-daemon >>/run/nix-daemon.log 2>&1"\n::shutdown:/bin/busybox sync\n' >/etc/inittab
 exec /bin/busybox init
 START
 chmod 755 /new/start
