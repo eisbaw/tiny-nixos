@@ -18,8 +18,22 @@ let
   libs = [ "openssl" "curl" "sqlite" "zstd" "brotli" "libgit2" "libarchive" "xz" "bzip2" "zlib" "libsodium" "libseccomp"
            "lowdown" "editline" "boehmgc" "pcre2" "llhttp" "libssh2" "libblake3" "lzo" "acl" "attr" ];
   # Only host (static) packages change; the build-platform tools of the cross set stay cached.
+  # SQLite with only what Nix's store database uses: none of the nixpkgs extras (FTS, RTREE, JSON, ...).
+  minimalSqlite = sqlite: sqlite.overrideAttrs (p: {
+    env = (p.env or { }) // {
+      NIX_CFLAGS_COMPILE = toString [
+        # Only OMITs the sqlite3 CLI (built alongside the library) still compiles with.
+        "-DSQLITE_OMIT_LOAD_EXTENSION" "-DSQLITE_OMIT_SHARED_CACHE" "-DSQLITE_OMIT_JSON"
+        "-DSQLITE_OMIT_TCL_VARIABLE" "-DSQLITE_DEFAULT_MEMSTATUS=0"
+        "-DSQLITE_MAX_VARIABLE_NUMBER=250000" "-DSQLITE_MAX_EXPR_DEPTH=10000"
+      ];
+    };
+    configureFlags = (p.configureFlags or [ ]) ++ [ "--disable-math" "--disable-json" "--disable-load-extension" ];
+  });
   s = pkgs.pkgsStatic.appendOverlays [ (final: prev:
-    if prev.stdenv.hostPlatform.isStatic then lib.genAttrs libs (n: sectionFlags prev.${n}) else { }) ];
+    if prev.stdenv.hostPlatform.isStatic
+    then lib.genAttrs libs (n: sectionFlags (if n == "sqlite" then minimalSqlite prev.sqlite else prev.${n}))
+    else { }) ];
   # source/nix-no-brotli.patch drops libutil's brotli sinks, so no brotli library is linked.
   components = ((s.nixVersions.nixComponents_2_34.appendPatches [ ./source/nix-no-brotli.patch ]).overrideScope (final: prev: {
     curl = s.curl.override {
