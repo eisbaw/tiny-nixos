@@ -1,7 +1,7 @@
 # Static musl Nix 2.34.9 for the image, built for size:
 # - every static C library Nix links is compiled with -Os -ffunction-sections -fdata-sections,
 #   and the final link uses --gc-sections, so unused functions and data are dropped;
-# - no AWS S3 store, no libcpuid; curl with TLS but without optional protocols; libarchive without
+# - no AWS S3 store, no libcpuid; curl with TLS via mbedTLS but without optional protocols; libarchive without
 #   XAR or OpenSSL; libgit2 without HTTPS/SSH (Nix fetches git remotes with the git CLI anyway);
 # - Nix itself is built with meson buildtype=minsize, without brotli (.nar.br caches unsupported);
 # - the binary is stripped and its build-time store references are removed.
@@ -16,7 +16,7 @@ let
     '';
   });
   libs = [ "openssl" "curl" "sqlite" "zstd" "brotli" "libgit2" "libarchive" "xz" "bzip2" "zlib" "libsodium" "libseccomp"
-           "lowdown" "editline" "boehmgc" "pcre2" "llhttp" "libssh2" "libblake3" "lzo" "acl" "attr" ];
+           "lowdown" "editline" "boehmgc" "pcre2" "llhttp" "libssh2" "libblake3" "lzo" "acl" "attr" "mbedtls" ];
   # Only host (static) packages change; the build-platform tools of the cross set stay cached.
   # SQLite with only what Nix's store database uses: none of the nixpkgs extras (FTS, RTREE, JSON, ...).
   minimalSqlite = sqlite: sqlite.overrideAttrs (p: {
@@ -39,10 +39,13 @@ let
     curl = (s.curl.override {
       brotliSupport = false; http2Support = false; http3Support = false; idnSupport = false; pslSupport = false;
       scpSupport = false; gssSupport = false; zstdSupport = false; websocketSupport = false; ldapSupport = false;
-      rtmpSupport = false;
+      rtmpSupport = false; opensslSupport = false;
     }).overrideAttrs (p: {
-      # Only http(s)/file: transfers (TLS via OpenSSL); Nix does not use the other protocols or the MIME/form API.
-      configureFlags = (p.configureFlags or [ ]) ++ map (f: "--disable-${f}") [
+      # TLS via mbedTLS (much smaller than OpenSSL's libssl + providers). Only http(s)/file: transfers;
+      # Nix does not use the other protocols or the MIME/form API.
+      buildInputs = (p.buildInputs or [ ]) ++ [ s.mbedtls ];
+      configureFlags = builtins.filter (f: f != "--without-ssl") (p.configureFlags or [ ]) ++ [ "--with-mbedtls=${s.mbedtls}" ]
+        ++ map (f: "--disable-${f}") [
         "ftp" "ldap" "ldaps" "rtsp" "dict" "telnet" "tftp" "pop3" "imap" "smb" "smtp" "gopher" "mqtt" "ipfs"
         "manual" "ntlm" "aws" "doh" "alt-svc" "hsts" "mime" "form-api" "bindlocal" "kerberos-auth" "negotiate-auth"
       ];
