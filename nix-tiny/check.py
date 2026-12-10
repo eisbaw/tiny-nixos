@@ -43,6 +43,10 @@ with subprocess.Popen(args,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=s
                     if cmd=="exit": log=b""
                     vm.stdin.write((cmd+"\n").encode())
                     vm.stdin.flush()
+        try:
+            vm.wait(timeout=10)  # the serial stream closes when QEMU exits; let it be reaped
+        except subprocess.TimeoutExpired:
+            pass
         if steps or vm.poll() is None and b"Power down" not in log:
             raise SystemExit("boot probe incomplete")
         if vm.wait(timeout=5): raise SystemExit("QEMU failed")
