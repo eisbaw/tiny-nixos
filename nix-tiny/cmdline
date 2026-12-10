@@ -1,0 +1,1 @@
+loglevel=4 lsm=landlock,yama,bpf console=ttyS0,115200 panic=-1
