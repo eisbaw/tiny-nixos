@@ -1,0 +1,59 @@
+{
+  "responses": [
+    {
+      "claimId": "C1",
+      "disposition": "refine",
+      "reason": "The duplicate risk does not cancel installed-image savings. It does mean the online shell/rebuild working set must be measured and reported separately. The real blocker is mechanism. share/i18n and share/locale are inside glibc's store path. Every closure binary has an RPATH into that path, and stdenv.cc.libc comes from the bootstrap. So an ordinary overlay changes nothing in the closure, and a real split rebuilds glibc and therefore the world. That loses all binary-cache hits for the in-guest rebuild, and nix-shell -p would then fetch stock glibc (about 33 MiB) beside the custom one. Count a saving only if it survives two measured numbers: the installed NAR/raw size, and the store bytes after nix-shell -p hello and nixos-rebuild switch. C.UTF-8 and iconv/gconv must keep working. Python is different if pruned locally: python3Minimal is not part of the stdenv runtime that nix-shell downloads, so it causes little duplication there.",
+      "sources": [
+        "parent-verified sizes: share/i18n 15,748,889 B, share/locale 4,710,489 B",
+        "coreutils RPATH ends in pagq7gjg…-glibc-2.42-103/lib",
+        "check.py online boots 4–5 (not yet run)"
+      ]
+    },
+    {
+      "claimId": "C2",
+      "disposition": "accept",
+      "reason": "I withdraw my 'up to ~10 MiB' estimate. nixos-init and switch-to-configuration (Rust; probably for libgcc_s) reference gcc-lib directly, and zstd, Berkeley DB, iproute2 and GMP also reach it. So gmp cxx=false removes only libgmpxx and one edge. Conservative estimate: under 0.3 MiB NAR, likely 0 raw after rounding, gcc-lib stays. Bignum semantics are kept. This now ranks low. A separate gcc-lib referrer census would be the only route to the 10 MiB, and the direct Rust references make that unlikely without relinking those tools.",
+      "sources": [
+        "parent why-depends --all on /tmp/nr-top-e2fs",
+        "gmp-with-cxx libgmpxx NEEDED libstdc++.so.6/libgcc_s.so.1"
+      ]
+    },
+    {
+      "claimId": "C3",
+      "disposition": "refine",
+      "reason": "Run atomic hard links with a copy fallback as the first experiment. extlinux.conf and the /boot/nixos layout that syslinux reads stay byte-for-byte the same. Booting straight from /nix/store adds new syslinux risk: path lookup in a large htree /nix/store directory and longer paths. Mechanism: in copyToKernelsDir, `ln src dstTmp || cp src dstTmp`, then the existing mv. Store files are 0444 and the builder only writes tmp files and renames them, so no in-place edit occurs. Gates: matching inode numbers and link count ≥2; the generation menu; reboot into generation 2; rollback and reboot; `nix-store --verify --check-contents`; and GC. After `nix-collect-garbage -d` plus a switch, the builder must unlink stale /boot entries, and df must show the space freed. Expect a NAR change of 0, and a raw saving of about one kernel plus one initrd. This is disk deduplication, not compression.",
+      "sources": [
+        "extlinux-conf-builder.sh:58-66,103-104",
+        "configuration.nix installBootLoader"
+      ]
+    },
+    {
+      "claimId": "C4",
+      "disposition": "accept",
+      "reason": "Yes, do the build-time trim first. Use a local python3Minimal override used only by the nixos-rebuild-ng wrapper; a global override would rebuild glibc and other build-time users. Disabling tests (doCheck) is not the same as not building test extension modules (--disable-test-modules), and pruning in postInstall after any checks run is a third option. Use --disable-test-modules, not doCheck=false. Also remove ensurepip/_bundled in postInstall, because --without-ensurepip still installs the Lib/ensurepip module and its wheel. Keep encodings, including CJK, in step 1. Conservative estimate: 2–4 MiB NAR (pip wheel about 1.8 MB plus the _test*/xx* .so files), unmeasured. Gates: offline and online check.py; a disallowedReferences check against the stock python3Minimal; nixos-rebuild --help, list-generations and --rollback. Disclose that a nixpkgs update means compiling CPython in the guest.",
+      "sources": [
+        "python3-minimal-3.13.18/lib/python3.13/lib-dynload/_test*.so, xxlimited*.so",
+        "ensurepip/_bundled/pip-26.2.2-py3-none-any.whl",
+        "cpython/default.nix:16-71"
+      ]
+    },
+    {
+      "claimId": "C5",
+      "disposition": "accept",
+      "reason": "I refine my pass-1 wording: musl is not categorically incompatible. Make it an explicit package-set consistency and cost hypothesis. nixos-rebuild keeps musl through the shipped musl.nix. Plain nix-shell -p imports <nixpkgs> without the module overlays, so it uses the cached glibc stdenv. That is ordinary NixOS behavior and should be kept, but its downloads (glibc, toolchain) must be disclosed. Because buildPlatform is glibc, the in-guest rebuild uses cross packages that are probably not cached, so measure toolchain and source bytes and build time. Negative criteria: any failure in check.py boots 1–5; required tests disabled; or online working-set bytes that wipe out the installed saving. The final online run is still required and has not passed.",
+      "sources": [
+        "musl.nix:6-7",
+        "configuration.nix etc musl block",
+        "check.py online boot 4"
+      ]
+    }
+  ],
+  "recommendationChanged": {
+    "changed": true,
+    "reason": "GMP cxx=false drops from a likely 10 MiB to a small (under 0.3 MiB) cleanup. For /boot deduplication, hard links come first and direct-store boot second. glibc locale splitting is effectively a world rebuild and must report the online working set. The Python step is now the build-time --disable-test-modules plus ensurepip-wheel removal. Musl becomes a measured cost hypothesis, not a rejection."
+  },
+  "outOfScopeFindings": [
+    "The online five-boot check for the 521,142,272 B checkpoint has not been run. nix-shell -p and local rebuild are unproven at this size."
+  ]
+}

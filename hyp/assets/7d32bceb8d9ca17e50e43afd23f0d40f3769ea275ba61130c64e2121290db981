@@ -1,0 +1,62 @@
+{
+  "responses": [
+    {
+      "claimId": "C1",
+      "disposition": "refine",
+      "reason": "Possible later downloads do not invalidate an installed-image reduction. They do require two separate measurements: cold installed closure/raw disk, and the online nix-shell/rebuild working set, including duplicate stock packages, sources and toolchains. The 20,459,378 apparent dataset bytes are an opportunity, not measured savings from a tested split. Preserve C.UTF-8, runtime conversions and correct store hashes; run the final online gate before accepting the change.",
+      "sources": [
+        "nixos-real/configuration.nix: i18n settings and package overlays",
+        "nixos-real/README.md: source/toolchain capacity disclosure",
+        "Parent measurements: glibc share/i18n=15,748,889 B; share/locale=4,710,489 B",
+        "nixos-real/check.py: optional online mode"
+      ]
+    },
+    {
+      "claimId": "C2",
+      "disposition": "accept",
+      "reason": "GMP cxx=false cannot remove gcc-lib while nixos-init, switch-to-configuration and other consumers retain it. On the installed GMP package, libgmpxx.so.4.7.0 is only 41,696 B and libgmpxx.la 974 B. A conservative isolated estimate is tens of KiB, subject to output/reference changes—not 10 MiB. Keep GMP's C bignum implementation; disabling gmpSupport would change semantics and needs a separate decision. This is low priority unless coordinated C++-runtime elimination is independently feasible.",
+      "sources": [
+        "Parent nix why-depends --all evidence for gcc-lib",
+        "/nix/store/7rcmn800p2z9igkimssaymrzayqmvsap-gmp-with-cxx-6.3.0/lib/libgmpxx.so.4.7.0",
+        "/tmp/nr-pin/pkgs/development/libraries/gmp/6.x.nix: cxx option"
+      ]
+    },
+    {
+      "claimId": "C3",
+      "disposition": "accept",
+      "reason": "Atomic hard links with copy fallback are the lower-risk first experiment: they preserve extlinux's existing paths, naming and cleanup behavior. Link only immutable regular payloads on the same filesystem; use copies for secret-appending/in-place modification paths, directories or cross-filesystem cases. Audit every installer write, then test generation menus, reboot/rollback, NAR verification and GC. Direct /nix/store booting is a separate second experiment because bootloader path resolution and stale-menu behavior need proof. These save allocated disk bytes, not NAR bytes or root compression.",
+      "sources": [
+        "/tmp/nr-pin/nixos/modules/system/boot/loader/generic-extlinux-compatible/extlinux-conf-builder.sh: copyToKernelsDir",
+        "nixos-real/configuration.nix: shared ext4 root and extlinux installer",
+        "nixos-real/check.py: generation/reboot/rollback checks"
+      ]
+    },
+    {
+      "claimId": "C4",
+      "disposition": "refine",
+      "reason": "Prefer removing unused payloads after all existing package tests, rather than import-trace-only pruning. Do not disable tests, and do not assume unobserved dynamic imports are unnecessary. python3Minimal already lacks the top-level test directory in this checkpoint; ensurepip is present at 1,829,002 apparent bytes. Thus roughly 1–2 MiB is a conservative candidate estimate, not a verified win. Retain encodings/importlib.resources and validate default/pure shells, channel installation, rebuild/re-exec and reboot. Runtime-only header/data splitting can be considered separately.",
+      "sources": [
+        "/tmp/nr-pin/pkgs/development/interpreters/python/cpython/default.nix: stripTests, postInstall, --without-ensurepip",
+        "/nix/store/37yblhzz9f3fm5sfj1qm5qn76j9z3qan-python3-minimal-3.13.18/lib/python3.13/ensurepip",
+        "nixos-real/configuration.nix: minimal-Python rebuild wrapper"
+      ]
+    },
+    {
+      "claimId": "C5",
+      "disposition": "refine",
+      "reason": "Make this an explicit package-set consistency/cost hypothesis, not a categorical rejection of musl. NixOS module overlays are not automatically inherited by raw-channel shell imports, so ordinary nix-shell -p may select glibc packages on a musl base. Separate store loaders can coexist on the same kernel; correctness and added bytes remain untested. Measure ordinary -p behavior and, separately, any explicitly musl-consistent shell import. Do not conceal fetched glibc/toolchain bytes or silently redefine shell semantics. Both the musl image and final online gate still need to pass.",
+      "sources": [
+        "nixos-real/default.nix: genuine musl NixOS evaluator",
+        "nixos-real/musl.nix",
+        "/tmp/nr-nix-src/src/nix/nix-build/nix-build.cc: raw <nixpkgs> imports and bashInteractive fallback",
+        "nixos-real/check-online.sh",
+        "nixos-real/README.md: online test remains pending"
+      ]
+    }
+  ],
+  "recommendationChanged": {
+    "changed": true,
+    "reason": "Keep glibc-data splitting, util-linux provider deduplication and boot hard-linking as experiments. Treat Python payload trimming conservatively, deprioritize isolated GMP cxx=false, and add explicit installed-versus-online package-set accounting. No implementation handoff is authorized by this advisory result."
+  },
+  "outOfScopeFindings": []
+}

@@ -1,0 +1,113 @@
+{
+  "recommendation": "Test proposals 1–3 first. They target closure bytes that are verified to be present: unused header, C++-runtime and Python bytes. Treat 4 as a raw-disk-only win. Run check-online.sh on the 521 MB checkpoint before counting any new win, because nix-shell -p and local rebuild are unverified below 625 MB.",
+  "evidence": [
+    {
+      "claim": "Each static-musl security wrapper propagates linux-headers-static, and pkgsStatic causes this by moving buildInputs into propagatedBuildInputs.",
+      "sources": [
+        "/nix/store/x749ysf0…-security-wrapper-unix_chkpwd-…/nix-support/propagated-build-inputs → linux-headers-static-6.18.7",
+        "nixos/modules/security/wrappers/default.nix:21 pkgsStatic.callPackage",
+        "wrapper.nix:12 buildInputs=[linuxHeaders]",
+        "pkgs/stdenv/adapters.nix:195-197"
+      ]
+    },
+    {
+      "claim": "coreutils links gmp-with-cxx, and its libgmpxx needs libstdc++ and libgcc_s.",
+      "sources": [
+        "coreutils-9.11/bin/coreutils RPATH …7rcmn800…-gmp-with-cxx-6.3.0/lib",
+        "libgmpxx NEEDED libstdc++.so.6 (older build shows gcc-…-lib RPATH)",
+        "coreutils/default.nix:10,156"
+      ]
+    },
+    {
+      "claim": "python3Minimal includes the test C-extension modules, the pip wheel and the CJK codecs, but nixos_rebuild imports only a small part of the stdlib.",
+      "sources": [
+        "37yblhzz…-python3-minimal-3.13.18/lib/python3.13/lib-dynload/_test*.so, ensurepip/_bundled/pip-26.2.2…whl, _codecs_*",
+        "nixos_rebuild/*.py imports"
+      ]
+    },
+    {
+      "claim": "extlinux-conf-builder copies the kernel and initrd into /boot/nixos, so the raw disk stores them twice.",
+      "sources": [
+        "extlinux-conf-builder.sh:58-104"
+      ]
+    }
+  ],
+  "assumptions": [
+    {
+      "assumption": "The linux headers are about 7 MiB and the C++ runtime about 10 MiB (your figures; I did not measure them).",
+      "status": "unverified"
+    },
+    {
+      "assumption": "coreutils→gmp is the only path to gcc-lib.",
+      "status": "unverified"
+    },
+    {
+      "assumption": "The etc overlay requires a systemd initrd, so a scripted initrd is not an option.",
+      "status": "verified"
+    }
+  ],
+  "risks": [
+    "Overriding coreutils or gmp rebuilds the guest packages that depend on them, and an in-guest rebuild has no binary cache for them.",
+    "A pruned Python can miss dynamic imports such as encodings.* or importlib.resources.",
+    "syslinux must handle large htree /nix/store directories."
+  ],
+  "confidence": {
+    "level": "medium",
+    "reason": "The references are verified from store files, but byte sizes and sole-referrer status were not measured with path-info or why-depends."
+  },
+  "challengeClaims": [
+    "The musl path conflicts with the acceptance tests: with the channel's default system, nix-shell -p and an in-guest rebuild would fetch glibc anyway, and they would need a cross toolchain that is not in the cache. Count those costs before claiming a musl win.",
+    "Do not trim glibc or stdenv-Python: nix-shell's stdenv downloads the stock versions anyway, so the system would carry duplicates and the saving would be hidden.",
+    "Online acceptance for the 521 MB image is still unproven: check.py boots 4 and 5 have not been run."
+  ],
+  "ownerDecisions": [
+    "Whether to accept kernel/initrd loaded directly from the store instead of /boot copies.",
+    "Whether losing bignum support in coreutils factor/expr is acceptable as a fallback."
+  ],
+  "changeMyMind": [
+    "If why-depends shows another referrer of gcc-lib, proposal 2 saves only gmp.",
+    "If linux-headers-static is also reached through another path, proposal 1 saves nothing."
+  ],
+  "proposals": [
+    {
+      "claim": "Strip the wrappers' propagated linux-headers-static reference.",
+      "mechanism": "Re-import security/wrappers with a pkgs.pkgsStatic.callPackage that adds `rm -r $out/nix-support` in postFixup, using the same pattern as the existing system-path re-import.",
+      "sources": [
+        "see evidence 1"
+      ],
+      "expectedSavings": "Estimate ~7 MiB NAR.",
+      "validation": "`nix why-depends --all top linux-headers-static` finds no path; check.py passes, including su nobody, mount and login. Negative: the path is still in the closure.",
+      "novelty": "Not covered by the iproute2, util-linux or musl hypotheses."
+    },
+    {
+      "claim": "Build coreutils with gmp cxx=false (or gmpSupport=false).",
+      "mechanism": "`coreutils = prev.coreutils.override { gmp = prev.gmp.override { cxx = false; }; }` removes libgmpxx and its libstdc++ dependency.",
+      "sources": [
+        "see evidence 2"
+      ],
+      "expectedSavings": "Estimate up to ~10 MiB if gcc-lib drops out; otherwise ~0.7 MiB.",
+      "validation": "gcc-*-lib absent from `nix path-info -r`; factor and expr work; check.py passes.",
+      "novelty": "The lean-coreutils change kept gmp-with-cxx."
+    },
+    {
+      "claim": "Give nixos-rebuild a self-contained, pruned Python.",
+      "mechanism": "Create a new derivation: copy python3 and libpython, patchelf the RPATH to $out, and keep only the transitive stdlib imports plus encodings. Set disallowedReferences=[python3Minimal]. A lower-risk first step is --disable-test-modules --without-ensurepip and dropping the CJK codecs.",
+      "sources": [
+        "see evidence 3"
+      ],
+      "expectedSavings": "Estimate 12–18 MiB for the full prune, 3–5 MiB for the first step.",
+      "validation": "Offline and online check.py pass, including list-generations and --rollback; `python -X importtime nixos-rebuild --help` runs clean. Negative: any ImportError.",
+      "novelty": "The existing work only swapped python3 for python3Minimal."
+    },
+    {
+      "claim": "Boot the kernel and initrd straight from /nix/store on the same ext4.",
+      "mechanism": "After the builder runs, rewrite `../nixos/HASH-NAME-FILE` to `/nix/store/HASH-NAME/FILE` and drop the copies.",
+      "sources": [
+        "see evidence 4"
+      ],
+      "expectedSavings": "Estimate: raw only, about kernel+initrd (≤19 MiB); NAR 0.",
+      "validation": "`du /boot` shrinks; the menu boots generation 2 and the rollback entry. Negative: syslinux fails to find the file.",
+      "novelty": "Distinct from the ext4 sizing hypothesis."
+    }
+  ]
+}

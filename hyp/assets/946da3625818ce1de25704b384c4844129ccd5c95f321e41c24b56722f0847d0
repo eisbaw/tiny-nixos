@@ -1,0 +1,117 @@
+{
+  "recommendation": "Prioritize removing glibc’s build-time locale datasets, consolidating the duplicate util-linux runtime provider, and hard-linking boot payloads. Then test stronger initrd compression and splitting kernel build metadata. These preserve the inherited real-NixOS contract; no executor handoff is warranted during this advisory pass.",
+  "evidence": [
+    {
+      "claim": "The tested closure contains 20,459,378 apparent bytes in glibc share/i18n and share/locale despite C.UTF-8 and supportedLocales=[].",
+      "sources": [
+        "nixos-real/configuration.nix: i18n settings",
+        "du --apparent-size -s -B1 /nix/store/pagq7gjgxqbi09g0091x2cxwq2kwxyx8-glibc-2.42-103/share/{i18n,locale}"
+      ]
+    },
+    {
+      "claim": "Two util-linux bin outputs coexist: 9,147,088 and 9,128,304 NAR bytes. Activation uses the first; systemd ManagerEnvironment PATH selects the second.",
+      "sources": [
+        "nix path-info -rs /tmp/nr-top-e2fs",
+        "/tmp/nr-pin/nixos/modules/system/activation/activation-script.nix",
+        "/tmp/nr-pin/nixos/modules/system/boot/systemd.nix: systemd.managerEnvironment"
+      ]
+    },
+    {
+      "claim": "Read-only recompression reduces the current initrd from 11,470,728 to 10,187,080 bytes; no boot test was performed.",
+      "sources": [
+        "xz -dc /nix/store/gk4m5dd3a6vndzm49m9xbq8d3p7j8ka4-initrd-linux-6.18.66/initrd | xz -T1 --check=crc32 --lzma2=preset=9e,dict=8MiB -c | wc -c",
+        "/tmp/nr-pin/pkgs/build-support/kernel/initrd-compressor-meta.nix: default xz dictionary 512KiB"
+      ]
+    }
+  ],
+  "assumptions": [
+    {
+      "assumption": "Compressed initrd is allowed; compressed root/store and disabling generations are not.",
+      "status": "verified"
+    },
+    {
+      "assumption": "Locale datasets can be separated without accidentally retaining their output through compiled references.",
+      "status": "unverified"
+    },
+    {
+      "assumption": "Boot payload hard links work because /boot and /nix/store share ext4.",
+      "status": "verified"
+    }
+  ],
+  "risks": [
+    "A glibc output change forces substantial dependent-package rebuilds.",
+    "Do not naively alias util-linuxMinimal to util-linux: systemd/libuuid dependency cycles are possible.",
+    "Hard-linked boot files must never be patched in place; secret-appending paths need copy fallback.",
+    "Smaller raw disks must still accommodate sources/tools, or disclose the required growth."
+  ],
+  "confidence": {
+    "level": "medium",
+    "reason": "Concrete bytes and dependency paths are verified; proposed packaging changes still need builds and VM gates."
+  },
+  "challengeClaims": [
+    "The artificial offline nix-shell test with NIX_BUILD_SHELL is not proof of nix-shell -p; the final online check remains required.",
+    "Sources/toolchains and disk-growth costs must remain separate from the installed-image minimum.",
+    "Musl and full stripping remain unvalidated, not established wins."
+  ],
+  "ownerDecisions": [],
+  "changeMyMind": [
+    "Successful online shell/rebuild/reboot tests plus NAR verification after each change.",
+    "Dependency inspection showing a proposed split still retains the original data/provider."
+  ],
+  "proposals": [
+    {
+      "claim": "Separate glibc locale-generation datasets from its runtime output.",
+      "mechanism": "Move share/i18n and message catalogs into an optional derivation output before registration; retain libc, C.UTF-8 and required conversions.",
+      "sources": [
+        "nixos-real/configuration.nix: C.UTF-8",
+        "glibc share/i18n and share/locale measurements"
+      ],
+      "expectedSavings": "Estimate up to 19.5 MiB closure; 20,459,378 dataset bytes measured.",
+      "validation": "Reject if localedef-dependent rebuilds, TLS/networking or VM gates fail; inspect output references.",
+      "novelty": "Data-output specialization, not musl or full stripping."
+    },
+    {
+      "claim": "Eliminate the second util-linux bin provider.",
+      "mechanism": "Override systemd.managerEnvironment.PATH to reuse the already-required util-linux, preserving fsPackages and optional sshd entries; leave bootstrap libraries unchanged.",
+      "sources": [
+        "/tmp/nr-pin/nixos/modules/system/boot/systemd.nix: managerEnvironment.PATH",
+        "activation-script.nix"
+      ],
+      "expectedSavings": "Estimate approximately 8.7 MiB closure.",
+      "validation": "Reject if minimal-bin remains referenced, fsck/mount/login fails, or generations regress.",
+      "novelty": "Provider deduplication after the existing feature trim."
+    },
+    {
+      "claim": "Hard-link kernel/initrd boot copies on the shared ext4 root.",
+      "mechanism": "Replace extlinux copyToKernelsDir’s regular-file copy with an atomic hard link and copy fallback for other filesystems/directories.",
+      "sources": [
+        "/tmp/nr-pin/nixos/modules/system/boot/loader/generic-extlinux-compatible/extlinux-conf-builder.sh: copyToKernelsDir"
+      ],
+      "expectedSavings": "Estimate approximately 14 MiB allocated disk per distinct payload pair; NAR unchanged.",
+      "validation": "Verify hashes, GC, switching/reboot/rollback; reject store mutation or stale links.",
+      "novelty": "Boot-copy deduplication, not compression or disk sizing."
+    },
+    {
+      "claim": "Use a stronger supported xz initrd stream.",
+      "mechanism": "Explicit single-threaded preset=9e,dict=8MiB with CRC32.",
+      "sources": [
+        "initrd-compressor-meta.nix",
+        "read-only recompression measurement"
+      ],
+      "expectedSavings": "Measured stream reduction 1,283,648 B; runtime win untested.",
+      "validation": "Reject decompression failure or memory regression in all boot paths.",
+      "novelty": "Current xz uses a 512KiB dictionary, not this configuration."
+    },
+    {
+      "claim": "Move kernel System.map out of the runtime output.",
+      "mechanism": "Split symbol/build metadata into a development output; retain bzImage and usable module-build metadata.",
+      "sources": [
+        "/tmp/nr-pin/pkgs/os-specific/linux/kernel/build.nix: installkernel",
+        "/nix/store/v241c6s147mn975hix1zap3gfk57yvpp-linux-6.18.66/System.map"
+      ],
+      "expectedSavings": "Estimate approximately 2.2 MiB closure.",
+      "validation": "Reject if metadata is retained indirectly or rebuild/module/boot checks break.",
+      "novelty": "Kernel output packaging, not another kernel-config trim."
+    }
+  ]
+}
