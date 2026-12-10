@@ -1,8 +1,8 @@
 # Size-optimized BusyBox + static Nix image with a multi-user, sandboxed nix-daemon.
-{ pkgs ? import (import ./pin.nix) { } }:
+{ pkgs ? import (import ./pin.nix) { }, compiler ? "gcc", lto ? true }:
 let
   kernel = import ./kernel.nix { inherit pkgs; };
-  nix = import ./nix.nix { inherit pkgs; };
+  nix = import ./nix.nix { inherit pkgs compiler lto; };
   # Only the CA bundle file from cacert, for curl's TLS (nix.conf ssl-cert-file).
   caBundle = pkgs.runCommand "ca-bundle" { } "install -Dm444 ${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt $out/ca-bundle.crt";
   closure = pkgs.closureInfo { rootPaths = [ nix.cli caBundle ]; };

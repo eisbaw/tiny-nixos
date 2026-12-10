@@ -1,6 +1,29 @@
 # Tiny NixOS images
 
-These x86-64 BIOS disk images explore how much disk NixOS activation, systemd and Nix cost. Each base variant has a `-nix` sibling that runs a multi-user, sandboxed `nix-daemon`. Each folder is self-contained. It holds its own nixpkgs pin, kernel configuration, sources, a pure Nix build (`default.nix`) and a QEMU serial-console boot test. The repository stores no disk images, so every image is rebuilt from source.
+Boot-tested x86-64 disk images, built from pure Nix, that measure what NixOS activation, systemd and a working Nix cost on disk. The smallest, [nix-tiny](nix-tiny/), is a 5.0 MiB VM with a multi-user, sandboxed `nix-daemon`, DHCP networking and HTTPS substitution from cache.nixos.org.
+
+Minimal Linux images usually drop Nix and the NixOS machinery first. These images keep them and price each piece in bytes. Each variant folder is self-contained, with its own nixpkgs pin, kernel configuration, sources, `default.nix` build and QEMU serial-console boot test. The repository stores no disk images, so every image is rebuilt from source.
+
+## Quick start
+
+Requires Nix with flakes on x86-64 Linux.
+
+```console
+$ nix develop -c just sizes
+systemd                    26501120 bytes   25.273 MiB
+systemd-slim               19746816 bytes   18.832 MiB
+busybox-activation          8454144 bytes    8.062 MiB
+busybox-initramfs           4194304 bytes    4.000 MiB
+busybox-with-nix           33140736 bytes   31.605 MiB
+systemd-nix                37470208 bytes   35.734 MiB
+systemd-slim-nix           30711808 bytes   29.289 MiB
+busybox-activation-nix     22765568 bytes   21.711 MiB
+busybox-initramfs-nix      19787776 bytes   18.871 MiB
+nix-tiny                    5220352 bytes    4.979 MiB
+$ nix develop -c just nix-tiny run    # serial console; Ctrl-A X quits
+```
+
+## Variants
 
 | Variant | Disk bytes | MiB | `-nix` sibling (nix-daemon) | MiB | PID 1 | NixOS activation |
 |---|---:|---:|---|---:|---|---|
@@ -9,15 +32,13 @@ These x86-64 BIOS disk images explore how much disk NixOS activation, systemd an
 | [busybox-activation](busybox-activation/) | 8,454,144 | 8.062 | [busybox-activation-nix](busybox-activation-nix/) | 21.711 | BusyBox | Yes |
 | [busybox-initramfs](busybox-initramfs/) | 4,194,304 | 4.000 | [busybox-initramfs-nix](busybox-initramfs-nix/) | 18.871 | BusyBox | No |
 | [busybox-with-nix](busybox-with-nix/) | 33,140,736 | 31.605 | — | | BusyBox | Yes |
-| — | | | [nix-tiny](nix-tiny/) | 5.404 | BusyBox | No |
+| — | | | [nix-tiny](nix-tiny/) | 4.979 | BusyBox | No |
 
 The base images are tested with 32–128 MiB of RAM. The `-nix` siblings of the BusyBox variants are tested with 128 MiB, and the systemd ones with 256 MiB, because less RAM thrashes the compressed store.
 
-The five base images have the same byte sizes and partition layouts as the original boot-tested disks. Their contents differ in bytes because the kernel is compiled with the pinned gcc 15.3 and the timestamps differ. The `systemd` variant is a reconstruction: its original sources were lost, so it is built as `systemd-slim` without the four size-reduction steps. `busybox-with-nix` is the original single-user experiment, with Nix 2.28.3 from the official installer and no daemon or sandbox. It predates the nix-daemon requirement and is kept for comparison.
-
 All images boot Linux 6.18.66 and the pinned NixOS 26.05 (`nixos-26.05.15577.02c2b5b48355`). The serial consoles grant root access, and all writable state lives in RAM. The BusyBox variants start their services through inittab.
 
-[nix-tiny](nix-tiny/) (5,666,816 bytes) is the size-optimized nix-daemon image: static musl Nix built with section GC, mbedTLS and patches, a trimmed kernel with IPv4/TCP and virtio-net, a minimal BusyBox, and a 440-byte custom MBR loader. Its README has the step-by-step size history, from 19,787,776 bytes down to 5,666,816.
+[nix-tiny](nix-tiny/) (5,220,352 bytes) is the size-optimized nix-daemon image: static musl Nix built with LTO, section GC, mbedTLS and patches, a trimmed kernel with IPv4/TCP and virtio-net, a minimal BusyBox, and a 440-byte custom MBR loader. Its README has the step-by-step size history, from 19,787,776 bytes down to 5,220,352.
 
 ## nix-daemon variants
 
@@ -27,7 +48,7 @@ Each `-nix` check boots its image twice. The first boot runs the base variant's 
 
 ## nix-tiny size history
 
-Disk bytes after each committed step of [nix-tiny](nix-tiny/); details, trade-offs and experiments that weren't kept are in its [README](nix-tiny/README.md). Each step passed `check.py` and `check-nix.py`; the networked steps also passed an HTTPS/substitution test against cache.nixos.org.
+Disk bytes after each committed step of [nix-tiny](nix-tiny/); details, trade-offs and experiments that weren't kept are in its [README](nix-tiny/README.md). Each step passed `check.py` and `check-nix.py`; the networked steps also passed an HTTPS/substitution test against cache.nixos.org. The `hyp` column names the hypothesis record in [`hyp/`](hyp/) with the measured evidence (`hyp show H-…`).
 
 | # | Change | Disk bytes | Δ bytes | hyp |
 |---:|---|---:|---:|---|
@@ -51,24 +72,31 @@ Disk bytes after each committed step of [nix-tiny](nix-tiny/); details, trade-of
 | 17 | curl TLS via mbedTLS instead of OpenSSL (Nix xz 4,931,880 → 3,837,120 B) | 5,875,712 | −1,122,304 | H-9cf4c5e1 |
 | 18 | mbedTLS trimmed to a TLS 1.2/1.3 client (no server, DTLS, PSK/DHE, legacy ciphers, rare curves, error strings) | 5,793,792 | −81,920 | H-f77d5af0 |
 | 19 | nixpkgs hardening flags off for Nix and its C deps (stack protector, fortify3, zero-call-used-regs, PIC, ...) | 5,687,296 | −106,496 | H-3caad714 |
-| 20 | No unwind tables in leaf C libraries that never call back into Nix (zstd, xz, zlib, openssl digests, mbedtls, …) | **5,666,816** | −20,480 | H-25ce91b3 |
+| 20 | No unwind tables in leaf C libraries that never call back into Nix (zstd, xz, zlib, openssl digests, mbedtls, …) | 5,666,816 | −20,480 | H-25ce91b3 |
+| 21 | GCC LTO for the Nix components, meson pre-link replaced by `--whole-archive` (works around GCC `lto1` ICEs) | **5,220,352** | −446,464 | H-3241b065 |
 
-Overall the image went from 19,787,776 to 5,666,816 bytes, 71.4% smaller.
+Overall the image went from 19,787,776 to 5,220,352 bytes, 73.6% smaller.
 
 ## Usage
-
-Requires Nix with flakes on x86-64 Linux.
 
 ```sh
 nix develop                   # shell with just, QEMU and Python
 just build                    # all images -> result/<variant>.img
 just sizes                    # byte and MiB size of each image
 just check                    # nix flake check: boots every image under QEMU (TCG)
-just systemd-slim run         # interactive serial console for one variant
+just <variant> run            # interactive serial console for one variant
 ```
 
 Each variant folder's `justfile` is loaded as a module (`just <variant> build|size|check|run|clean`). Each also works standalone, either inside the folder (`just build`) or with plain `nix-build`. Flake outputs are `packages.x86_64-linux.<variant>` and `checks.x86_64-linux.<variant>`.
 
 ## Layout
 
-The flake input and every `pin.nix` fetch the same nixexprs tarball, so flake builds and per-folder builds evaluate to identical derivations. Shared inputs (`pin.nix`, `kernel.nix`, `kernel.config`, `experiment.nix`, and for `-nix` folders `nix.nix`, `check-nix.py` and `source/{register,project-nix}.py`, `source/nix-{setup,probe,demo.nix}`) are copied into each folder so that each folder stays standalone. Keep the copies in sync when changing them. The NixOS-based variants check that `experiment.nix` still evaluates to the toplevel in `toplevel.txt`, because their store projections and init scripts hard-code its store paths.
+The flake input and every `pin.nix` fetch the same nixexprs tarball, so flake builds and per-folder builds evaluate to identical derivations. Shared inputs (`pin.nix`, `kernel.nix`, `kernel.config`, `experiment.nix`, and for `-nix` folders `nix.nix`, `check-nix.py` and `source/{register,project-nix}.py`, `source/nix-{setup,probe,demo.nix}`) are copied into each folder so that each folder stays standalone. Keep the copies in sync when changing them. [nix-tiny](nix-tiny/) is the exception: it has its own `kernel.defconfig`, static `nix.nix`, MBR loader, init and `nix-setup`, and shares only `check-nix.py`, `source/register.py`, `source/nix-probe` and `source/nix-demo.nix`. The NixOS-based variants check that `experiment.nix` still evaluates to the toplevel in `toplevel.txt`, because their store projections and init scripts hard-code its store paths.
+
+## Provenance
+
+The five base images have the same byte sizes and partition layouts as the original boot-tested disks. Their contents differ in bytes because the kernel is compiled with the pinned gcc 15.3 and the timestamps differ. The `systemd` variant is a reconstruction: its original sources were lost, so it is built as `systemd-slim` without the four size-reduction steps. `busybox-with-nix` is the original single-user experiment, with Nix 2.28.3 from the official installer and no daemon or sandbox. It predates the nix-daemon requirement and is kept for comparison.
+
+## License
+
+[MIT](LICENSE).

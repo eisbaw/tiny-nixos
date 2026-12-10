@@ -1,6 +1,6 @@
 # nix-tiny: smallest image with a working nix-daemon
 
-An x86-64 BIOS disk image that boots BusyBox init with a multi-user, sandboxed `nix-daemon`, IPv4/TCP networking (DHCP over virtio-net) and HTTPS access to binary caches. The disk is **5,666,816 bytes (5.40 MiB)**. It started as a copy of [busybox-initramfs-nix](../busybox-initramfs-nix/) at 19,787,776 bytes. Every step below was measured and boot-tested. The hypotheses, falsification criteria and evidence are recorded in [`../hyp/`](../hyp/) (`hyp status`, `hyp show H-…`), and the work items are tracked in Backlog.md as TASK-15.\*.
+An x86-64 BIOS disk image that boots BusyBox init with a multi-user, sandboxed `nix-daemon`, IPv4/TCP networking (DHCP over virtio-net) and HTTPS access to binary caches. The disk is **5,220,352 bytes (4.98 MiB)**. It started as a copy of [busybox-initramfs-nix](../busybox-initramfs-nix/) at 19,787,776 bytes. Every step below was measured and boot-tested. The hypotheses, falsification criteria and evidence are recorded in [`../hyp/`](../hyp/) (`hyp status`, `hyp show H-…`), and the work items are tracked in Backlog.md as TASK-15.\* and TASK-16.\* (LTO).
 
 ## What still works
 
@@ -48,16 +48,18 @@ Disk bytes after each committed step. Each step passed `check.py` and `check-nix
 | 17 | curl TLS via mbedTLS instead of OpenSSL (Nix xz 4,931,880 → 3,837,120 B) | 5,875,712 | −1,122,304 | H-9cf4c5e1 |
 | 18 | mbedTLS trimmed to a TLS 1.2/1.3 client (no server, DTLS, PSK/DHE, legacy ciphers, rare curves, error strings) | 5,793,792 | −81,920 | H-f77d5af0 |
 | 19 | nixpkgs hardening flags off for Nix and its C deps (stack protector, fortify3, zero-call-used-regs, PIC, ...) | 5,687,296 | −106,496 | H-3caad714 |
-| 20 | No unwind tables in leaf C libraries that never call back into Nix (zstd, xz, zlib, openssl digests, mbedtls, …) | **5,666,816** | −20,480 | H-25ce91b3 |
+| 20 | No unwind tables in leaf C libraries that never call back into Nix (zstd, xz, zlib, openssl digests, mbedtls, …) | 5,666,816 | −20,480 | H-25ce91b3 |
+| 21 | GCC LTO for the Nix components, with meson's pre-link replaced by `--whole-archive` (Nix 11,767,688 → 9,896,424 B stripped) | **5,220,352** | −446,464 | H-3241b065 |
 
-Overall the image went from 19,787,776 to 5,666,816 bytes, 71.4% smaller.
+Overall the image went from 19,787,776 to 5,220,352 bytes, 73.6% smaller.
 
 ## Tried and not kept
 
 | Experiment | Result |
 |---|---|
 | curl without TLS alone (step 9 attribution) | Only 29,900 B of xz saved: libgit2 still linked libssl (falsified, H-c34bfa49) |
-| LTO for the static Nix components | GCC 15.3 `lto1` segfaults in Nix's meson pre-link step (`g++ -r`), with `-flto=auto` and `-flto=1 -flto-partition=one` |
+| Clang 21 LTO for the Nix components (`compiler = "clang"`) | Works (lld, llvm-ar, an empty `libgcc_eh.a` stub) and passes all probes, but the image is 5,634,048 B: GCC LTO is 413 KB smaller (H-6b08a300) |
+| GCC 16.2 LTO (`compiler = "gcc16"`) | Works with the same pre-link workaround, but the image is 5,244,928 B (24 KB larger than GCC 15.3), and the static toolchain isn't in the binary cache |
 | lld `--icf=all` (identical code folding) | 2.1% smaller uncompressed but 28 KB **larger** after xz (falsified, H-71297cfb) |
 | Kernel round 10 (SLUB_TINY, no AMD/other CPU support, firmware loader, legacy syscalls) | Identical vmlinux: the options were already off or forced on (H-68427f09) |
 | Removing 25 more BusyBox applets/features (find, sort, ping, history, tab completion, …) | 13 KB xz; not worth the poorer shell (H-5fbb6613) |
@@ -65,6 +67,16 @@ Overall the image went from 19,787,776 to 5,666,816 bytes, 71.4% smaller.
 | Kernel without ACPI | 147 KB smaller, but the VM can't power off ("Power off not available") |
 | Stronger xz settings for the kernel | The kernel's own `xz_wrap.sh` settings were already the smallest |
 | Whole-file xz (16 MiB dictionary) for the Nix binary instead of 1 MiB squashfs blocks | About 190 KB smaller, but Nix would have to be unpacked into RAM at boot (+12 MiB that can't be evicted); not adopted |
+
+## LTO and GCC's pre-link crash
+
+Nix's meson build pre-links each library with `g++ -r` so that static-initializer registrations (primops, commands, store types) survive static linking. With LTO, that `-r` step is GCC's incremental LTO link (`-flinker-output=rel`), and it fails on GCC 15.3 and 16.2 alike:
+
+- With `-ffat-lto-objects`, `lto1` segfaults in `modref_tree<int>::merge` during IPA inlining. A two-file reduction (nix-util's `unix/signals.cc` and `url.cc`) shows the trigger is `-ffat-lto-objects` on the `-r` link itself, whether or not the inputs are fat, and `-fno-ipa-modref` doesn't avoid it. It matches the open [GCC PR 101625](https://gcc.gnu.org/bugzilla/show_bug.cgi?id=101625).
+- Without it, nix-expr's pre-link ICEs in `add_symbol_to_partition_1` (`lto-partition.cc`).
+- Pre-linking with `-fno-lto -fno-use-linker-plugin` keeps the IR but fails at the final link: slim objects leave the archive index empty (undefined references), and fat ones give `multiple prevailing defs for '__ct_base '`.
+
+`nix.nix` therefore turns the pre-link off for GCC LTO (`prelink : false`) and links the seven Nix libraries `--whole-archive` at the final link, which keeps every registration (same 116 builtins, identical `--help`, 20 store types). GCC 16.2 also needs `#include <sys/syscall.h>` in `unix/file-descriptor.cc`, which GCC 15's libstdc++ pulled in through `bits/atomic_wait.h`; `nix.nix` adds it for `compiler = "gcc16"`.
 
 ## Where it stops
 
@@ -107,12 +119,14 @@ just check    # QEMU (TCG), offline: base probe + nix-daemon probe
 just run      # interactive serial console; for networking add: -nic user,model=virtio-net-pci
 ```
 
+`nix-build --arg lto false` builds without LTO (step 20), and `--arg compiler '"clang"'` or `'"gcc16"'` switches the compiler for the Nix components.
+
 ## Files
 
 | File | Role |
 |---|---|
 | `default.nix` | Store, initrd, MBR loader and disk image; `.check` boots it twice |
-| `nix.nix` | Static Nix build: overrides, compile flags, patches, strip and nuke-refs |
+| `nix.nix` | Static Nix build: overrides, compile flags, patches, LTO (`compiler`, `lto`), strip and nuke-refs |
 | `busybox.nix` | BusyBox applet list |
 | `kernel.nix`, `kernel.defconfig` | Kernel (savedefconfig format) |
 | `cmdline` | Kernel command line embedded in the MBR loader |

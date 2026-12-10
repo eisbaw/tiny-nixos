@@ -7,7 +7,13 @@
 # - Nix itself is built with meson buildtype=minsize, without brotli (.nar.br caches unsupported);
 # - the binary is stripped and its build-time store references are removed.
 # The sandbox shell is the system BusyBox (see source/nix-setup), not one embedded in Nix.
-{ pkgs }:
+{ pkgs
+  # "gcc" (pkgsStatic default, GCC 15), "gcc16" (pkgsStatic.gcc16Stdenv) or "clang"
+  # (pkgsStatic.clangStdenv) for the Nix components.
+, compiler ? "gcc"
+  # Link-time optimization of the Nix components via meson b_lto (with clang: llvm-ar and lld).
+, lto ? true
+}:
 let
   lib = pkgs.lib;
   sectionFlags = drv: drv.overrideAttrs (p: {
@@ -62,8 +68,17 @@ let
     then lib.genAttrs libs (n: (if lib.elem n leafLibs then noUnwind else lib.id) (sectionFlags (
       if n == "sqlite" then minimalSqlite prev.sqlite else if n == "mbedtls" then minimalMbedtls prev.mbedtls else prev.${n})))
     else { }) ];
+  clang = compiler == "clang";
+  llvm = pkgs.buildPackages.llvmPackages;
+  # The static musl GCC has its unwinder in libgcc.a and ships no libgcc_eh.a, but clang's
+  # driver adds -lgcc_eh to static links. An empty archive satisfies it.
+  gccEhStub = pkgs.runCommand "libgcc_eh-stub" { nativeBuildInputs = [ llvm.bintools-unwrapped ]; } ''
+    mkdir -p $out/lib && llvm-ar rc $out/lib/libgcc_eh.a
+  '';
   # source/nix-no-brotli.patch drops libutil's brotli sinks, so no brotli library is linked.
   components = ((s.nixVersions.nixComponents_2_34.appendPatches [ ./source/nix-no-brotli.patch ]).overrideScope (final: prev: {
+  } // lib.optionalAttrs clang { stdenv = s.clangStdenv; }
+    // lib.optionalAttrs (compiler == "gcc16") { stdenv = s.gcc16Stdenv; } // {
     curl = (s.curl.override {
       brotliSupport = false; http2Support = false; http3Support = false; idnSupport = false; pslSupport = false;
       scpSupport = false; gssSupport = false; zstdSupport = false; websocketSupport = false; ldapSupport = false;
@@ -89,18 +104,41 @@ let
     nix-store = prev.nix-store.override { withAWS = false; embeddedSandboxShell = false; withSandboxShell = false; };
     nix-util = (prev.nix-util.override { libcpuid = null; }).overrideAttrs (p: {
       mesonFlags = map (f: if f == "-Dcpuid=enabled" then "-Dcpuid=disabled" else f) (p.mesonFlags or [ ]);
+    } // lib.optionalAttrs (compiler == "gcc16") {
+      # file-descriptor.cc uses SYS_close_range without <sys/syscall.h>; GCC <= 15's
+      # libstdc++ pulled it in via bits/atomic_wait.h, GCC 16's no longer does.
+      postPatch = (p.postPatch or "") + ''
+        sed -i '1i #include <sys/syscall.h>' unix/file-descriptor.cc
+      '';
     });
   })).overrideAllMesonComponents (finalAttrs: prevAttrs: {
     mesonBuildType = "minsize";
     hardeningDisable = [ "all" ];
     preConfigure = (prevAttrs.preConfigure or "") + ''
       export NIX_CFLAGS_COMPILE="''${NIX_CFLAGS_COMPILE-} -ffunction-sections -fdata-sections"
+    '' + lib.optionalString clang ''
+      export AR=llvm-ar RANLIB=llvm-ranlib
+      export NIX_CFLAGS_LINK="''${NIX_CFLAGS_LINK-} -fuse-ld=lld -L${gccEhStub}/lib"
+    '';
+  } // lib.optionalAttrs clang {
+    nativeBuildInputs = (prevAttrs.nativeBuildInputs or [ ]) ++ [ llvm.lld llvm.bintools-unwrapped ];
+  } // lib.optionalAttrs lto {
+    mesonFlags = (prevAttrs.mesonFlags or [ ]) ++ [ "-Db_lto=true" ];
+  } // lib.optionalAttrs (lto && !clang) {
+    # GCC ICEs in the incremental LTO link of meson's `g++ -r` prelink (modref_tree::merge,
+    # GCC PR 101625, or add_symbol_to_partition_1), on 15.3 and 16.2 alike. Build plain
+    # archives instead; the final link takes them --whole-archive (see src below), which
+    # keeps the static-initializer registrations the prelink was there for.
+    postPatch = (prevAttrs.postPatch or "") + ''
+      sed -i 's/prelink : true/prelink : false/' meson.build
     '';
   });
-  # --gc-sections only at the final link: the libraries are pre-linked with `ld -r`, which rejects it.
+  # --gc-sections only at the final link: `ld -r` (the pre-link without GCC LTO) rejects it.
   src = components.nix-cli.overrideAttrs (prevAttrs: {
     preConfigure = (prevAttrs.preConfigure or "") + ''
       export NIX_LDFLAGS="''${NIX_LDFLAGS-} --gc-sections"
+    '' + lib.optionalString (lto && !clang) ''
+      export NIX_LDFLAGS_BEFORE="''${NIX_LDFLAGS_BEFORE-} --whole-archive -lnixcmd -lnixmain -lnixflake -lnixexpr -lnixfetchers -lnixstore -lnixutil --no-whole-archive"
     '';
   });
 in
