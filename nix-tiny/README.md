@@ -1,6 +1,6 @@
 # nix-tiny: smallest image with a working nix-daemon
 
-An x86-64 BIOS disk image that boots BusyBox init with a multi-user, sandboxed `nix-daemon`, IPv4/TCP networking (DHCP over virtio-net) and HTTPS access to binary caches. The disk is **5,687,296 bytes (5.42 MiB)**. It started as a copy of [busybox-initramfs-nix](../busybox-initramfs-nix/) at 19,787,776 bytes. Every step below was measured and boot-tested. The hypotheses, falsification criteria and evidence are recorded in [`../hyp/`](../hyp/) (`hyp status`, `hyp show H-…`), and the work items are tracked in Backlog.md as TASK-15.\*.
+An x86-64 BIOS disk image that boots BusyBox init with a multi-user, sandboxed `nix-daemon`, IPv4/TCP networking (DHCP over virtio-net) and HTTPS access to binary caches. The disk is **5,666,816 bytes (5.40 MiB)**. It started as a copy of [busybox-initramfs-nix](../busybox-initramfs-nix/) at 19,787,776 bytes. Every step below was measured and boot-tested. The hypotheses, falsification criteria and evidence are recorded in [`../hyp/`](../hyp/) (`hyp status`, `hyp show H-…`), and the work items are tracked in Backlog.md as TASK-15.\*.
 
 ## What still works
 
@@ -47,9 +47,10 @@ Disk bytes after each committed step. Each step passed `check.py` and `check-nix
 | 16 | **Requirement change:** IPv4/TCP back in, virtio-net, DHCP, curl with OpenSSL TLS, CA bundle, default substituter; no-IPv4 patch reverted | 6,998,016 | +1,739,264 | |
 | 17 | curl TLS via mbedTLS instead of OpenSSL (Nix xz 4,931,880 → 3,837,120 B) | 5,875,712 | −1,122,304 | H-9cf4c5e1 |
 | 18 | mbedTLS trimmed to a TLS 1.2/1.3 client (no server, DTLS, PSK/DHE, legacy ciphers, rare curves, error strings) | 5,793,792 | −81,920 | H-f77d5af0 |
-| 19 | nixpkgs hardening flags off for Nix and its C deps (stack protector, fortify3, zero-call-used-regs, PIC, ...) | **5,687,296** | −106,496 | H-3caad714 |
+| 19 | nixpkgs hardening flags off for Nix and its C deps (stack protector, fortify3, zero-call-used-regs, PIC, ...) | 5,687,296 | −106,496 | H-3caad714 |
+| 20 | No unwind tables in leaf C libraries that never call back into Nix (zstd, xz, zlib, openssl digests, mbedtls, …) | **5,666,816** | −20,480 | H-25ce91b3 |
 
-Overall the image went from 19,787,776 to 5,687,296 bytes, 71.3% smaller.
+Overall the image went from 19,787,776 to 5,666,816 bytes, 71.4% smaller.
 
 ## Tried and not kept
 
@@ -58,10 +59,36 @@ Overall the image went from 19,787,776 to 5,687,296 bytes, 71.3% smaller.
 | curl without TLS alone (step 9 attribution) | Only 29,900 B of xz saved: libgit2 still linked libssl (falsified, H-c34bfa49) |
 | LTO for the static Nix components | GCC 15.3 `lto1` segfaults in Nix's meson pre-link step (`g++ -r`), with `-flto=auto` and `-flto=1 -flto-partition=one` |
 | lld `--icf=all` (identical code folding) | 2.1% smaller uncompressed but 28 KB **larger** after xz (falsified, H-71297cfb) |
+| Kernel round 10 (SLUB_TINY, no AMD/other CPU support, firmware loader, legacy syscalls) | Identical vmlinux: the options were already off or forced on (H-68427f09) |
+| Removing 25 more BusyBox applets/features (find, sort, ping, history, tab completion, …) | 13 KB xz; not worth the poorer shell (H-5fbb6613) |
 | `tinyconfig` + an explicit fragment instead of trimming the old config | 1,995,776 B bzImage, larger than the trimmed 1,541,120 B |
 | Kernel without ACPI | 147 KB smaller, but the VM can't power off ("Power off not available") |
 | Stronger xz settings for the kernel | The kernel's own `xz_wrap.sh` settings were already the smallest |
 | Whole-file xz (16 MiB dictionary) for the Nix binary instead of 1 MiB squashfs blocks | About 190 KB smaller, but Nix would have to be unpacked into RAM at boot (+12 MiB that can't be evicted); not adopted |
+
+## Where it stops
+
+The returns have flattened. The last experiments, in order:
+
+| Experiment | Change in image size |
+|---|---:|
+| mbedTLS client-only config (step 18) | −81,920 B |
+| Hardening flags off (step 19) | −106,496 B |
+| No unwind tables in leaf C libraries (step 20) | −20,480 B |
+| Kernel round 10 | 0 B |
+| 25 fewer BusyBox applets/features | about −13 KB (not adopted) |
+| lld identical code folding | +28 KB after xz (reverted) |
+
+What is left is 1,573,888 B of kernel, about 225 KB of initrd (mostly BusyBox) and about 3.9 MB of store. The store is almost entirely the static `nix` binary (3,639,732 B xz) plus the CA bundle (148,332 B xz). The remaining levers all trade away something the goal keeps:
+
+| Lever | Estimated saving | Why it is not taken |
+|---|---:|---|
+| LTO for Nix | ~10–15% of Nix | GCC 15.3 `lto1` crashes in Nix's meson pre-link; a Clang static toolchain means rebuilding everything, with unknown compatibility |
+| Removing Nix subsystems (flakes, repl, `nix` subcommands, fetchers) | 0.5–1 MB | Nix would no longer "still work" in the usual sense |
+| Kernel source patches (e.g. un-forcing perf events) | 50–100 KB | Config-level trimming is exhausted (round 10 changed nothing); patching kernel internals is fragile |
+| Whole-file xz for the Nix binary instead of 1 MiB squashfs blocks | ~190 KB | Nix would be unpacked into RAM at boot: about 12 MiB that can't be evicted |
+| Smaller CA bundle | up to ~140 KB | HTTPS to arbitrary hosts would break |
+| Dropping networking/TLS | ~1.3 MB | Explicitly required |
 
 ## Current layout
 
@@ -70,7 +97,7 @@ Overall the image went from 19,787,776 to 5,687,296 bytes, 71.3% smaller.
 | MBR: 440-byte loader + partition table | 512 |
 | Partition 1 (type 0xda): bzImage, Linux 6.18.66 | 1,573,888 |
 | Partition 1: initrd.xz (BusyBox, init, Nix registration, setup/probe scripts) | ≈225,000 |
-| Partition 2: squashfs (xz, 1 MiB blocks): static `nix` + CA bundle | ≈3,994,000 |
+| Partition 2: squashfs (xz, 1 MiB blocks): static `nix` + CA bundle | ≈3,867,000 |
 
 ## Build and test
 

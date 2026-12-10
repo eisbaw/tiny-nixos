@@ -48,10 +48,19 @@ let
       "PEM_WRITE_C" "PK_WRITE_C" "X509_CRT_WRITE_C" "X509_CSR_WRITE_C" "ERROR_C" "SELF_TEST" "VERSION_FEATURES"
     ];
   });
+  # Leaf C libraries that never call back into Nix's C++ code need no unwind tables
+  # (no exception can propagate through their frames).
+  leafLibs = [ "zstd" "xz" "bzip2" "zlib" "libsodium" "libblake3" "pcre2" "lzo" "acl" "attr" "libseccomp" "mbedtls"
+               "openssl" "lowdown" "llhttp" ];
+  noUnwind = drv: drv.overrideAttrs (p: {
+    preConfigure = (p.preConfigure or "") + "\n" + ''
+      export NIX_CFLAGS_COMPILE="''${NIX_CFLAGS_COMPILE-} -fno-asynchronous-unwind-tables -fno-unwind-tables"
+    '';
+  });
   s = pkgs.pkgsStatic.appendOverlays [ (final: prev:
     if prev.stdenv.hostPlatform.isStatic
-    then lib.genAttrs libs (n: sectionFlags (
-      if n == "sqlite" then minimalSqlite prev.sqlite else if n == "mbedtls" then minimalMbedtls prev.mbedtls else prev.${n}))
+    then lib.genAttrs libs (n: (if lib.elem n leafLibs then noUnwind else lib.id) (sectionFlags (
+      if n == "sqlite" then minimalSqlite prev.sqlite else if n == "mbedtls" then minimalMbedtls prev.mbedtls else prev.${n})))
     else { }) ];
   # source/nix-no-brotli.patch drops libutil's brotli sinks, so no brotli library is linked.
   components = ((s.nixVersions.nixComponents_2_34.appendPatches [ ./source/nix-no-brotli.patch ]).overrideScope (final: prev: {
