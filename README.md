@@ -9,7 +9,7 @@ These x86-64 BIOS disk images explore how much disk NixOS activation, systemd an
 | [busybox-activation](busybox-activation/) | 8,454,144 | 8.062 | [busybox-activation-nix](busybox-activation-nix/) | 21.711 | BusyBox | Yes |
 | [busybox-initramfs](busybox-initramfs/) | 4,194,304 | 4.000 | [busybox-initramfs-nix](busybox-initramfs-nix/) | 18.871 | BusyBox | No |
 | [busybox-with-nix](busybox-with-nix/) | 33,140,736 | 31.605 | — | | BusyBox | Yes |
-| — | | | [nix-tiny](nix-tiny/) | 5.525 | BusyBox | No |
+| — | | | [nix-tiny](nix-tiny/) | 5.424 | BusyBox | No |
 
 The base images are tested with 32–128 MiB of RAM. The `-nix` siblings of the BusyBox variants are tested with 128 MiB, and the systemd ones with 256 MiB, because less RAM thrashes the compressed store.
 
@@ -17,7 +17,7 @@ The five base images have the same byte sizes and partition layouts as the origi
 
 All images boot Linux 6.18.66 and the pinned NixOS 26.05 (`nixos-26.05.15577.02c2b5b48355`). The serial consoles grant root access, and all writable state lives in RAM. The BusyBox variants start their services through inittab.
 
-[nix-tiny](nix-tiny/) (5,793,792 bytes) is the size-optimized nix-daemon image: static musl Nix built with section GC, mbedTLS and patches, a trimmed kernel with IPv4/TCP and virtio-net, a minimal BusyBox, and a 440-byte custom MBR loader. Its README has the step-by-step size history, from 19,787,776 bytes down to 5,793,792.
+[nix-tiny](nix-tiny/) (5,687,296 bytes) is the size-optimized nix-daemon image: static musl Nix built with section GC, mbedTLS and patches, a trimmed kernel with IPv4/TCP and virtio-net, a minimal BusyBox, and a 440-byte custom MBR loader. Its README has the step-by-step size history, from 19,787,776 bytes down to 5,687,296.
 
 ## nix-daemon variants
 

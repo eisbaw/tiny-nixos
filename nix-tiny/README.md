@@ -1,6 +1,6 @@
 # nix-tiny: smallest image with a working nix-daemon
 
-An x86-64 BIOS disk image that boots BusyBox init with a multi-user, sandboxed `nix-daemon`, IPv4/TCP networking (DHCP over virtio-net) and HTTPS access to binary caches. The disk is **5,793,792 bytes (5.53 MiB)**. It started as a copy of [busybox-initramfs-nix](../busybox-initramfs-nix/) at 19,787,776 bytes. Every step below was measured and boot-tested. The hypotheses, falsification criteria and evidence are recorded in [`../hyp/`](../hyp/) (`hyp status`, `hyp show H-…`), and the work items are tracked in Backlog.md as TASK-15.\*.
+An x86-64 BIOS disk image that boots BusyBox init with a multi-user, sandboxed `nix-daemon`, IPv4/TCP networking (DHCP over virtio-net) and HTTPS access to binary caches. The disk is **5,687,296 bytes (5.42 MiB)**. It started as a copy of [busybox-initramfs-nix](../busybox-initramfs-nix/) at 19,787,776 bytes. Every step below was measured and boot-tested. The hypotheses, falsification criteria and evidence are recorded in [`../hyp/`](../hyp/) (`hyp status`, `hyp show H-…`), and the work items are tracked in Backlog.md as TASK-15.\*.
 
 ## What still works
 
@@ -18,6 +18,7 @@ An x86-64 BIOS disk image that boots BusyBox init with a multi-user, sandboxed `
 | libgit2 HTTPS/SSH | libgit2 is used for local repositories and the tarball cache; Nix fetches git remotes with the `git` CLI, which isn't in the image anyway |
 | SQLite extras (FTS, RTREE, JSON, …) | None for Nix's database |
 | Kernel printk | No kernel messages at all, not even panics |
+| Compiler hardening (stack protector, fortify3, stack-clash protection, zero-call-used-regs, PIC, relro) in Nix and its libraries | Fewer exploit mitigations in the root `nix-daemon`; about 96 KB xz saved |
 | Kernel extras (IPv6, BPF, kallsyms, cgroups, perf PMU drivers, ACPI extras, …) | VM-only kernel for QEMU `pc`: virtio-blk, virtio-net and a serial console |
 | SYSLINUX | `source/mbr.asm` needs a BIOS with INT 13h extensions and INT 15h E801/87h (SeaBIOS has both) |
 
@@ -45,9 +46,10 @@ Disk bytes after each committed step. Each step passed `check.py` and `check-nix
 | 15 | Kernel without IPv4 (+ Nix sandbox patch), curl protocol trim | 5,258,752 | −241,664 | H-0cbcabcd |
 | 16 | **Requirement change:** IPv4/TCP back in, virtio-net, DHCP, curl with OpenSSL TLS, CA bundle, default substituter; no-IPv4 patch reverted | 6,998,016 | +1,739,264 | |
 | 17 | curl TLS via mbedTLS instead of OpenSSL (Nix xz 4,931,880 → 3,837,120 B) | 5,875,712 | −1,122,304 | H-9cf4c5e1 |
-| 18 | mbedTLS trimmed to a TLS 1.2/1.3 client (no server, DTLS, PSK/DHE, legacy ciphers, rare curves, error strings) | **5,793,792** | −81,920 | H-f77d5af0 |
+| 18 | mbedTLS trimmed to a TLS 1.2/1.3 client (no server, DTLS, PSK/DHE, legacy ciphers, rare curves, error strings) | 5,793,792 | −81,920 | H-f77d5af0 |
+| 19 | nixpkgs hardening flags off for Nix and its C deps (stack protector, fortify3, zero-call-used-regs, PIC, ...) | **5,687,296** | −106,496 | H-3caad714 |
 
-Overall the image went from 19,787,776 to 5,793,792 bytes, 70.7% smaller.
+Overall the image went from 19,787,776 to 5,687,296 bytes, 71.3% smaller.
 
 ## Tried and not kept
 

@@ -3,6 +3,7 @@
 #   and the final link uses --gc-sections, so unused functions and data are dropped;
 # - no AWS S3 store, no libcpuid; curl with TLS via mbedTLS but without optional protocols; libarchive without
 #   XAR or OpenSSL; libgit2 without HTTPS/SSH (Nix fetches git remotes with the git CLI anyway);
+# - nixpkgs hardening flags are off (size over exploit mitigations, see README);
 # - Nix itself is built with meson buildtype=minsize, without brotli (.nar.br caches unsupported);
 # - the binary is stripped and its build-time store references are removed.
 # The sandbox shell is the system BusyBox (see source/nix-setup), not one embedded in Nix.
@@ -10,6 +11,7 @@
 let
   lib = pkgs.lib;
   sectionFlags = drv: drv.overrideAttrs (p: {
+    hardeningDisable = [ "all" ];
     # Leading newline: some packages' preConfigure does not end with one.
     preConfigure = (p.preConfigure or "") + "\n" + ''
       export NIX_CFLAGS_COMPILE="''${NIX_CFLAGS_COMPILE-} -Os -ffunction-sections -fdata-sections"
@@ -81,6 +83,7 @@ let
     });
   })).overrideAllMesonComponents (finalAttrs: prevAttrs: {
     mesonBuildType = "minsize";
+    hardeningDisable = [ "all" ];
     preConfigure = (prevAttrs.preConfigure or "") + ''
       export NIX_CFLAGS_COMPILE="''${NIX_CFLAGS_COMPILE-} -ffunction-sections -fdata-sections"
     '';
