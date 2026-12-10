@@ -1,0 +1,23 @@
+# Guest test: daemon up, sandboxed multi-user build by a non-root user, store integrity, GC safety.
+set -eu
+export PATH=@nix@/bin:$PATH
+i=0
+while [ ! -S /nix/var/nix/daemon-socket/socket ]; do
+  i=$((i + 1)); [ "$i" -lt 300 ] || { echo "no nix-daemon socket"; exit 1; }; sleep 0.2
+done
+nix --version
+test "$(nix config show sandbox)" = true
+test "$(nix config show build-users-group)" = nixbld
+nix store info --store daemon
+/bin/busybox grep -q '^nobody:' /etc/passwd || echo 'nobody:x:65534:65534:Unprivileged:/var/empty:/bin/sh' >>/etc/passwd
+build() { /bin/busybox su -s /bin/sh nobody -c "HOME=/tmp NIX_REMOTE=daemon @nix@/bin/nix-build --no-out-link /run/nix-demo.nix"; }
+out=$(build)
+read -r result <"$out"
+test "$result" = sandboxed
+nix-store --verify --check-contents
+nix-collect-garbage >/dev/null
+nix-store --verify --check-contents
+out=$(build)
+read -r result <"$out"
+test "$result" = sandboxed
+printf 'DAEMON_OK_%d\n' 42

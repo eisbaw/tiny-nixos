@@ -1,0 +1,30 @@
+# Runs as root before nix-daemon starts: config, build users, store permissions, database, GC roots.
+set -eu
+bb=/bin/busybox
+$bb mkdir -p /etc/nix /nix/var/nix/gcroots /nix/var/nix/daemon-socket /tmp
+$bb chmod 1777 /tmp
+$bb cat >/etc/nix/nix.conf <<'CONF'
+build-users-group = nixbld
+sandbox = true
+substituters =
+experimental-features = nix-command
+CONF
+if ! $bb grep -q '^nixbld1:' /etc/passwd; then
+  # NixOS userborn bind-mounts passwd and group read-only; lift that while adding build users.
+  remount=
+  for f in passwd group; do
+    if $bb grep -q " /etc/$f " /proc/mounts; then $bb umount "/etc/$f"; remount="$remount $f"; fi
+  done
+  members=
+  for i in 1 2 3 4; do
+    echo "nixbld$i:x:$((30000 + i)):30000:Nix build user $i:/var/empty:/bin/false" >>/etc/passwd
+    members="$members${members:+,}nixbld$i"
+  done
+  $bb sed -i '/^nixbld:/d' /etc/group
+  echo "nixbld:x:30000:$members" >>/etc/group
+  for f in $remount; do $bb mount --bind "/etc/$f" "/etc/$f"; $bb mount -o remount,bind,ro "/etc/$f"; done
+fi
+# NixOS prepare-root already does this before remounting the store read-only.
+[ "$($bb stat -c %g:%a /nix/store)" = 30000:1775 ] || { $bb chown 0:30000 /nix/store; $bb chmod 1775 /nix/store; }
+@nix@/bin/nix-store --load-db </run/nix-registration
+for root in @roots@; do $bb ln -sfn "$root" /nix/var/nix/gcroots/; done

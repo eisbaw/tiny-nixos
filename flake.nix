@@ -12,7 +12,10 @@
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; };
       lib = pkgs.lib;
-      variants = [ "systemd" "systemd-slim" "busybox-activation" "busybox-initramfs" "busybox-with-nix" ];
+      variants = [
+        "systemd" "systemd-slim" "busybox-activation" "busybox-initramfs" "busybox-with-nix"
+        "systemd-nix" "systemd-slim-nix" "busybox-activation-nix" "busybox-initramfs-nix"
+      ];
       images = lib.genAttrs variants (name: import ./${name} { inherit pkgs; });
     in
     {

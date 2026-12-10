@@ -6,8 +6,12 @@ mod systemd-slim
 mod busybox-activation
 mod busybox-initramfs
 mod busybox-with-nix
+mod systemd-nix
+mod systemd-slim-nix
+mod busybox-activation-nix
+mod busybox-initramfs-nix
 
-variants := "systemd systemd-slim busybox-activation busybox-initramfs busybox-with-nix"
+variants := "systemd systemd-slim busybox-activation busybox-initramfs busybox-with-nix systemd-nix systemd-slim-nix busybox-activation-nix busybox-initramfs-nix"
 
 # List recipes, including every variant module.
 default:
@@ -22,7 +26,7 @@ build:
 [group('build')]
 sizes: build
     @for v in {{variants}}; do stat -L -c "%s $v" result/$v.img; done \
-      | awk '{ printf "%-20s %10d bytes %8.3f MiB\n", $2, $1, $1 / 1048576 }'
+      | awk '{ printf "%-24s %10d bytes %8.3f MiB\n", $2, $1, $1 / 1048576 }'
 
 # Remove ./result symlinks here and in every variant folder.
 [group('build')]

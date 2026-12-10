@@ -1,0 +1,44 @@
+#!/bin/busybox sh
+set -eu
+export PATH=/bin
+mount -t devtmpfs devtmpfs /dev
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+i=0
+while [ ! -b /dev/vda2 ]; do i=$((i+1)); [ "$i" -lt 100 ] || exit 1; sleep 0.1; done
+mount -t tmpfs -o mode=755 tmpfs /new
+mkdir -p /new/root /new/nix/store /new/run /new/dev /new/proc /new/sys /new/etc /new/bin /new/.rw-etc/upper /new/.rw-etc/work
+mkdir -p /new/nix/.ro-store /new/nix/.rw-store
+mount -t squashfs -o ro,nosuid,nodev /dev/vda2 /new/nix/.ro-store
+mount -t tmpfs tmpfs /new/nix/.rw-store
+mkdir -p /new/nix/.rw-store/upper /new/nix/.rw-store/work
+mount -t overlay -o lowerdir=/new/nix/.ro-store,upperdir=/new/nix/.rw-store/upper,workdir=/new/nix/.rw-store/work,nosuid,nodev overlay /new/nix/store
+mount -t tmpfs tmpfs /new/run
+mkdir -p /new/run/nixos-etc-metadata
+mount -t erofs -o loop,ro /new/nix/store/c08ylsdvsj15scaxgs98kbxmm9jrq6mq-etc-metadata.erofs /new/run/nixos-etc-metadata
+mount -t overlay -o lowerdir=/new/run/nixos-etc-metadata::/new/nix/store/h1rg333ik8g70y9xbxcvv5drab5b3lhy-etc-lowerdir,upperdir=/new/.rw-etc/upper,workdir=/new/.rw-etc/work,redirect_dir=on,metacopy=on overlay /new/etc
+/bin/busybox cp /bin/busybox /new/bin/busybox
+/bin/busybox cp /nix-registration /nix-setup /nix-probe /nix-demo.nix /new/run/
+mkdir -p /new/run/systemd/system/multi-user.target.wants
+cat >/new/run/systemd/system/nix-daemon.service <<'UNIT'
+[Unit]
+Description=Nix daemon
+After=userborn.service
+
+[Service]
+ExecStartPre=/bin/busybox sh /run/nix-setup
+ExecStart=@nix@/bin/nix-daemon
+KillMode=process
+UNIT
+/bin/busybox ln -s ../nix-daemon.service /new/run/systemd/system/multi-user.target.wants/nix-daemon.service
+cat >/new/start <<'START'
+#!/nix/store/9g53s4a9kv7k5xbfjhyaxjymgw62di6r-bash-interactive-5.3p9/bin/bash
+set -e
+export IN_NIXOS_SYSTEMD_STAGE1=true
+/nix/store/8qs08g09sxyc5r0dy3kmkdvs4lrr90m8-nixos-system-nixos-26.05.15577.02c2b5b48355/prepare-root
+unset IN_NIXOS_SYSTEMD_STAGE1
+exec /run/current-system/systemd/lib/systemd/systemd
+START
+chmod 755 /new/start
+for fs in dev proc sys; do mount -o move "/$fs" "/new/$fs"; done
+exec switch_root /new /start

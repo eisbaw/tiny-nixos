@@ -1,0 +1,37 @@
+#!/bin/busybox sh
+# Stage 1: copy the initramfs payload into a tmpfs root (the Nix sandbox cannot
+# pivot_root away from the initramfs rootfs), mount the Nix store, then switch root.
+set -eu
+export PATH=/bin
+mount -t devtmpfs devtmpfs /dev
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+i=0
+while [ ! -b /dev/vda2 ]; do i=$((i+1)); [ "$i" -lt 100 ] || exit 1; sleep 0.1; done
+mount -t tmpfs -o mode=755 tmpfs /new
+mkdir -p /new/bin /new/dev /new/proc /new/sys /new/etc /new/root /new/run /new/tmp \
+  /new/nix/store /new/nix/.ro-store /new/nix/.rw-store
+cp /bin/busybox /new/bin/busybox
+cp /console /new/console
+cp /run/nix-registration /run/nix-setup /run/nix-probe /run/nix-demo.nix /new/run/
+mount -t squashfs -o ro,nosuid,nodev /dev/vda2 /new/nix/.ro-store
+mount -t tmpfs tmpfs /new/nix/.rw-store
+mkdir -p /new/nix/.rw-store/upper /new/nix/.rw-store/work
+mount -t overlay -o lowerdir=/new/nix/.ro-store,upperdir=/new/nix/.rw-store/upper,workdir=/new/nix/.rw-store/work,nosuid,nodev overlay /new/nix/store
+cat >/new/start <<'START'
+#!/bin/busybox sh
+# Stage 2: BusyBox init as PID 1 with a respawned root shell and nix-daemon.
+set -eu
+export PATH=/bin
+/bin/busybox --install -s /bin
+mkdir -p /dev/pts
+mount -t devpts -o gid=5,mode=620,ptmxmode=666 devpts /dev/pts
+chmod 1777 /tmp
+printf 'root:x:0:0:root:/root:/bin/ash\n' >/etc/passwd
+printf 'root:x:0:\n' >/etc/group
+printf 'ttyS0::respawn:/console\n::sysinit:/bin/busybox sh /run/nix-setup\n::respawn:/bin/busybox sh -c "exec @nix@/bin/nix-daemon >>/run/nix-daemon.log 2>&1"\n::shutdown:/bin/busybox sync\n' >/etc/inittab
+exec /bin/busybox init
+START
+chmod 755 /new/start
+for fs in dev proc sys; do mount -o move "/$fs" "/new/$fs"; done
+exec switch_root /new /start
