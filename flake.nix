@@ -14,7 +14,7 @@
       lib = pkgs.lib;
       variants = [
         "systemd" "systemd-slim" "busybox-activation" "busybox-initramfs" "busybox-with-nix"
-        "systemd-nix" "systemd-slim-nix" "busybox-activation-nix" "busybox-initramfs-nix"
+        "systemd-nix" "systemd-slim-nix" "busybox-activation-nix" "busybox-initramfs-nix" "nix-tiny"
       ];
       images = lib.genAttrs variants (name: import ./${name} { inherit pkgs; });
     in
