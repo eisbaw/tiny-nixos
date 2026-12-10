@@ -1,15 +1,29 @@
-# Static musl Nix 2.34.9 for the image: no AWS S3 store, no libcpuid, curl and libarchive without
-# optional protocols/formats, -Os, per-function/data sections and --gc-sections at the final link,
-# then stripped with build-time store references removed. The static build embeds its sandbox shell.
+# Static musl Nix 2.34.9 for the image, built for size:
+# - every static C library Nix links is compiled with -Os -ffunction-sections -fdata-sections,
+#   and the final link uses --gc-sections, so unused functions and data are dropped;
+# - no AWS S3 store, no libcpuid; curl without TLS or optional protocols; libarchive without XAR;
+# - Nix itself is built with meson buildtype=minsize;
+# - the binary is stripped and its build-time store references are removed.
+# The static build embeds its sandbox shell.
 { pkgs }:
 let
-  s = pkgs.pkgsStatic;
+  lib = pkgs.lib;
+  sectionFlags = drv: drv.overrideAttrs (p: {
+    # Leading newline: some packages' preConfigure does not end with one.
+    preConfigure = (p.preConfigure or "") + "\n" + ''
+      export NIX_CFLAGS_COMPILE="''${NIX_CFLAGS_COMPILE-} -Os -ffunction-sections -fdata-sections"
+    '';
+  });
+  libs = [ "openssl" "curl" "sqlite" "zstd" "brotli" "libgit2" "libarchive" "xz" "bzip2" "zlib" "libsodium" "libseccomp"
+           "lowdown" "editline" "boehmgc" "pcre2" "llhttp" "libssh2" "libblake3" "lzo" "acl" "attr" ];
+  # Only host (static) packages change; the build-platform tools of the cross set stay cached.
+  s = pkgs.pkgsStatic.appendOverlays [ (final: prev:
+    if prev.stdenv.hostPlatform.isStatic then lib.genAttrs libs (n: sectionFlags prev.${n}) else { }) ];
   components = (s.nixVersions.nixComponents_2_34.overrideScope (final: prev: {
-    # Only Nix's own copies change, so the build tools of the static package set are not rebuilt.
     curl = s.curl.override {
       brotliSupport = false; http2Support = false; http3Support = false; idnSupport = false; pslSupport = false;
       scpSupport = false; gssSupport = false; zstdSupport = false; websocketSupport = false; ldapSupport = false;
-      rtmpSupport = false;
+      rtmpSupport = false; opensslSupport = false;
     };
     libarchive = s.libarchive.override { xarSupport = false; };
     nix-store = prev.nix-store.override { withAWS = false; };
