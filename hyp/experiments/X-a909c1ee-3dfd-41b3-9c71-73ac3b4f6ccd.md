@@ -4,7 +4,7 @@ title: Test util-provider on the real NixOS VM
 tags: []
 archived: false
 created_at: 2026-12-10T22:25:05.212835232+00:00
-updated_at: 2026-12-10T22:25:05.212856905+00:00
+updated_at: 2026-12-11T06:58:06.951844024+00:00
 kind: experiment
 hypothesis: H-ec74f1f8-8d30-4307-b119-4996f9ec519a
 targets:
@@ -31,7 +31,7 @@ targets:
       "lifecycle": "draft",
       "untestable_reason": ""
     }
-status: planned
+status: completed
 ---
 Change the manager environment PATH provider, preserving fsPackages and any configured sshd entries. Keep library/bootstrap providers unchanged; do not naively alias util-linuxMinimal to util-linux, which can create dependency cycles. Distinct from disabling util-linux features.
 

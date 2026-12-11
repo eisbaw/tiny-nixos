@@ -102,6 +102,16 @@ in
   };
   systemd.coredump.enable = false;
   systemd.oomd.enable = false;
+  # Reuse the provider already required by activation, not systemd's second minimal bin.
+  systemd.managerEnvironment.PATH = lib.mkForce (lib.makeBinPath (
+    config.system.fsPackages ++ [ pkgs.util-linux ]
+    ++ lib.optional config.services.openssh.enable config.services.openssh.package
+  ));
+  # Generators have a separate PATH; leaving it unchanged retains the duplicate bin.
+  systemd.generatorPath = lib.mkForce (
+    config.system.fsPackages ++ [ pkgs.util-linux ]
+    ++ lib.optional config.services.openssh.enable config.services.openssh.package
+  );
   security.pam.services.login.lastlog.enable = lib.mkForce false;
   security.pam.services.su.forwardXAuth = lib.mkForce false;
   services.timesyncd.enable = false; # not in this systemd
