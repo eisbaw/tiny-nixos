@@ -1,0 +1,63 @@
+debugfs 1.47.4 (6-Mar-2025)
+Filesystem volume name:   nixos
+Last mounted on:          /
+Filesystem UUID:          f222513b-ded1-49fa-b591-20ce86a2fe7f
+Filesystem magic number:  0xEF53
+Filesystem revision #:    1 (dynamic)
+Filesystem features:      has_journal ext_attr resize_inode dir_index orphan_file filetype extent 64bit flex_bg metadata_csum_seed sparse_super large_file huge_file dir_nlink extra_isize metadata_csum
+Filesystem flags:         signed_directory_hash 
+Default mount options:    user_xattr acl
+Filesystem state:         clean
+Errors behavior:          Continue
+Filesystem OS type:       Linux
+Inode count:              119296
+Block count:              119296
+Reserved block count:     5964
+Overhead clusters:        11740
+Free blocks:              26788
+Free inodes:              102302
+First block:              0
+Block size:               4096
+Fragment size:            4096
+Group descriptor size:    64
+Reserved GDT blocks:      58
+Blocks per group:         32768
+Fragments per group:      32768
+Inodes per group:         29824
+Inode blocks per group:   1864
+Flex block group size:    16
+Filesystem created:       Tue Jan  1 01:00:00 1980
+Last mount time:          Fri Dec 11 07:59:03 2026
+Last write time:          Tue Jan  1 01:00:00 1980
+Mount count:              2
+Maximum mount count:      -1
+Last checked:             Thu Jan  1 01:00:00 1970
+Check interval:           0 (<none>)
+Lifetime writes:          344 MB
+Reserved blocks uid:      0 (user root)
+Reserved blocks gid:      0 (group root)
+First inode:              11
+Inode size:               256
+Required extra isize:     32
+Desired extra isize:      32
+Journal inode:            8
+Default directory hash:   half_md4
+Directory Hash Seed:      8ea7b941-6507-4c10-a8ff-f114cfc44bd6
+Journal backup:           inode blocks
+Checksum type:            crc32c
+Checksum:                 0x153cf9e5
+Checksum seed:            0x9db0b7a3
+Orphan file inode:        12
+Directories:              2245
+ Group  0: block bitmap at 60, inode bitmap at 64, inode table at 68
+           19024 free blocks, 15048 free inodes, 27 used directories, 15048 unused inodes
+           [Checksum 0xc652]
+ Group  1: block bitmap at 61, inode bitmap at 65, inode table at 1932
+           120 free blocks, 27612 free inodes, 2212 used directories, 27612 unused inodes
+           [Checksum 0x3a87]
+ Group  2: block bitmap at 62, inode bitmap at 66, inode table at 3796
+           144 free blocks, 29818 free inodes, 6 used directories, 29818 unused inodes
+           [Checksum 0x302e]
+ Group  3: block bitmap at 63, inode bitmap at 67, inode table at 5660
+           7500 free blocks, 29824 free inodes, 0 used directories, 29824 unused inodes
+           [Inode not init, Checksum 0x7188]
