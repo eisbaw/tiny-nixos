@@ -68,6 +68,15 @@ let
     if prev.stdenv.hostPlatform.isStatic
     then lib.genAttrs libs (n: (if lib.elem n leafLibs then noUnwind else lib.id) (sectionFlags (
       if n == "sqlite" then minimalSqlite prev.sqlite else if n == "mbedtls" then minimalMbedtls prev.mbedtls else prev.${n})))
+      // {
+        # This recipe receives unoverlaid native tools, not the NixOS package set.
+        # Its own static-musl bootstrap needs the native linker too (collect2 uses ld).
+        musl = prev.musl.overrideAttrs (p: {
+          depsBuildBuild = (p.depsBuildBuild or [ ]) ++ [
+            (import pkgs.path { localSystem.config = "x86_64-unknown-linux-musl"; }).binutils
+          ];
+        });
+      }
     else { }) ];
   clang = compiler == "clang";
   llvm = pkgs.buildPackages.llvmPackages;

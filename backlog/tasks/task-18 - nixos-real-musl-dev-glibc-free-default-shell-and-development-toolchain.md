@@ -4,7 +4,7 @@ title: 'nixos-real-musl-dev: glibc-free default shell and development toolchain'
 status: In Progress
 assignee: []
 created_date: '2026-12-11T19:14:00Z'
-updated_date: '2026-12-11T23:37:00Z'
+updated_date: '2026-12-11T23:43:00Z'
 labels: []
 dependencies: []
 ordinal: 36000
@@ -87,4 +87,6 @@ Additional checked foundation: generated development commands pass bash -n (21 a
 All-valid audit corrected before VM acceptance: nix-store --query has no --all; use nix --extra-experimental-features nix-command path-info --all --json-format 1 --json (StorePathsCommand/queryAllValidPaths). Audit unit now proves an unrooted valid path appears although GC-live omits it, and rejects dynamic/static/static-PIE GNU ELF plus a GNU shebang. Full control gate passed /tmp/nrmd-audit-check -> vz202fak. Native musl dynamic/static/static-PIE controls execute. Existing queued #77 may reference the earlier audit/cache input; preserve its result and rerun exact current input after shared native builds, without interrupting valid builds.
 
 First full native builds failed before VM boot: syslinux EFI converter relied on private __uint*_t types; static musl stdenvNoLibc collect2 could not find unprefixed ld. Syslinux now uses stdint.h uint*_t and focused build passes (/tmp/nrmd-syslinux, extlinux musl interpreter). Static musl gets an unoverlaid native-musl binutils in depsBuildBuild; final.buildPackages.binutils caused an evaluation cycle and was replaced by explicit native import. Focused static-musl build passes (/tmp/nrmd-static-musl). No fallback to GNU tools, no package tests disabled. Reuse completed builds; full native system/offline acceptance remains pending.
+
+Full retry #84 still reached original j69x2ba2 static musl: configuration.nix intentionally gives static Nix an UNOVERLAID tools set, so the NixOS musl overlay alone was insufficient. Apply the same native linker bootstrap fix inside nix-tiny-nix.nix static set. Read-only nix-store -qR of the actual new system derivation confirms j69 is no longer reachable. Full corrected system+offline pipeline running as parent bg #85, /tmp/nrmd-gen1-build3.log then /tmp/nrmd-check3.log, output roots /tmp/nrmd-gen1 and /tmp/nrmd-check. No source/runtime image accepted yet.
 <!-- SECTION:NOTES:END -->
