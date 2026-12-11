@@ -183,7 +183,9 @@ in
     nixos-rebuild-ng = lib.makeOverridable ({ nix ? final.nix }:
       let orig = tools.nixos-rebuild-ng.override { withShellFiles = false; }; in
       final.runCommand "nixos-rebuild-ng-${orig.version}" {
-        nativeBuildInputs = [ tools.makeWrapper ];
+        # The target's makeWrapper: its wrapper script runs on the target, so its shebang
+        # must be the target's shell (the native one would put glibc Bash in a musl guest).
+        nativeBuildInputs = [ final.buildPackages.makeWrapper ];
         inherit (orig) meta;
       } ''
         mkdir -p $out/lib && cp -r ${orig}/${final.python3.sitePackages}/nixos_rebuild $out/lib/

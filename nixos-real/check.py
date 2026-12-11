@@ -68,6 +68,20 @@ def boot(name, commands, timeout=900):
     print(f"=== boot {name}: OK ({time.monotonic() - start:.0f} s)", flush=True)
 
 
+def su(password):
+    """nobody runs the su wrapper on a pseudo-terminal, typing password, to become authprobe.
+
+    script(1) ends the session when its input ends, so type only after su has prompted and
+    keep the input open until su is done (bounded: su then exits and script with it).
+    """
+    return (f"(sleep 2; echo {password}; sleep 6) | su -s /bin/sh nobody -c "
+            f"\"script -qec '/run/wrappers/bin/su authprobe -c whoami' /dev/null\"")
+
+
+def su_ok(password):
+    return f"out=$({su(password)}) && echo \"$out\" | tr -d '\\r' | grep -q 'authprobe$'"
+
+
 g1, g2 = a.gen1, a.gen2
 current = 'test "$(readlink /run/current-system)" = '
 booted = 'test "$(readlink /run/booted-system)" = '
@@ -81,6 +95,19 @@ boot("1: generation 1, switch to generation 2", [
     "ip -V | grep -q libbpf && ip link show lo",
     # Name-service lookups (as used by the daemon for nixbld users) work from files.
     "getent passwd root nobody nixbld1 >/dev/null && getent group nixbld >/dev/null",
+    # Password authentication through PAM, crypt and the setuid su/passwd wrappers, as an
+    # unprivileged caller (root's su never asks). Correct passwords must pass, wrong ones must
+    # fail, and passwd must refuse a wrong current password. su insists on a terminal, so
+    # script(1) gives it one. The probe user is removed again.
+    "useradd -m -s /bin/sh authprobe && echo authprobe:Correct-Pw-1 | chpasswd",
+    "grep -q '^authprobe:[$]' /etc/shadow",
+    su_ok("Correct-Pw-1"),
+    "! " + su("Wrong-Pw"),
+    "! printf 'Wrong-Pw\\nNew-Pw-22x\\nNew-Pw-22x\\n' | su -s /bin/sh authprobe -c /run/wrappers/bin/passwd",
+    "printf 'Correct-Pw-1\\nNew-Pw-22x\\nNew-Pw-22x\\n' | su -s /bin/sh authprobe -c /run/wrappers/bin/passwd",
+    "! " + su("Correct-Pw-1"),
+    su_ok("New-Pw-22x"),
+    "userdel -r authprobe && ! getent passwd authprobe",
     "mkdir -p /mnt && mount -o ro /dev/vdb /mnt",
     'out=$(su -s /bin/sh nobody -c "HOME=/tmp nix-build --no-out-link /mnt/nix-demo.nix") && test "$(cat $out)" = sandboxed',
     f"nix-store -r {g2} --option substituters file:///mnt --option require-sigs false",
