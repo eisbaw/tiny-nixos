@@ -41,7 +41,9 @@ nixos-rebuild switch --rollback
 
 Alternatively, build a system on the host and deliver its closure through a binary cache; the guest can install it with `nixos-rebuild switch --no-reexec --store-path /nix/store/…-nixos-system-…`. `--no-reexec` is necessary without a channel because the pinned rebuild tool otherwise tries to rebuild itself from `<nixpkgs/nixos>`, even with `--store-path` or `--rollback`.
 
-A manual in-guest rebuild on the earlier 624,951,296-byte checkpoint succeeded in 98 seconds after installing the channel. The final smaller image's complete networked `nix-shell -p`/local-rebuild regression remains to be run; the offline `nix-shell` smoke test already passes.
+The complete five-boot networked test passed on the exact **521,142,272-byte checkpoint**: the pinned channel installs, `nix-shell -p hello --run hello` works, `nixos-rebuild switch` builds and activates edited configuration, and the VM reboots into that locally built generation. The online stage took 419 seconds including downloads and rebuilding; the final reboot took 38 seconds. A manual rebuild on the earlier 624,951,296-byte checkpoint had taken 98 seconds.
+
+The small test generation adds `hello` in **11 new store paths totaling 1,004,992 NAR bytes**. That is a measured example, not a fixed cost per generation. Sources and build tools brought used guest disk space from 365,096,960 to 1,641,189,376 bytes (an additional **1,276,092,416 bytes**) on the expanded test disk; they are not included in the base-image minimum.
 
 ## What is retained
 
@@ -90,7 +92,7 @@ Hypotheses, procedures, failures and judgments are tracked with [`hyp`](../hyp/)
 
 `nix-build --arg musl true` is **experimental**, not a tested release image. It evaluates NixOS with a genuine musl target platform and a derivation-level full-strip overlay; merely changing `hostPlatform` inside `pkgs.nixos` would leave the original glibc package set in place. Cross-package build/test failures currently prevent a working musl image. No tests are disabled to conceal those failures. `hyp show H-e517804e` records the details.
 
-Further possibilities include tighter ext4 sizing, full stripping and eliminating additional unused library dependencies. Keep the required shell/build/switch/boot behavior as the gate for each change.
+Further possibilities include tighter ext4 sizing, full stripping and eliminating additional unused library dependencies. A two-model, two-pass panel added nine more experiments, including removing leaked wrapper headers, deduplicating util-linux and boot payloads, and trimming the rebuild-only Python. `hyp list --tag panel` shows the proposals; none is a measured win yet. Keep the required shell/build/switch/boot behavior as the gate for each change.
 
 ## Files
 

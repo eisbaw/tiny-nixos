@@ -4,7 +4,7 @@ title: 'nixos-real: minimal real NixOS with nixos-rebuild switch and generations
 status: In Progress
 assignee: []
 created_date: '2026-12-10T13:58:00Z'
-updated_date: '2026-12-10T19:55:00Z'
+updated_date: '2026-12-11T06:37:00Z'
 labels: []
 dependencies: []
 ordinal: 33000
@@ -18,16 +18,16 @@ A new variant that is a genuine NixOS install, not a projected/pruned store: bui
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Unmodified NixOS toplevel (pkgs.nixos eval) on a persistent writable ext4 root; nix-store --verify --check-contents passes
-- [ ] #2 nixos-rebuild switch to a second generation works in the VM, survives reboot, and the bootloader lists both generations
-- [ ] #3 nixos-rebuild switch --rollback returns to generation 1, also after reboot
-- [ ] #4 Sandboxed nix-daemon build by an unprivileged user works
-- [ ] #5 Automated check derivation (QEMU) covers the above; image size and per-generation cost measured and documented
-- [ ] #6 Wired into flake.nix packages/checks, root justfile and README
+- [x] #1 Unmodified NixOS toplevel (pkgs.nixos eval) on a persistent writable ext4 root; nix-store --verify --check-contents passes
+- [x] #2 nixos-rebuild switch to a second generation works in the VM, survives reboot, and the bootloader lists both generations
+- [x] #3 nixos-rebuild switch --rollback returns to generation 1, also after reboot
+- [x] #4 Sandboxed nix-daemon build by an unprivileged user works
+- [x] #5 Automated check derivation (QEMU) covers the above; image size and per-generation cost measured and documented
+- [x] #6 Wired into flake.nix packages/checks, root justfile and README
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Current glibc working checkpoint: static Nix copied from nix-tiny (with daemon units/tmpfiles), no OpenSSH client, systemdMinimal feature set plus PAM/logind/vconsole/hwdb/qrencode/kmod required by NixOS. Image 624,951,296 B, closure 365,219,968 B. Three boot test passes switch --store-path, reboot gen2, rollback, reboot gen1, sandboxed nobody build and store integrity. Real musl/full-strip build launched using eval-config (pkgs.nixos ignores hostPlatform because pkgs is fixed); derivation /nix/store/65v3ba2kpk8frfq0d3vana74r805mgxn-nixos-system-nixos-26.05.15577.02c2b5b48355.drv, log /tmp/nr-musl-build.log.
+The complete real-NixOS baseline is verified at 521,142,272 B raw / 281,783,400 B NAR. Exact pushed image derivation matches the tested snapshot. Offline boots verify store integrity, unprivileged sandbox build, pure nix-shell, switch, new-generation boot and rollback. Online five-boot check also installs the pinned channel, runs ordinary nix-shell -p hello, rebuilds edited configuration and boots generation 3 (NIXOS_REAL_OK). Example generation adds 11 paths / 1,004,992 NAR bytes. Online sources/tools add 1,276,092,416 used disk bytes; this is separately documented. Flake and just modules are wired and checkpoint flake evaluation verified. Baseline ACs are complete; task stays In Progress for the user-authorized size exploration tracked in hyp. IProute2/SQLite-input patch is parked in stash after a transitive GHC disk-space failure. Next active experiment: remove only leaked linux-headers-static propagation from unchanged security wrappers. Musl is still unverified, not a claimed win.
 <!-- SECTION:NOTES:END -->

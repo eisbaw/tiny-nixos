@@ -46,7 +46,7 @@ All images boot Linux 6.18.66 and the pinned NixOS 26.05 (`nixos-26.05.15577.02c
 
 [nixos-real](nixos-real/) retains `nix-shell`, sandboxed builds, `nixos-rebuild`, a persistent system profile, a BIOS boot menu with generations and rollback. Its tested checkpoint is **521,142,272 bytes (497 MiB)** with a **268.7 MiB uncompressed closure**. This is a raw writable ext4 VM disk, not an ISO or a projected/pruned store. The root is uncompressed; only the initrd is compressed. Its size is therefore not directly comparable to the other variants' compressed squashfs images.
 
-The offline check switches to a second generation, boots it, rolls back and boots generation 1 again. Local development with a nixpkgs channel and compiler tools needs additional disk capacity; the README separates that cost from the installed system. Musl/full stripping and further reductions remain experimental and are tracked in `hyp`.
+The offline check switches to a second generation, boots it, rolls back and boots generation 1 again. The five-boot online check also passes `nix-shell -p hello`, rebuilding edited configuration and booting the locally built generation. Local development with a nixpkgs channel and compiler tools needs additional disk capacity; the README separates that measured cost from the installed system. Musl/full stripping and further reductions remain experimental and are tracked in `hyp`.
 
 ## nix-daemon variants
 
