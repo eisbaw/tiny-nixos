@@ -139,6 +139,10 @@ if a.online:
     boot("4: nix-shell and rebuild from the pinned channel", [
         "echo ',+' | sfdisk --no-reread --no-tell-kernel -N 1 /dev/vda && partx -u /dev/vda && resize2fs /dev/vda1",
         "df -B1 /",
+        # dhcpcd runs in the background, so the prompt can precede the route and DNS. Wait
+        # (bounded, 90 s) until both work; the assertion after the loop still fails if not.
+        "for i in $(seq 90); do ip -4 route show default | grep -q . && getent hosts releases.nixos.org >/dev/null && break; sleep 1; done; "
+        "ip -4 route show default | grep -q . && getent hosts releases.nixos.org",
         "nix-channel --add https://releases.nixos.org/nixos/26.05/nixos-26.05.15577.02c2b5b48355 nixos",
         "nix-channel --update",
         "nix-shell -p hello --run hello",
