@@ -27,10 +27,15 @@ info = {}
 paths = set(a.paths)
 if a.closure:
     info = json.loads(subprocess.check_output([
-        "nix", "path-info", "--json-format", "1", "--json", "--recursive", a.closure], text=True))
+        "nix", "--extra-experimental-features", "nix-command", "path-info", "--json-format", "1", "--json", "--recursive", a.closure], text=True))
     paths.update(info)
 if a.store:
-    paths.update(subprocess.check_output(["nix-store", "--query", "--all"], text=True).splitlines())
+    # StorePathsCommand's --all calls queryAllValidPaths, including unrooted build inputs.
+    # nix-store --query has no --all flag; GC's live set would miss these paths.
+    valid = json.loads(subprocess.check_output([
+        "nix", "--extra-experimental-features", "nix-command", "path-info", "--all", "--json-format", "1", "--json"], text=True))
+    paths.update(valid)
+    info.update(valid)
 errors, statics = [], []
 counts = {"elf": 0, "initrd_elf": 0, "scripts": 0, "paths": len(paths)}
 seen = set()
@@ -45,14 +50,15 @@ def inspect(path, label=None, initrd=False, source=False):
         head = f.read(256)
     if head.startswith(b"\x7fELF"):
         counts["initrd_elf" if initrd else "elf"] += 1
-        text = subprocess.check_output([a.readelf, "--file-header", "--program-headers", "--version-info", str(path)],
+        text = subprocess.check_output([a.readelf, "--file-header", "--program-headers", "--dynamic", "--version-info", str(path)],
                                        text=True, stderr=subprocess.STDOUT)
         reasons = []
         if "GLIBC_" in text:
             reasons.append("GLIBC symbol version")
         if re.search(r"Requesting program interpreter: [^\]]*(ld-linux|glibc)", text):
             reasons.append("GNU interpreter")
-        if re.search(r"Type:\s+EXEC\b", text) and "Requesting program interpreter:" not in text and "DYNAMIC" not in text:
+        if (re.search(r"Type:\s+(EXEC|DYN)\b", text)
+                and "Requesting program interpreter:" not in text and "(NEEDED)" not in text):
             statics.append(label)
             body = Path(path).read_bytes()
             if b"Fatal glibc error:" in body or b"GNU C Library (GNU libc)" in body:
