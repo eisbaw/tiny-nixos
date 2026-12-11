@@ -115,6 +115,10 @@ in
   security.pam.services.login.lastlog.enable = lib.mkForce false;
   security.pam.services.su.forwardXAuth = lib.mkForce false;
   services.timesyncd.enable = false; # not in this systemd
+  # nscd exists to load system.nssModules for every process. The only one is systemd's lib,
+  # which has no libnss_* (withNss = false), so lookups are files-only without the daemon.
+  services.nscd.enable = false;
+  system.nssModules = lib.mkForce [ ];
   # nixos-rebuild-ng only needs the Python standard library: run the normally built package
   # with python3Minimal (no ssl, sqlite, tkinter, ...) instead of the full python3.
   nixpkgs.overlays = [ (final: prev: {
