@@ -4,7 +4,7 @@ title: 'nixos-real: remove glibc after dependency reduction'
 status: Done
 assignee: []
 created_date: '2026-12-11T12:16:00Z'
-updated_date: '2026-12-11T17:23:00Z'
+updated_date: '2026-12-11T17:45:00Z'
 labels: []
 dependencies:
   - TASK-17.1
@@ -36,4 +36,6 @@ Per-tool audit (hyp E-d4b6d18a, D-0383111b): nixos-rebuild Python + shell wrappe
 Fixes (musl.nix, target-only): strip adapter split off; syslinux toolchain names + CC_FOR_BUILD roles; dbus-broker test sockaddr casts; systemd programs get libsystemd-shared RUNPATH (musl dlopen); dropped full-Python/SQLite/perl build edges. configuration.nix: overlay applies only to target stages when cross (otherwise guest compiled native composefs, ENOSPC). check.py: auth tests; bounded route+DNS wait before channel (a default rerun hit DNS failure; preserved in /tmp/nr17-2-default-online-netfail.log).
 Costs: online working set +1,225,732,096 B musl / +1,295,482,880 B default; ordinary nix-shell -p in the musl guest fetches the stock glibc SDK (49 paths, 405.6 MiB unpacked), disclosed, semantics unchanged.
 Open: musl libcap Go captree references native tzdata (2,129,904 B duplicate; not ELF so audit misses it); candidate not promoted to default (packages not in upstream cache).
+
+Follow-up at 61127d4: musl libcap withGo=false removed the native tzdata leak (captree). Candidate now 370,147,328 B raw (353 MiB) / 185,742,760 B NAR / 314 paths; audit (gen1+gen2), offline and five-boot online gates pass; online working set +1,231,052,800 B; first-boot free 56,827,904 B. Default unchanged.
 <!-- SECTION:NOTES:END -->

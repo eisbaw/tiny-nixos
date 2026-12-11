@@ -1,0 +1,30 @@
+{
+ "musl_gen1_61127d4": {
+  "toplevel": "/nix/store/v8hqa56c5j22cgnrj9v3f5109gj48af2-nixos-system-nixos-26.05.15577.02c2b5b48355",
+  "nar_bytes": 185742760,
+  "runtime_paths": 314,
+  "counts": {
+   "root_elf": 835,
+   "initrd_elf": 121
+  },
+  "initrd_objects": 1473,
+  "glibc_named_paths": [],
+  "initrd_glibc_named_paths": [],
+  "elf_requirement_count": 0,
+  "glibc_free": true
+ },
+ "musl_gen2_61127d4": {
+  "toplevel": "/nix/store/vfmj1m3j0svwj60flaqhmld9vz17cxi4-nixos-system-nixos-26.05.15577.02c2b5b48355",
+  "nar_bytes": 185837880,
+  "runtime_paths": 315,
+  "counts": {
+   "root_elf": 836,
+   "initrd_elf": 121
+  },
+  "initrd_objects": 1473,
+  "glibc_named_paths": [],
+  "initrd_glibc_named_paths": [],
+  "elf_requirement_count": 0,
+  "glibc_free": true
+ }
+}
