@@ -86,6 +86,10 @@
           --replace-fail 'getsockname(fd_server, &address,' 'getsockname(fd_server, (struct sockaddr *)&address,'
       '';
     });
+    # libcap's optional Go bindings build captree with the native Go toolchain, and the Go
+    # binary keeps a reference to the build platform's tzdata: a second, native copy in the
+    # guest. Nothing uses the Go bindings or captree; capsh, getcap and setcap stay.
+    libcap = prev.libcap.override { withGo = false; };
     util-linux = prev.util-linux.overrideAttrs (p: {
       buildInputs = builtins.filter (x: lib.getName x != "sqlite") p.buildInputs;
     });
