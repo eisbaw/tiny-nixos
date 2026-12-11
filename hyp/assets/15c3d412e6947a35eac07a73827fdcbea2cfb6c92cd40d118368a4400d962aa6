@@ -1,0 +1,120 @@
+{
+ "baseline": {
+  "toplevel": "/nix/store/npz46cl64k8pqi9wwza41g0nvkm4xggl-nixos-system-nixos-26.05.15577.02c2b5b48355",
+  "paths": 337,
+  "nar": 265329360,
+  "raw": 489684992
+ },
+ "commit_b3824f4": {
+  "toplevel": [
+   "/nix/store/6q0pvmc1279z6gdlbd51nsf7kl5mbxwc-nixos-system-nixos-26.05.15577.02c2b5b48355"
+  ],
+  "paths": 322,
+  "nar": 246596856,
+  "raw": 454033408,
+  "offline_check": "NIXOS_REAL_OK"
+ },
+ "commit_5c93a81": {
+  "toplevel": [
+   "/nix/store/j7nriamyh31f12yijx2bs5mram4bnwxa-nixos-system-nixos-26.05.15577.02c2b5b48355"
+  ],
+  "paths": 319,
+  "nar": 245051608,
+  "raw": 451936256,
+  "offline_check": "NIXOS_REAL_OK",
+  "online_check": "NIXOS_REAL_OK five boots; boot4 904 s, boot5 39 s",
+  "online_df_used_bytes": {
+   "after_resize": 321929216,
+   "after_rebuild": 1617379328,
+   "delta": 1295450112
+  },
+  "first_boot_df_available": 61861888
+ },
+ "removed_from_baseline": {
+  "brotli-1.2.1-lib": 984976,
+  "curl-8.23.0": 1303064,
+  "dbus-1.16.2-man": 35144,
+  "etc-nscd.conf": 1552,
+  "json-c-0.18": 250712,
+  "keyutils-1.6.3-lib": 42848,
+  "krb5-1.22.2-lib": 2879776,
+  "libapparmor-4.1.7": 604600,
+  "libpsl-0.21.5": 117608,
+  "libssh2-1.11.1": 338512,
+  "nghttp2-1.69.0-lib": 230728,
+  "nghttp3-1.15.0": 233128,
+  "ngtcp2-1.22.1": 495896,
+  "nsncd-1.5.3": 1540488,
+  "openssl-3.6.5": 9332000,
+  "publicsuffix-list-0-unstable-2026-05-13": 337752,
+  "systemd-260.5-man": 1413768,
+  "unit-nscd.service": 1648
+ },
+ "removed_by_debuginfod_only": {
+  "brotli-1.2.1-lib": 984976,
+  "curl-8.23.0": 1303064,
+  "json-c-0.18": 250712,
+  "keyutils-1.6.3-lib": 42848,
+  "krb5-1.22.2-lib": 2879776,
+  "libpsl-0.21.5": 117608,
+  "libssh2-1.11.1": 338512,
+  "nghttp2-1.69.0-lib": 230728,
+  "nghttp3-1.15.0": 233128,
+  "ngtcp2-1.22.1": 495896,
+  "openssl-3.6.5": 9332000,
+  "publicsuffix-list-0-unstable-2026-05-13": 337752
+ },
+ "changed_same_name_nar": {
+  "configuration.nix": [
+   12320,
+   13712
+  ],
+  "dbus-1.16.2": [
+   575520,
+   566528
+  ],
+  "elfutils-0.194": [
+   4223752,
+   4156128
+  ],
+  "etc": [
+   35888,
+   35632
+  ],
+  "etc-lowerdir": [
+   108544,
+   109936
+  ],
+  "etc-resolvconf.conf": [
+   552,
+   376
+  ],
+  "initrd-linux-6.18.66": [
+   11471208,
+   11413696
+  ],
+  "iproute2-7.0.0": [
+   4830376,
+   4830360
+  ],
+  "nixos-system-nixos-26.05.15577.02c2b5b48355": [
+   198216,
+   198096
+  ],
+  "system-units": [
+   81656,
+   80376
+  ],
+  "unit-dbus-broker.service": [
+   1176,
+   1224
+  ],
+  "userborn.json": [
+   12680,
+   12384
+  ]
+ },
+ "guest_online_builds": "activate boot.json builder.pl closure-info daemon-sandbox-probe dry-activate ensure-all-wrappers-paths-exist etc* perl-env stage-2-init util-linux (as on baseline); no systemd/dbus rebuild",
+ "falsified_util_linux_sqlite": "filtering sqlite from overlaid util-linux buildInputs made the toplevel build start ghc-9.10.3 (hadrian), clang-21.1.8 and rustc-1.95.0; free disk fell 70->57 GiB in ~10 min; killed and reverted",
+ "removed_by_debuginfod_only_total": 16547000
+}

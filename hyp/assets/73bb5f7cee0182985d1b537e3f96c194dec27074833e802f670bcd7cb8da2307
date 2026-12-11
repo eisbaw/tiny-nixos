@@ -1,0 +1,83 @@
+=== boot 1: generation 1, switch to generation 2 (kvm:tcg)
+[?2004l[?2004h> test "$(readlink /run/current-system)" = /nix/store/j7nriamyh31f12yijx2bs5mram4bnwxa-nixos-system-nixos-26.05.15577.02c2b5b48355 || echo CHECKFAIL 0
+[?2004l[?2004h> test "$(systemctl is-system-running --wait)" = running || echo CHECKFAIL 1
+[?2004l[?2004h> nix-store --verify --check-contents || echo CHECKFAIL 2
+[?2004l[?2004h> test -f /etc/nixos/configuration.nix && test -f /etc/nixos/kernel.config || echo CHECKFAIL 3
+[?2004l[?2004h> df -B1 / && du -s -B1 /nix/store /boot || echo CHECKFAIL 4
+[?2004l[?2004h> ip -V | grep -q libbpf && ip link show lo || echo CHECKFAIL 5
+[?2004l[?2004h> getent passwd root nobody nixbld1 >/dev/null && getent group nixbld >/dev/null || echo CHECKFAIL 6
+[?2004l[?2004h> mkdir -p /mnt && mount -o ro /dev/vdb /mnt || echo CHECKFAIL 7
+[?2004l[?2004h> out=$(su -s /bin/sh nobody -c "HOME=/tmp nix-build --no-out-link /mnt/nix-demo.nix") && test "$(cat $out)" = sandboxed || echo CHECKFAIL 8
+[?2004l[?2004h> nix-store -r /nix/store/c7b1vh4a79zzwpx7xc7nbavca5j841f8-nixos-system-nixos-26.05.15577.02c2b5b48355 --option substituters file:///mnt --option require-sigs false || echo CHECKFAIL 9
+[?2004l[?2004h> NIX_BUILD_SHELL=/run/current-system/sw/bin/bash nix-shell /mnt/shell-probe.nix --pure --run 'test "$shellMarker" = from-nix-shell && "$hello/bin/hello"'  || echo CHECKFAIL 10
+[?2004l[?2004h> nixos-rebuild switch --no-reexec --store-path /nix/store/c7b1vh4a79zzwpx7xc7nbavca5j841f8-nixos-system-nixos-26.05.15577.02c2b5b48355 || echo CHECKFAIL 11
+[?2004l[?2004h> test "$(readlink /run/current-system)" = /nix/store/c7b1vh4a79zzwpx7xc7nbavca5j841f8-nixos-system-nixos-26.05.15577.02c2b5b48355 || echo CHECKFAIL 12
+[?2004l[?2004h> hello | grep -q 'Hello, world!' || echo CHECKFAIL 13
+[?2004l[?2004h> test $(ls -d /nix/var/nix/profiles/system-*-link | wc -l) = 2 || echo CHECKFAIL 14
+[?2004l[?2004h> grep -q /nix/store/j7nriamyh31f12yijx2bs5mram4bnwxa-nixos-system-nixos-26.05.15577.02c2b5b48355 /boot/extlinux/extlinux.conf && grep -q /nix/store/c7b1vh4a79zzwpx7xc7nbavca5j841f8-nixos-system-nixos-26.05.15577.02c2b5b48355 /boot/extlinux/extlinux.conf || echo CHECKFAIL 15
+[?2004l[?2004h> nixos-rebuild list-generations || echo CHECKFAIL 16
+[?2004l[?2004h> df -B1 / || echo CHECKFAIL 17
+/dev/vda1      405221376 311799808  61861888  84% /
+building '/nix/store/lhib7g8chf3254f2lrpwh7wq4g8wia8f-daemon-sandbox-probe.drv'...
+/dev/vda1      405221376 320020480  53641216  86% /
+=== boot 1: generation 1, switch to generation 2: OK (28 s)
+=== boot 2: generation 2 after reboot, roll back (kvm:tcg)
+[?2004l[?2004h> test "$(readlink /run/current-system)" = /nix/store/c7b1vh4a79zzwpx7xc7nbavca5j841f8-nixos-system-nixos-26.05.15577.02c2b5b48355 || echo CHECKFAIL 0
+[?2004l[?2004h> test -f /etc/nixos/configuration.nix || echo CHECKFAIL 1
+[?2004l[?2004h> df -B1 / && du -s -B1 /nix/store /boot || echo CHECKFAIL 2
+[?2004l[?2004h> test "$(readlink /run/booted-system)" = /nix/store/c7b1vh4a79zzwpx7xc7nbavca5j841f8-nixos-system-nixos-26.05.15577.02c2b5b48355 || echo CHECKFAIL 3
+[?2004l[?2004h> hello | grep -q 'Hello, world!' || echo CHECKFAIL 4
+[?2004l[?2004h> nixos-rebuild switch --no-reexec --rollback || echo CHECKFAIL 5
+[?2004l[?2004h> test "$(readlink /run/current-system)" = /nix/store/j7nriamyh31f12yijx2bs5mram4bnwxa-nixos-system-nixos-26.05.15577.02c2b5b48355 || echo CHECKFAIL 6
+[?2004l[?2004h> test ! -e /run/current-system/sw/bin/hello || echo CHECKFAIL 7
+/dev/vda1      405221376 320016384  53645312  86% /
+=== boot 2: generation 2 after reboot, roll back: OK (18 s)
+=== boot 3: generation 1 after reboot (kvm:tcg)
+[?2004l[?2004h> test "$(readlink /run/current-system)" = /nix/store/j7nriamyh31f12yijx2bs5mram4bnwxa-nixos-system-nixos-26.05.15577.02c2b5b48355 || echo CHECKFAIL 0
+[?2004l[?2004h> test "$(readlink /run/booted-system)" = /nix/store/j7nriamyh31f12yijx2bs5mram4bnwxa-nixos-system-nixos-26.05.15577.02c2b5b48355 || echo CHECKFAIL 1
+[?2004l[?2004h> nix-store --verify --check-contents || echo CHECKFAIL 2
+=== boot 3: generation 1 after reboot: OK (19 s)
+=== boot 4: nix-shell and rebuild from the pinned channel (kvm:tcg)
+[?2004l-channel --update || ech[?2004h> echo ',+' | sfdisk --no-reread --no-tell-kernel -N 1 /dev/vda && partx -u /dev/vda && resize2fs /dev/vda1 || echo CHECKFAIL 0
+[?2004ling.hostName $cfg || cfg=/etc/nixos/base-configuration.nix; sed -i 's/networking.hostName = "nixos";/environment.systemPackages = [ pkgs.hello ]; net[?2004h> df -B1 / || echo CHECKFAIL 1
+[?2004lystem-nixos-26.05.1[?2004h> nix-channel --add https://releases.nixos.org/nixos/26.05/nixos-26.05.15577.02c2b5b48355 nixos || echo CHECKFAIL 2
+[?2004l[?2004h> nix-channel --update || echo CHECKFAIL 3
+[?2004l[?2004h> nix-shell -p hello --run hello || echo CHECKFAIL 4
+[?2004l[?2004h> nix-shell -p hello --run 'echo "int main(void) { return 0; }" > /tmp/shell-probe.c; "$CC" /tmp/shell-probe.c -o /tmp/shell-probe && /tmp/shell-probe'  || echo CHECKFAIL 5
+[?2004l[?2004h> cfg=/etc/nixos/configuration.nix; grep -q networking.hostName $cfg || cfg=/etc/nixos/base-configuration.nix; sed -i 's/networking.hostName = "nixos";/environment.systemPackages = [ pkgs.hello ]; networking.hostName = "nixos";/' $cfg || echo CHECKFAIL 6
+[?2004l[?2004h> nixos-rebuild switch || echo CHECKFAIL 7
+[?2004l[?2004h> test "$(readlink /run/current-system)" != /nix/store/j7nriamyh31f12yijx2bs5mram4bnwxa-nixos-system-nixos-26.05.15577.02c2b5b48355 || echo CHECKFAIL 8
+[?2004l[?2004h> hello | grep -q 'Hello, world!' || echo CHECKFAIL 9
+[?2004l[?2004h> nixos-rebuild list-generations || echo CHECKFAIL 10
+[?2004l[?2004h> df -B1 / || echo CHECKFAIL 11
+/dev/vda1        2048 882687  880640  430M 83 Linux
+/dev/vda1        2048 9271295 9269248  4.4G 83 Linux
+/dev/vda1      4473356288 321929216 3951513600   8% /
+building '/nix/store/mq3mh23lfid5k3a99ls2ki12axa6hmph-builder.pl.drv'...
+building '/nix/store/qr0m25vpkpd8ifbfwkfh0hckc2xdm0li-dry-activate.drv'...
+building '/nix/store/rbrql2hmbb15dd277vdpg16p26pzb8sq-ensure-all-wrappers-paths-exist.drv'...
+building '/nix/store/gc0nmy2q61i2dvg36by9fibjdz1gjvjx-etc-json.drv'...
+building '/nix/store/7955ry6rwip0gi31k88qdj7p8afichh9-etc-lowerdir.drv'...
+building '/nix/store/gpmyl01i40y2b2g79rgc33i7jyrz54af-etc.drv'...
+building '/nix/store/lm5hy3hmimm1bx34s7s12jsw50nk96dd-stage-2-init.sh.drv'...
+building '/nix/store/3izs9hq4wxgjmjzcfvspp45kc1nsry0q-perl-5.42.3-env.drv'...
+building '/nix/store/xvz5bp8hf8ghxbdb8jgizyxxkxg01acc-util-linux-2.42.4.drv'...
+building '/nix/store/wwxrlcbyrj0fpyk5ff188v1nflq94b81-etc-dump.drv'...
+building '/nix/store/dbaym8fdlch0w1vrafcg4bjskhx3zjvp-erofs-utils-1.9.1.drv'...
+building '/nix/store/wkcsfgpnd7v2cbpppzm7pys2c3qhgcha-composefs-1.0.8.drv'...
+building '/nix/store/c6rsjy0g3an6vwavq1plxpm10wbkzjwx-etc-metadata.erofs.drv'...
+building '/nix/store/wfgmfyrvw55ki92a26ry5i7bc16z209k-activate.drv'...
+building '/nix/store/b8hv025ryap6pmdcdxvq2g7m1bmbl33f-boot.json.drv'...
+building '/nix/store/cs1kr8w4vfzfgm7kw24xgxlvia7rplqm-nixos-system-nixos-26.05.15577.02c2b5b48355.drv'...
+building '/nix/store/9j1xrqk55pk096ch551l897mh3j69zj6-closure-info.drv'...
+building '/nix/store/wf8wxpp9nvwq831gx4jvrxmqz6j598k2-nixos-system-nixos-26.05.15577.02c2b5b48355.drv'...
+/dev/vda1      4473356288 1617379328 2656063488  38% /
+=== boot 4: nix-shell and rebuild from the pinned channel: OK (904 s)
+=== boot 5: reboot into the locally built generation (kvm:tcg)
+[?2004l[?2004h> test "$(readlink /run/booted-system)" = "$(readlink /run/current-system)" || echo CHECKFAIL 0
+[?2004l[?2004h> test "$(readlink /run/current-system)" != /nix/store/j7nriamyh31f12yijx2bs5mram4bnwxa-nixos-system-nixos-26.05.15577.02c2b5b48355 || echo CHECKFAIL 1
+[?2004l[?2004h> hello | grep -q 'Hello, world!' || echo CHECKFAIL 2
+[?2004l[?2004h> nix-store --verify --check-contents || echo CHECKFAIL 3
+=== boot 5: reboot into the locally built generation: OK (39 s)
+NIXOS_REAL_OK
+EXIT=0

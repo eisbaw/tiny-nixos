@@ -20,7 +20,7 @@ systemd-slim-nix           30711808 bytes   29.289 MiB
 busybox-activation-nix     22765568 bytes   21.711 MiB
 busybox-initramfs-nix      19787776 bytes   18.871 MiB
 nix-tiny                    5220352 bytes    4.979 MiB
-nixos-real                489684992 bytes  467.000 MiB
+nixos-real                451936256 bytes  431.000 MiB
 $ nix develop -c just nix-tiny run    # serial console; Ctrl-A X quits
 ```
 
@@ -38,7 +38,7 @@ $ nix develop -c just nix-tiny run    # serial console; Ctrl-A X quits
 | [busybox-activation-nix](busybox-activation-nix/) | 22,765,568 | 21.711 | BusyBox | Yes | Yes |
 | [busybox-initramfs-nix](busybox-initramfs-nix/) | 19,787,776 | 18.871 | BusyBox | No | Yes |
 | [nix-tiny](nix-tiny/) | 5,220,352 | 4.979 | BusyBox | No | Yes |
-| [nixos-real](nixos-real/) | 489,684,992 | 467.000 | systemd | Yes | Yes |
+| [nixos-real](nixos-real/) | 451,936,256 | 431.000 | systemd | Yes | Yes |
 
 The base images are tested with 32–128 MiB of RAM. The `-nix` siblings of the BusyBox variants are tested with 128 MiB, and the systemd ones with 256 MiB, because less RAM thrashes the compressed store.
 
@@ -48,7 +48,7 @@ All images boot Linux 6.18.66 and the pinned NixOS 26.05 (`nixos-26.05.15577.02c
 
 ## A real, rebuildable NixOS VM
 
-[nixos-real](nixos-real/) retains `nix-shell`, sandboxed builds, `nixos-rebuild`, a persistent system profile, a BIOS boot menu with generations and rollback. Its tested checkpoint is **489,684,992 bytes (467 MiB)** with a **253.0 MiB uncompressed closure**. This is a raw writable ext4 VM disk, not an ISO or a projected/pruned store. The root is uncompressed; the initrd is xz-compressed and the kernel uses the normal `bzImage` boot format. Its size is therefore not directly comparable to the other variants' compressed squashfs images.
+[nixos-real](nixos-real/) retains `nix-shell`, sandboxed builds, `nixos-rebuild`, a persistent system profile, a BIOS boot menu with generations and rollback. Its tested checkpoint is **451,936,256 bytes (431 MiB)** with a **233.7 MiB uncompressed closure**. This is a raw writable ext4 VM disk, not an ISO or a projected/pruned store. The root is uncompressed; the initrd is xz-compressed and the kernel uses the normal `bzImage` boot format. Its size is therefore not directly comparable to the other variants' compressed squashfs images.
 
 The offline check switches to a second generation, boots it, rolls back and boots generation 1 again. The five-boot online check also passes `nix-shell -p hello`, compiling a C program in that shell, rebuilding edited configuration and booting the locally built generation. Local development with a nixpkgs channel and compiler tools needs additional disk capacity; the README separates that measured cost from the installed system. Musl/full stripping and further reductions remain experimental and are tracked in `hyp`.
 
