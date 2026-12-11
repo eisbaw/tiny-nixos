@@ -4,7 +4,7 @@ title: 'nixos-real-musl-dev: glibc-free default shell and development toolchain'
 status: In Progress
 assignee: []
 created_date: '2026-12-11T19:14:00Z'
-updated_date: '2026-12-11T19:56:00Z'
+updated_date: '2026-12-11T20:25:00Z'
 labels: []
 dependencies: []
 ordinal: 36000
@@ -81,4 +81,6 @@ Deferred/rejected: custom GNU-cross-built bootstrap archive, compiler relabeling
 Recommendation: proceed with the corrected feasibility gate, then implement and test the self-contained variant. Confidence: high in source/evaluation route, not yet in full native VM runtime. A native source build requiring GNU executable inputs, protected import failing after channel update, or failed real rebuild/generation tests would block acceptance. Neither model claimed a tested native VM.
 
 Native SDK feasibility passed: /tmp/nrmd-sdk (62 paths; 361814736 NAR bytes; 221 ELF objects; no glibc). Cached minimal-bootstrap test result realized. GNU dynamic/static/shebang controls passed at /tmp/nrmd-audit-check. Parent owns the new folder and root wiring; no delegated writers. Native system build bg #74, /tmp/nrmd-gen1-build.log, output /tmp/nrmd-gen1. Flake/folder gen1 drv w9vyn3gz matches (eval-config system=null). New VM is not yet accepted; README size row intentionally pending.
+
+Additional checked foundation: generated development commands pass bash -n (21 assertions including non-root C/source builds), root/module nix.conf has protected nix-path, sandbox remains enabled with only root trusted. Source-rendered daemon unit/socket/tmpfiles templates compare byte-identical with stock after Nix output-prefix normalization. Offline gate is queued as parent bg #77 (/tmp/nrmd-check.log, output /tmp/nrmd-check) behind the native package build. Online SDK stays cold during its first three boots; a sixth boot explicitly verifies original generation after local rollback.
 <!-- SECTION:NOTES:END -->

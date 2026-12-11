@@ -6,6 +6,7 @@ import argparse
 import os
 import re
 import selectors
+import shlex
 import subprocess
 import sys
 import time
@@ -89,6 +90,10 @@ audit = f"{a.python} /mnt/audit.py --readelf {a.readelf} --store"
 platform = "nix-instantiate --eval --strict -E '(import <nixpkgs> {}).stdenv.buildPlatform.config' | grep -q x86_64-unknown-linux-musl"
 
 
+def as_dev(command):
+    return "su -l devprobe -c " + shlex.quote(command)
+
+
 def development_commands():
     # No NIX_BUILD_SHELL override: the managed import must select bashInteractive too.
     return [
@@ -98,14 +103,19 @@ def development_commands():
         "nix-shell -p hello --pure --run hello",
         "useradd -m -s /bin/sh devprobe",
         "su -l devprobe -c 'mkdir -p ~/.nix-defexpr/channels && ln -s /nix/var/nix/profiles/per-user/root/channels/nixos ~/.nix-defexpr/channels/nixpkgs'",
-        "su -l devprobe -c \"" + platform + "\"",
+        as_dev(platform),
+        as_dev("env -i HOME=$HOME PATH=/run/current-system/sw/bin:/run/wrappers/bin " + platform),
         "su -l devprobe -c 'nix-shell -p hello --run hello'",
         "su -l devprobe -c 'nix-shell -p hello --pure --run hello'",
         "echo 'int main(void) { return 0; }' >/tmp/dev-probe.c",
         "nix-shell -p hello --pure --run '\"$CC\" /tmp/dev-probe.c -o /tmp/dev-probe && /tmp/dev-probe'",
         f"{a.readelf} -l /tmp/dev-probe | grep -q ld-musl",
+        as_dev('nix-shell -p hello --pure --run \'"$CC" /tmp/dev-probe.c -o /tmp/dev-probe-user && /tmp/dev-probe-user\''),
+        f"{a.readelf} -l /tmp/dev-probe-user | grep -q ld-musl",
         "out=$(nix-build --no-out-link /mnt/source-probe.nix) && test \"$($out/bin/probe)\" = musl-dev-source",
-        audit + " --paths /tmp/dev-probe",
+        "sed 's/musl-dev-guest-source-probe/musl-dev-guest-source-probe-user/' /mnt/source-probe.nix >/tmp/user-source-probe.nix",
+        as_dev('out=$(nix-build --no-out-link /tmp/user-source-probe.nix) && test "$($out/bin/probe)" = musl-dev-source'),
+        audit + " --paths /tmp/dev-probe /tmp/dev-probe-user",
         "userdel -r devprobe",
         "df -B1 / && df -i /",
     ]
