@@ -4,7 +4,7 @@ title: 'nixos-real: minimal real NixOS with nixos-rebuild switch and generations
 status: In Progress
 assignee: []
 created_date: '2026-12-10T13:58:00Z'
-updated_date: '2026-12-11T06:37:00Z'
+updated_date: '2026-12-11T06:52:00Z'
 labels: []
 dependencies: []
 ordinal: 33000
@@ -30,4 +30,6 @@ A new variant that is a genuine NixOS install, not a projected/pruned store: bui
 
 <!-- SECTION:NOTES:BEGIN -->
 The complete real-NixOS baseline is verified at 521,142,272 B raw / 281,783,400 B NAR. Exact pushed image derivation matches the tested snapshot. Offline boots verify store integrity, unprivileged sandbox build, pure nix-shell, switch, new-generation boot and rollback. Online five-boot check also installs the pinned channel, runs ordinary nix-shell -p hello, rebuilds edited configuration and boots generation 3 (NIXOS_REAL_OK). Example generation adds 11 paths / 1,004,992 NAR bytes. Online sources/tools add 1,276,092,416 used disk bytes; this is separately documented. Flake and just modules are wired and checkpoint flake evaluation verified. Baseline ACs are complete; task stays In Progress for the user-authorized size exploration tracked in hyp. IProute2/SQLite-input patch is parked in stash after a transitive GHC disk-space failure. Next active experiment: remove only leaked linux-headers-static propagation from unchanged security wrappers. Musl is still unverified, not a claimed win.
+
+New verified checkpoint: wrapper-header propagation removed, raw 502,267,904 B (479 MiB), NAR 274,456,544 B. All ten wrapper binaries SHA-256-identical. Offline and online gates pass, including C compilation in nix-shell. Source/toolchain added disk use measured separately. Next candidate under test in isolated /tmp/nr-manager-variant: reuse the existing util-linux provider in systemd manager PATH.
 <!-- SECTION:NOTES:END -->

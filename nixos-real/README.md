@@ -1,6 +1,6 @@
 # Minimal, rebuildable NixOS VM
 
-A **521,142,272-byte (497 MiB) raw BIOS VM disk**, with a **281,783,400-byte (268.7 MiB) uncompressed system closure** at the current tested checkpoint. This is a real NixOS installation on writable ext4, not an ISO or a pruned store projection. It has NixOS activation, a system profile, a boot menu with generations, `nix-shell`, sandboxed builds, switching and rollback.
+A **502,267,904-byte (479 MiB) raw BIOS VM disk**, with a **274,456,544-byte (261.7 MiB) uncompressed system closure** at the current tested checkpoint. This is a real NixOS installation on writable ext4, not an ISO or a pruned store projection. It has NixOS activation, a system profile, a boot menu with generations, `nix-shell`, sandboxed builds, switching and rollback.
 
 The root filesystem and disk are **not compressed**. The initrd is xz-compressed, which is allowed in this experiment. Free space and ext4 overhead are included in the raw disk size; source downloads and compiler toolchains are separate costs. These figures are not comparable to the other variants' compressed squashfs sizes.
 
@@ -41,9 +41,9 @@ nixos-rebuild switch --rollback
 
 Alternatively, build a system on the host and deliver its closure through a binary cache; the guest can install it with `nixos-rebuild switch --no-reexec --store-path /nix/store/…-nixos-system-…`. `--no-reexec` is necessary without a channel because the pinned rebuild tool otherwise tries to rebuild itself from `<nixpkgs/nixos>`, even with `--store-path` or `--rollback`.
 
-The complete five-boot networked test passed on the exact **521,142,272-byte checkpoint**: the pinned channel installs, `nix-shell -p hello --run hello` works, `nixos-rebuild switch` builds and activates edited configuration, and the VM reboots into that locally built generation. The online stage took 419 seconds including downloads and rebuilding; the final reboot took 38 seconds. A manual rebuild on the earlier 624,951,296-byte checkpoint had taken 98 seconds.
+The complete five-boot networked test passes on the **479 MiB checkpoint**: the pinned channel installs, `nix-shell -p hello --run hello` works, a C program compiles and runs inside that shell, `nixos-rebuild switch` builds and activates edited configuration, and the VM reboots into that locally built generation. This run's online stage took 500 seconds including downloads and rebuilding; the final reboot took 36 seconds. These are observations, not performance guarantees. The earlier 497 MiB checkpoint also passed the online test (419 s plus a 38 s reboot).
 
-The small test generation adds `hello` in **11 new store paths totaling 1,004,992 NAR bytes**. That is a measured example, not a fixed cost per generation. Sources and build tools brought used guest disk space from 365,096,960 to 1,641,189,376 bytes (an additional **1,276,092,416 bytes**) on the expanded test disk; they are not included in the base-image minimum.
+On the 497 MiB checkpoint, the small test generation added `hello` in **11 new store paths totaling 1,004,992 NAR bytes**. That is an example, not a fixed cost per generation. On the 479 MiB checkpoint, sources and build tools brought used guest disk space from 354,910,208 to 1,633,439,744 bytes (an additional **1,278,529,536 bytes**) on the expanded test disk; they are not included in the base-image minimum.
 
 ## What is retained
 
@@ -80,19 +80,20 @@ Every retained step below passed the three-boot build/switch/rollback test. Late
 | No initrd bsod/qrencode | 567,279,616 |
 | Lean coreutils | 552,599,552 |
 | Optional PATH tools and locale archive removed | 527,433,728 |
-| e2fsprogs without archive/FUSE support | **521,142,272** |
+| e2fsprogs without archive/FUSE support | 521,142,272 |
+| Remove build-only propagated kernel headers from security wrappers | **502,267,904** |
 
-Removing bsod saved 120,784 closure bytes but did not cross a raw-image rounding boundary. Do not interpret raw disk reductions as equal to NAR reductions: ext4 allocation, inode budgeting and boot copies contribute too.
+The wrapper-header change removes 7,326,856 closure bytes and saves 18 MiB in the raw image. All 10 wrapper binaries are byte-for-byte identical; only build-only dependency metadata changes. Removing bsod saved 120,784 closure bytes but did not cross a raw-image rounding boundary. Do not interpret raw disk reductions as equal to NAR reductions: ext4 allocation, inode budgeting and boot copies contribute too.
 
 Hypotheses, procedures, failures and judgments are tracked with [`hyp`](../hyp/): start with `hyp show H-8722a365` or `hyp list --tag nixos-real`. Unimplemented possibilities are not reported as measured wins. The siraben [ISO minimization gist](https://gist.github.com/siraben/a8fce9912891d85e1ec3cf74081ba4f6) supplied useful dependency trims, but its no-Nix/no-switch/no-network ISO is not our acceptance target or size benchmark.
 
 ## Tests and open experiments
 
-`check.py` boots a disposable writable image three times. It verifies store contents, a non-root sandboxed daemon build, an offline pure `nix-shell` using a cache dependency, switching to a system that adds `hello`, the generation menu, rebooting into that system, rollback and rebooting into generation 1. Its optional online mode also installs the pinned channel, runs `nix-shell -p hello`, rebuilds edited configuration and boots the locally built generation.
+`check.py` boots a disposable writable image three times. It verifies store contents, a non-root sandboxed daemon build, an offline pure `nix-shell` using a cache dependency, switching to a system that adds `hello`, the generation menu, rebooting into that system, rollback and rebooting into generation 1. Its optional online mode also installs the pinned channel, runs `nix-shell -p hello`, compiles and runs a C program in that shell, rebuilds edited configuration and boots the locally built generation.
 
 `nix-build --arg musl true` is **experimental**, not a tested release image. It evaluates NixOS with a genuine musl target platform and a derivation-level full-strip overlay; merely changing `hostPlatform` inside `pkgs.nixos` would leave the original glibc package set in place. Cross-package build/test failures currently prevent a working musl image. No tests are disabled to conceal those failures. `hyp show H-e517804e` records the details.
 
-Further possibilities include tighter ext4 sizing, full stripping and eliminating additional unused library dependencies. A two-model, two-pass panel added nine more experiments, including removing leaked wrapper headers, deduplicating util-linux and boot payloads, and trimming the rebuild-only Python. `hyp list --tag panel` shows the proposals; none is a measured win yet. Keep the required shell/build/switch/boot behavior as the gate for each change.
+Further possibilities include tighter ext4 sizing, full stripping and eliminating additional unused library dependencies. A two-model, two-pass panel added nine more experiments, including removing leaked wrapper headers, deduplicating util-linux and boot payloads, and trimming the rebuild-only Python. `hyp list --tag panel` shows their status. The wrapper-header experiment is now supported; the remaining panel proposals still need their own measured results. Keep the required shell/build/switch/boot behavior as the gate for each change.
 
 ## Files
 

@@ -111,6 +111,7 @@ if a.online:
         "nix-channel --add https://releases.nixos.org/nixos/26.05/nixos-26.05.15577.02c2b5b48355 nixos",
         "nix-channel --update",
         "nix-shell -p hello --run hello",
+        '''nix-shell -p hello --run 'echo "int main(void) { return 0; }" > /tmp/shell-probe.c; "$CC" /tmp/shell-probe.c -o /tmp/shell-probe && /tmp/shell-probe' ''',
         "cfg=/etc/nixos/configuration.nix; grep -q networking.hostName $cfg || cfg=/etc/nixos/base-configuration.nix; "
         "sed -i 's/networking.hostName = \"nixos\";/environment.systemPackages = [ pkgs.hello ]; networking.hostName = \"nixos\";/' $cfg",
         "nixos-rebuild switch",

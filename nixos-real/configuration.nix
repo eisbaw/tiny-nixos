@@ -16,10 +16,28 @@ in
 {
   # perlless: userborn for users and an overlay-mounted /etc instead of the Perl activation
   # scripts; it also asserts that nothing in the system depends on Perl.
-  disabledModules = [ "config/system-path.nix" ];
+  disabledModules = [ "config/system-path.nix" "security/wrappers/default.nix" ];
   imports = [
     (modulesPath + "/profiles/minimal.nix")
     (modulesPath + "/profiles/perlless.nix")
+    # Keep the stock wrapper C code, permissions and activation logic. pkgsStatic promotes
+    # buildInputs to propagatedBuildInputs, leaking kernel headers into the runtime closure.
+    # Filter only that build-only reference after fixup, before NAR registration.
+    (args@{ pkgs, ... }: import (modulesPath + "/security/wrappers/default.nix") (args // {
+      pkgs = pkgs // {
+        pkgsStatic = pkgs.pkgsStatic // {
+          callPackage = file: callArgs: (pkgs.pkgsStatic.callPackage file callArgs).overrideAttrs (p: {
+            postFixup = (p.postFixup or "") + ''
+              refs=$out/nix-support/propagated-build-inputs
+              if [ -f "$refs" ]; then
+                awk -v skip="${pkgs.pkgsStatic.linuxHeaders}" '{ for (i=1; i<=NF; i++) if ($i != skip) print $i }' "$refs" > "$refs.tmp"
+                mv "$refs.tmp" "$refs"
+              fi
+            '';
+          });
+        };
+      };
+    }))
     # Reuse the stock system-path module, changing only its default PATH utilities.
     # Do not force environment.systemPackages: later rebuilds must still be able to add
     # packages, and NixOS must retain its generated nixos-rebuild and Nix tools.
