@@ -4,7 +4,7 @@ title: 'nixos-real-musl-dev: glibc-free default shell and development toolchain'
 status: In Progress
 assignee: []
 created_date: '2026-12-11T19:14:00Z'
-updated_date: '2026-12-11T19:29:00Z'
+updated_date: '2026-12-11T19:56:00Z'
 labels: []
 dependencies: []
 ordinal: 36000
@@ -18,7 +18,7 @@ Create a separate self-contained variant with musl-default package selection for
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Reviewed plan explicitly resolves x86-64 musl-native bootstrap and package-selection boundaries, with source-based feasibility evidence
+- [x] #1 Reviewed plan explicitly resolves x86-64 musl-native bootstrap and package-selection boundaries, with source-based feasibility evidence
 - [ ] #2 Self-contained nixos-real-musl-dev folder and root flake/justfile/README integration preserve existing variants
 - [ ] #3 Ordinary and pure nix-shell -p, C compilation and a source build work using musl-default packages without glibc in provisioned package/tool closures
 - [ ] #4 Store verification, authentication, sandboxed non-root builds, local nixos-rebuild, generation boot and rollback pass
@@ -79,4 +79,6 @@ Owner decisions made within the approved scope:
 Deferred/rejected: custom GNU-cross-built bootstrap archive, compiler relabeling, whole-package ABI substitution, blanket claims about every nixpkgs package, and weakening tests.
 
 Recommendation: proceed with the corrected feasibility gate, then implement and test the self-contained variant. Confidence: high in source/evaluation route, not yet in full native VM runtime. A native source build requiring GNU executable inputs, protected import failing after channel update, or failed real rebuild/generation tests would block acceptance. Neither model claimed a tested native VM.
+
+Native SDK feasibility passed: /tmp/nrmd-sdk (62 paths; 361814736 NAR bytes; 221 ELF objects; no glibc). Cached minimal-bootstrap test result realized. GNU dynamic/static/shebang controls passed at /tmp/nrmd-audit-check. Parent owns the new folder and root wiring; no delegated writers. Native system build bg #74, /tmp/nrmd-gen1-build.log, output /tmp/nrmd-gen1. Flake/folder gen1 drv w9vyn3gz matches (eval-config system=null). New VM is not yet accepted; README size row intentionally pending.
 <!-- SECTION:NOTES:END -->

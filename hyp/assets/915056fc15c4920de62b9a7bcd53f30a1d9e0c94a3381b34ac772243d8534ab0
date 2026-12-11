@@ -1,0 +1,12 @@
+{
+  "glibc_free": true,
+  "counts": {
+    "elf": 221,
+    "initrd_elf": 0,
+    "scripts": 36,
+    "paths": 62
+  },
+  "nar_bytes": 361814736,
+  "static_elf_provenance_required": [],
+  "errors": []
+}
