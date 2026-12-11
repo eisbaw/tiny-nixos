@@ -28,13 +28,19 @@
     # the Linux installers (extlinux) must link musl, and the -m32 -ffreestanding firmware
     # is built by an x86-64 gcc without 32-bit libraries, as in the native build. The EFI
     # ELF-to-PE converter runs during the build, so it keeps CC_FOR_BUILD, which stdenv sets
-    # to the build platform's compiler (it also uses glibc's internal __uint64_t names).
+    # to the musl build platform's compiler; its private integer types are patched below.
     # utils/Makefile misuses CC_FOR_BUILD for the installed isohybrid tools: use CC there.
     syslinux = prev.syslinux.overrideAttrs (p: {
       depsBuildBuild = (p.depsBuildBuild or [ ]) ++ [ final.buildPackages.stdenv.cc ];
       postPatch = p.postPatch + ''
         sed -i 's/\$(CC_FOR_BUILD)/$(CC)/g' utils/Makefile
         ! grep -qF '$(CC_FOR_BUILD)' utils/Makefile
+        # The EFI converter also runs on musl now: use public, fixed-width C types.
+        sed -i '/^#define EFI_WRAPPER_H$/a #include <stdint.h>' efi/wrapper.h
+        substituteInPlace efi/wrapper.c efi/wrapper.h \
+          --replace-fail __uint8_t uint8_t --replace-fail __uint16_t uint16_t \
+          --replace-fail __uint32_t uint32_t --replace-fail __uint64_t uint64_t
+        ! grep -E '__uint(8|16|32|64)_t' efi/wrapper.c efi/wrapper.h
       '';
       makeFlags = p.makeFlags ++ map (tool: "${lib.toUpper tool}=${final.stdenv.cc.targetPrefix}${tool}")
         [ "ld" "objdump" "objcopy" "strip" "ar" "nm" "ranlib" ]
@@ -80,6 +86,16 @@
           --replace-fail 'connect(fd, address,' 'connect(fd, (struct sockaddr *)address,' \
           --replace-fail 'getsockname(fd_server, &address,' 'getsockname(fd_server, (struct sockaddr *)&address,'
       '';
+    });
+    # The static-musl bootstrap uses stdenvNoLibc; GCC's collect2 still searches for
+    # unprefixed ld. Supply a native-musl linker (same x86-64 ELF target), not GNU libc
+    # tooling. Only the static set changes; the normal native SDK stays cached.
+    musl = prev.musl.overrideAttrs (p: lib.optionalAttrs prev.stdenv.hostPlatform.isStatic {
+      # Import the unoverlaid native set: final.buildPackages.binutils recursively
+      # depends on this static libc while the cross bootstrap stages are being wired.
+      depsBuildBuild = (p.depsBuildBuild or [ ]) ++ [
+        (import prev.path { localSystem.config = "x86_64-unknown-linux-musl"; }).binutils
+      ];
     });
     # libcap's optional Go bindings build captree with the native Go toolchain, and the Go
     # binary keeps a reference to the build platform's tzdata: a second, native copy in the

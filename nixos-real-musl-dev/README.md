@@ -66,7 +66,7 @@ The parent/model-panel review corrected an initial bootstrap assumption: the ARM
 
 The offline fixture is an explicit disposable source/SDK binary-cache disk, not a production sidecar. Online tests leave the SDK cold during the first three boots, then provision it through the ordinary HTTPS/default package workflow. Both ordinary and pure shells are checked as root and an unprivileged user, including a competing user channel and an environment-less import. A source derivation absent from the fixture must compile in the guest. Positive/negative password tests, non-root sandboxed builds and store verification remain. Online tests rebuild edited configuration, boot it, roll back and boot the original generation again.
 
-Plans, panel reports, failures and results are tracked in the repository's [`hyp`](../hyp/) and Backlog records. No tests are disabled and registered store paths are not edited.
+Plans, panel reports, failures and results are tracked in the repository's [`hyp`](../hyp/) and Backlog records. No tests are disabled to bypass native-musl failures, and registered store paths are not edited. The static Nix recipe inherits nix-tiny's existing serverless mbedTLS feature diet, whose server-dependent upstream suite is disabled; the VM's HTTPS gate remains required.
 
 ## Files
 
