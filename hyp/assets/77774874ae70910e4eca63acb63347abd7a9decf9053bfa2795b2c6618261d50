@@ -1,0 +1,11 @@
+Subagent timed out after 1800000ms.
+
+Recovery summary:
+- termination: timed-out
+- changed tracked files: none
+- requested report: missing
+- session file: /home/mpedersen/.pi-nvidia/eccn/sessions/--home-mpedersen-topics-tiny-nixos--/2026-12-09T21-09-46-245Z_01a25ca4-1284-7128-bec9-4436c1c22dac/931f7b3c-50bc-4088-8ea1-aad82b061262/run-0/session.jsonl
+- transcript: /home/mpedersen/.pi-nvidia/eccn/sessions/--home-mpedersen-topics-tiny-nixos--/subagent-artifacts/931f7b3c-50bc-4088-8ea1-aad82b061262_reviewer_transcript.jsonl
+- output artifact: /home/mpedersen/.pi-nvidia/eccn/sessions/--home-mpedersen-topics-tiny-nixos--/subagent-artifacts/931f7b3c-50bc-4088-8ea1-aad82b061262_reviewer_output.md
+- metadata artifact: /home/mpedersen/.pi-nvidia/eccn/sessions/--home-mpedersen-topics-tiny-nixos--/subagent-artifacts/931f7b3c-50bc-4088-8ea1-aad82b061262_reviewer_meta.json
+Warning: Inspect partial changes before retrying or resuming the child.

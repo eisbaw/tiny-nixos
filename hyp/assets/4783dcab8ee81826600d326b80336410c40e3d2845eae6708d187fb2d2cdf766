@@ -1,0 +1,89 @@
+{
+  "recommendation": "Prioritize metadata-only man-output selection, then isolate PAM's unused database module. Investigate declarative runtime grafting as a substantially cheaper way to test the existing glibc-data hypothesis. These are three unmeasured experiments, not implementation or merge approval.",
+  "evidence": [
+    {
+      "claim": "The installed system explicitly retains systemd.man and dbus.man to prevent guest recompilation. Nixpkgs defaults outputsToInstall to the principal output plus man, and buildEnv respects an explicit override.",
+      "sources": [
+        "nixos-real/configuration.nix:210-213",
+        "/tmp/nr-top-manager-both/extra-dependencies",
+        "/tmp/nr-pin/pkgs/stdenv/generic/check-meta.nix:543-564",
+        "/tmp/nr-pin/pkgs/build-support/buildenv/default.nix:119-137"
+      ]
+    },
+    {
+      "claim": "All 18 installed PAM service configurations were inspected; none invokes pam_userdb. The installed PAM package nevertheless contains that module, and the matching upstream source explicitly supports disabling it.",
+      "sources": [
+        "/tmp/nr-top-manager-both/etc/pam.d/",
+        "/nix/store/pvll89jb3ps88nabpvril6ax7hmpjak6-linux-pam-1.7.2/lib/security/",
+        "/nix/store/yl6v3nfmblyd44ww4si168k8296v3rz8-source/meson_options.txt:94-99",
+        "/tmp/nr-pin/pkgs/by-name/li/linux-pam/package.nix:39-43"
+      ]
+    }
+  ],
+  "assumptions": [
+    {
+      "assumption": "PAM is the last installed referrer retaining Berkeley DB 4; recursive reference accounting must confirm this.",
+      "status": "unverified"
+    },
+    {
+      "assumption": "Source evidence establishes the proposed mechanisms, not successful builds or savings. No command runner was available; no ELF measurements, builds or VM tests were performed.",
+      "status": "verified"
+    }
+  ],
+  "risks": [
+    "PAM changes need password-authentication and failure-path tests, not merely root autologin.",
+    "Runtime grafting changes many store identities; compressed initrd contents, embedded checksums and later stock downloads require separate accounting.",
+    "Lower NAR bytes do not imply an identical raw-disk reduction."
+  ],
+  "confidence": {
+    "level": "medium",
+    "reason": "Options, packaging behavior and installed configuration are verified; dependency elimination and workflow preservation remain experimental."
+  },
+  "challengeClaims": [
+    "A glibc data reduction need not necessarily require recompiling the world: the pinned NixOS exposes system.replaceDependencies.replacements. Its suitability as a permanent minimization mechanism remains unproven."
+  ],
+  "ownerDecisions": [
+    "Before adopting permanent runtime grafting, approve its maintenance tradeoff: nixpkgs documents it as a short-term mechanism, although it produces new registered paths rather than modifying existing store contents."
+  ],
+  "changeMyMind": [
+    "Reject any candidate if its target dependency remains reachable, guest rebuilds recreate the removed footprint, or the full five-boot gate fails."
+  ],
+  "proposals": [
+    {
+      "claim": "Stop selecting unused man outputs instead of carrying them solely to satisfy future realization.",
+      "mechanism": "Set systemd/dbus meta.outputsToInstall explicitly to their required runtime outputs, then remove their two explicit extraDependencies. Keep man outputs buildable; change selection metadata rather than deleting documentation after registration. Ship the same metadata policy in editable configuration.",
+      "sources": [
+        "nixos-real/configuration.nix:210-213",
+        "/tmp/nr-pin/pkgs/build-support/buildenv/default.nix:119-137",
+        "/tmp/nr-pin/pkgs/stdenv/generic/check-meta.nix:543-564"
+      ],
+      "expectedSavings": "Approximately 1.7 MB opportunity, reported by the existing configuration comment; not independently measured. Raw savings unknown.",
+      "validation": "Confirm runtime derivation identities stay unchanged, inspect selected system-path inputs and closure, then run check-online.sh. Falsified if local rebuild still demands missing man outputs or recompiles systemd/dbus.",
+      "novelty": "Removes the reason for the existing deliberate man-output retention, rather than repeating documentation-disable or PATH trimming."
+    },
+    {
+      "claim": "Remove PAM's unused Berkeley DB authentication edge without weakening configured authentication.",
+      "mechanism": "Use the verified Meson option -Dpam_userdb=disabled and exclude db4 from PAM buildInputs; retain pam_unix, audit, faillock, logind and security wrappers. Future configurations needing userdb must restore that feature explicitly.",
+      "sources": [
+        "/tmp/nr-pin/pkgs/by-name/li/linux-pam/package.nix:87-115",
+        "/nix/store/yl6v3nfmblyd44ww4si168k8296v3rz8-source/meson.build:355-417",
+        "/tmp/nr-top-manager-both/etc/pam.d/"
+      ],
+      "expectedSavings": "Unknown: module plus any exclusively retained db4 closure. No gcc-lib or iproute2 db5 saving claimed.",
+      "validation": "Compare recursive references and installed PAM rules; exercise correct/incorrect passwords, passwd, su, non-root sandbox builds and all five boots. Falsified by authentication differences or no net closure reduction; disable no additional tests.",
+      "novelty": "Targets PAM's separate database edge, not the parked iproute2 reduction or C-only GMP."
+    },
+    {
+      "claim": "Use NixOS's supported runtime-replacement seam to unblock the glibc-data experiment without a toolchain rebuild.",
+      "mechanism": "Build a same-name-length glibc replacement omitting optional datasets while retaining ABI, C.UTF-8 and conversions; declare it through system.replaceDependencies.replacements. This copies and rewrites dependent NARs into new derivations. Preserve the default initrd cutoff.",
+      "sources": [
+        "/tmp/nr-pin/nixos/modules/system/activation/top-level.nix:237-282",
+        "/tmp/nr-pin/pkgs/build-support/replace-dependencies.nix:7-32",
+        "/tmp/nr-pin/pkgs/build-support/replace-direct-dependencies.nix:47-84"
+      ],
+      "expectedSavings": "Up to the supplied 20,459,378 apparent dataset bytes before residual references and overhead; not measured savings.",
+      "validation": "Prove original glibc is absent from the ordinary closure; test DNS/NSS, locale conversion, store verification, cache roundtrip and check-online.sh. Measure baseline-relative online growth. Reject if cutoff references retain the original closure or rewritten executables fail.",
+      "novelty": "A declarative dependency-rewrite mechanism for the existing hypothesis, not a superficial pkgs.glibc overlay or registered-store pruning."
+    }
+  ]
+}

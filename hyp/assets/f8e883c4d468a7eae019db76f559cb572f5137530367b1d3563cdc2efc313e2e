@@ -1,0 +1,154 @@
+{
+  "recommendation": "I have five new candidates, ranked. All byte figures are estimates. One rule drives most of the raw-disk numbers: make-disk-image `auto` charges every non-directory entry, symlinks included, its size rounded up to whole blocks plus 2 more blocks (make-disk-image.nix:572-576). That is about 12 KiB per small file or link, so removing many small files is the main raw lever. 1) Drop the man-output extraDependencies by setting meta.outputsToInstall=[\"out\"] on systemd and dbus. 2) Set console.enable=false with withVConsole=false to remove kbd. 3) Disable nscd/nsncd, which serves no NSS modules here. 4) Build tzdata without right/, through a module re-import. 5) Prune terminfo; this is an owner decision.",
+  "evidence": [
+    {
+      "claim": "meta is not part of the derivation's inputs, and buildEnv installs meta.outputsToInstall. So overriding that field on systemd/dbus would leave their store paths unchanged while system-path stops requiring systemd.man/dbus.man. Those man outputs were added only to avoid guest rebuilds, and that step cost +18,874,368 raw bytes.",
+      "sources": [
+        "/tmp/nr-pin/pkgs/stdenv/generic/make-derivation.nix:222-225",
+        "/tmp/nr-pin/pkgs/build-support/buildenv/default.nix:124-126",
+        "/tmp/nr-pin/pkgs/stdenv/generic/check-meta.nix:543-557",
+        "nixos-real/configuration.nix system.extraDependencies",
+        "nixos-real/README.md checkpoint table 689,963,008->708,837,376"
+      ]
+    },
+    {
+      "claim": "kbd is installed and its data copied only when console.enable is true; systemd references kbd only when withVConsole is true. The kbd store data is many small files (about 250 console fonts plus keymaps, unimaps and consoletrans), shown under etc/kbd in the closure.",
+      "sources": [
+        "/tmp/nr-pin/nixos/modules/config/console.nix:52,162-240",
+        "/tmp/nr-pin/pkgs/os-specific/linux/systemd/default.nix:554-557",
+        "/nix/store/6sff0zi6fiwghgnvlpq61rwb8zqwacsm-kbd-2.9.0/share/consolefonts",
+        "/tmp/nr-top-manager-both/etc/kbd"
+      ]
+    },
+    {
+      "claim": "nscd runs nsncd only to serve NSS modules from systemd/lib, but this systemd (built withNss=false) has no libnss_* modules. The nsncd binary contains the zsxcf54\u2026-gcc-15.3.0-lib store path, so it is a gcc-lib referrer missing from the known C++ warning list.",
+      "sources": [
+        "/tmp/nr-top-manager-both/etc/systemd/system/nscd.service:7,11",
+        "find q5ga0zff\u2026-systemd-260.5/lib libnss* = none",
+        "/tmp/nr-pin/nixos/modules/system/boot/systemd.nix:582",
+        "/tmp/nr-pin/nixos/modules/config/nsswitch.nix:134-140",
+        "grep zsxcf54ml6jr2wjqh29a30lh46h166wi in nsncd-1.5.3/bin/nsncd"
+      ]
+    },
+    {
+      "claim": "tzdata is built with REDO=posix_right and fat zic output; right/ holds about 600 entries. It is referenced by locale.nix, while python3Minimal's tzdata support is off and systemd's package does not take tzdata.",
+      "sources": [
+        "/tmp/nr-pin/pkgs/by-name/tz/tzdata/package.nix:45-53,96-101",
+        "/tmp/nr-pin/nixos/modules/config/locale.nix:9,82-92",
+        "/tmp/nr-pin/pkgs/development/interpreters/python/cpython/default.nix:150",
+        "\u2026/tzdata-2026f/share/zoneinfo/right"
+      ]
+    },
+    {
+      "claim": "The full ncurses terminfo database is linked into sw; one partial listing alone reached at least 1,650 entries. ncurses uses --enable-symlinks.",
+      "sources": [
+        "/tmp/nr-pin/nixos/modules/config/terminfo.nix",
+        "/tmp/nr-pin/pkgs/development/libraries/ncurses/default.nix:62",
+        "/tmp/nr-top-manager-both/sw/share/terminfo"
+      ]
+    }
+  ],
+  "assumptions": [
+    {
+      "assumption": "Nothing besides system-path and extraDependencies requires systemd.man/dbus.man.",
+      "status": "unverified"
+    },
+    {
+      "assumption": "Nothing else in the closure references kbd or tzdata (needs nix why-depends).",
+      "status": "unverified"
+    },
+    {
+      "assumption": "Exact NAR and raw savings for these proposals have not been measured.",
+      "status": "unverified"
+    },
+    {
+      "assumption": "The ncurses store path checked is the one in the closure.",
+      "status": "unverified"
+    }
+  ],
+  "risks": [
+    "Proposal 1: overrideAttrs on top of .override must leave systemd/dbus drvPath identical, or every dependent rebuilds.",
+    "Proposal 2: virtual-console keymap/font configuration on tty1 is lost; the serial getty and the initrd must still work.",
+    "Proposal 3: the nixos.org docs advise against disabling nscd (moot here since no libnss_* modules exist); getent and myhostname behavior must be checked.",
+    "Proposal 4: overriding ncurses rebuilds bashInteractive, readline, less and procps, and later guest-added ncurses packages would build locally.",
+    "Proposal 5: TZ=right/* stops working; slim zone files could break old 32-bit-only TZif readers."
+  ],
+  "confidence": {
+    "level": "medium",
+    "reason": "The mechanisms are confirmed from source and the store; byte savings are not measured."
+  },
+  "challengeClaims": [
+    "The 18.9 MB raw increase may include rounding or other effects from that checkpoint.",
+    "nsncd's actual size is unknown, and gcc-lib stays in the closure while the other referrers remain.",
+    "Terminfo savings require a rebuild of ncurses and its dependents."
+  ],
+  "ownerDecisions": [
+    "Disable the virtual console (headless serial VM).",
+    "Supported TERM list, if terminfo is pruned.",
+    "Dropping right/ (leap-second) zones and fat TZif data."
+  ],
+  "changeMyMind": [
+    "The systemd/dbus drvPath changes under the meta override.",
+    "The guest dry-run still needs systemd.man.",
+    "why-depends shows other kbd or tzdata referrers."
+  ],
+  "proposals": [
+    {
+      "claim": "Override meta.outputsToInstall on the locally rebuilt multi-output packages instead of keeping their man outputs.",
+      "mechanism": "In the overlay: systemd and dbus .overrideAttrs(p:{meta=p.meta//{outputsToInstall=[\"out\"];};}); delete the extraDependencies line. Optionally do the same for util-linux and e2fsprogs to cut guest rebuild cost.",
+      "sources": [
+        "buildenv/default.nix:124",
+        "make-derivation.nix:223",
+        "configuration.nix extraDependencies"
+      ],
+      "expectedSavings": "Estimate: about 1.7 MB NAR (figure from the config comment); raw up to about 18 MiB, based on the measured historical increase and the per-entry sizing rule.",
+      "validation": "Compare drvPaths of systemd/dbus before and after; check that the closure has no *-man paths; in the guest, nixos-rebuild dry-build must list no systemd/dbus build; then run the five-boot gate.",
+      "novelty": "New: removes the root cause instead of keeping the man outputs."
+    },
+    {
+      "claim": "console.enable=false plus withVConsole=false removes kbd entirely.",
+      "mechanism": "These are NixOS and systemd options; they replace the earlier choice to keep vconsole.",
+      "sources": [
+        "console.nix:162-240",
+        "systemd/default.nix:554"
+      ],
+      "expectedSavings": "Estimate: 3-5 MB NAR, about 10+ MiB raw (about 1,000 entries at ~12 KiB each), plus a smaller initrd.",
+      "validation": "No kbd path in the closure; serial login, the initrd and the five-boot gate pass. Falsified if kbd remains in the closure.",
+      "novelty": "Different mechanism from the vconsole retention already in place."
+    },
+    {
+      "claim": "Disable the dead NSS proxy.",
+      "mechanism": "system.nssModules=lib.mkForce []; services.nscd.enable=false.",
+      "sources": [
+        "nscd.service",
+        "systemd.nix:582",
+        "nsswitch.nix:134"
+      ],
+      "expectedSavings": "Unknown: the nsncd Rust binary plus one gcc-lib edge.",
+      "validation": "getent passwd/group/hosts and nixbld sandbox builds still work; nsncd is gone from the closure.",
+      "novelty": "Adds a gcc-lib referrer missing from the known list."
+    },
+    {
+      "claim": "Build tzdata without right/ and inject it by re-importing locale.nix with a substituted tzdata.",
+      "mechanism": "Use the same disabledModules pattern as system-path; build with REDO=posix_only. Optionally add the slim ZIC_BLOAT setting.",
+      "sources": [
+        "tzdata/package.nix:52-53",
+        "locale.nix:9"
+      ],
+      "expectedSavings": "Estimate: about 1 MB NAR, about 7 MiB raw.",
+      "validation": "time.timeZone=Europe/Oslo still works with date; the closure keeps only the slim tzdata.",
+      "novelty": "New."
+    },
+    {
+      "claim": "Keep a curated terminfo subset.",
+      "mechanism": "Add a postInstall step to the ncurses overlay that prunes share/terminfo, keeping at least linux, vt100/102/220, xterm*, screen*, tmux* and dumb.",
+      "sources": [
+        "ncurses/default.nix:62",
+        "terminfo.nix"
+      ],
+      "expectedSavings": "Estimate: 3-6 MB NAR, 20-30 MiB raw.",
+      "validation": "Count entries; check less/bash/top over serial; check rebuild cost.",
+      "novelty": "New; this is an owner decision."
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "assumptions": [
+    {
+      "assumption": "All byte figures are estimates; no du/nix path-info available in this review session",
+      "status": "unverified"
+    },
+    {
+      "assumption": "tzdata/kbd/terminfo/nsncd are in the CURRENT 265 MB closure (verified via current toplevel /etc, /sw and nscd.service)",
+      "status": "verified"
+    },
+    {
+      "assumption": "Nothing links libdb_cxx.so; pam uses only the C libdb",
+      "status": "unverified"
+    },
+    {
+      "assumption": "nixos-init/switch-to-configuration link gcc-lib only via libgcc_s",
+      "status": "unverified"
+    },
+    {
+      "assumption": "No other tzdata referrers exist beyond etc.zoneinfo and per-unit TZDIR",
+      "status": "unverified"
+    },
+    {
+      "assumption": "Python rebuild or nix-shell do not need kbd fonts, exotic terminfo entries, or non-UTC zones",
+      "status": "unverified"
+    }
+  ],
+  "challengeClaims": [
+    "The panel lacks a top-N closure size ranking (nix path-info -rsSh) for the 265 MB checkpoint; my and prior byte estimates are unranked guesses \u2014 run it before selecting targets.",
+    "The parked iproute2 'DB reduction' and the gcc-lib referrer 'PAM Berkeley DB' are probably the same db-4.8.30 path; fixing cxxSupport is prerequisite work for that parked idea, not separate effort."
+  ],
+  "changeMyMind": [
+    "If why-depends shows tzdata/kbd/terminfo referenced by semantics I missed (e.g. python tzdata), the saving shrinks accordingly.",
+    "glibc share/gconv (~2 MB, not covered by the existing i18n/locale split) could be folded into the glibc hypothesis with the same world-rebuild constraint.",
+    "If Rust bins' gcc-lib edge is libstdc++ itself (not libgcc_s), P4 stops at a shared floor and only db_cxx (~1 MB) is real."
+  ],
+  "confidence": {
+    "level": "medium",
+    "reason": "Presence of all five targets verified in the current toplevel/pinned sources, but every byte saving is an explicit estimate and per-referrer audits (why-depends) are still needed."
+  },
+  "evidence": [
+    {
+      "claim": "Full tzdata-2026f is in the current closure: nscd.service carries TZDIR=/nix/store/jyxqrqac...-tzdata-2026f/share/zoneinfo (via systemd.globalEnvironment, which stamps every generated unit); /etc/zoneinfo holds the full tree including posix/ and right/",
+      "sources": [
+        "/tmp/nr-top-manager-both/etc/systemd/system/nscd.service",
+        "/tmp/nr-top-manager-both/etc/zoneinfo (full listing incl. posix/, right/)",
+        "/tmp/nr-pin/nixos/modules/config/locale.nix:82-93",
+        "/tmp/nr-pin/nixos/modules/system/boot/systemd.nix:732"
+      ]
+    },
+    {
+      "claim": "time.timeZone is unset (defaults null \u2192 UTC) and no /etc/localtime exists, so the zone database is functionally unused",
+      "sources": [
+        "nixos-real/configuration.nix (no time.timeZone)",
+        "/tmp/nr-top-manager-both/etc (no localtime entry)"
+      ]
+    },
+    {
+      "claim": "Full kbd share data (190 consolefonts, keymaps for amiga/atari/mac/pine/ppc/sun plus i386, consoletrans, unimaps) is in the closure via NixOS's unconditional pkgs.kbd use, although vconsole.conf only needs KEYMAP=us and no font is configured",
+      "sources": [
+        "/tmp/nr-top-manager-both/etc/kbd (listings)",
+        "/tmp/nr-top-manager-both/etc/vconsole.conf",
+        "/tmp/nr-pin/nixos/modules/config/console.nix:168-186"
+      ]
+    },
+    {
+      "claim": "The complete compiled terminfo database (>1000 entries) ships in ncurses' out (no separate terminfo output) and lands in system-path",
+      "sources": [
+        "/tmp/nr-top-manager-both/sw/share/terminfo (letter dirs, >1000 entries)",
+        "/tmp/nr-pin/pkgs/development/libraries/ncurses/default.nix:37-40,81-88",
+        "/tmp/nr-pin/nixos/modules/config/system-path.nix:32"
+      ]
+    },
+    {
+      "claim": "Clean switches exist for two gcc-lib referrers: db builds with cxxSupport=true (installs libdb_cxx.so into the closure's db-4.8.30 lib output) and zstd installs the C++ pzstd when buildContrib=true (pzstd is in sw/bin)",
+      "sources": [
+        "/tmp/nr-pin/pkgs/development/libraries/db/generic.nix:9",
+        "/nix/store/6fl2j56zy3h3nivs2g3yrl83f9r8kkdp-db-4.8.30/lib",
+        "/tmp/nr-pin/pkgs/tools/compression/zstd/default.nix:16,91-107",
+        "/tmp/nr-top-manager-both/sw/bin (pzstd)"
+      ]
+    },
+    {
+      "claim": "nsncd (default-on services.nscd) proxies non-glibc NSS modules, but this system has none: systemd is built withNss=false and nsswitch.conf's systemd/mymachines/myhostname entries are dead",
+      "sources": [
+        "/tmp/nr-top-manager-both/etc/systemd/system/nscd.service",
+        "/tmp/nr-top-manager-both/etc/nsswitch.conf",
+        "/tmp/nr-pin/nixos/modules/services/system/nscd.nix:31-56",
+        "nixos-real/configuration.nix (withNss = false)",
+        "nixos-real/musl.nix:7 (precedent: nscd.enable=false)"
+      ]
+    }
+  ],
+  "ownerDecisions": [
+    "Accept that later declarative console.font/keyMap, time.timeZone and exotic TERM support require restoring full data sets (re-enable is a config edit, but the trimmed default changes accepted convenience).",
+    "Accept disabling services.nscd against the upstream 'strongly discouraged' warning, given withNss=false makes the daemon a no-op proxy.",
+    "Approve read-only nix why-depends --all / readelf audits to enumerate gcc-lib referrers before P4 is attempted."
+  ],
+  "proposals": [
+    {
+      "claim": "Replace the full tzdata zoneinfo database with a minimal zone set (UTC default)",
+      "expectedSavings": "Estimated 6-14 MB NAR (three TZif trees: main+posix+right; unmeasured \u2014 needs nix path-info -S on the tzdata-2026f path)",
+      "mechanism": "Locale module unconditionally sets environment.etc.\"zoneinfo\".source = tzdata/share/zoneinfo and systemd.globalEnvironment.TZDIR = tzdir. In configuration.nix, mkForce both to a runCommand copying only UTC (plus the same file under posix/): environment.etc.\"zoneinfo\".source and systemd.globalEnvironment.TZDIR = minimal path. time.timeZone is null so no localtime exists; timedated is disabled.",
+      "novelty": "Not in implemented list or open ideas; distinct from the glibc i18n/locale split (different package, config-level override, no world rebuild).",
+      "sources": [
+        "/tmp/nr-pin/nixos/modules/config/locale.nix:82-93",
+        "/tmp/nr-top-manager-both/etc/systemd/system/nscd.service",
+        "nixos-real/configuration.nix"
+      ],
+      "validation": "Falsify with nix why-depends on the tzdata path after the override \u2014 any remaining referrer kills the claim; then run the offline three-boot gate and check `date` output. Guest TZ=America/New_York lookups will fail \u2014 documented owner decision."
+    },
+    {
+      "claim": "Prune kbd console data to the single required US keymap",
+      "expectedSavings": "Estimated 5-10 MB NAR plus a share of the xz initrd (all-arch keymaps are in the initrd); unmeasured",
+      "mechanism": "NixOS console.nix pulls pkgs.kbd unconditionally (systemPackages, etc.\"kbd\".source, restartTriggers, initrd contents /etc/kbd/keymaps, setfont/loadkeys storePaths). One pkgs.kbd overrideAttrs postInstall deleting share/{consolefonts,consoletrans,unimaps,keymaps/{amiga,atari,mac,pine,ppc,sun}} covers all edges including the initrd copy.",
+      "novelty": "New target; the hwdb override was the analogous systemd-side trim, but nobody has touched kbd.",
+      "sources": [
+        "/tmp/nr-pin/nixos/modules/config/console.nix:168-186",
+        "/tmp/nr-top-manager-both/etc/kbd",
+        "/tmp/nr-top-manager-both/etc/vconsole.conf"
+      ],
+      "validation": "Boot gate plus explicit guest check `loadkeys us`; verify systemd-vconsole-setup.service exits 0. Falsified if loadkeys/setfont resolution fails or the unit errors. A later console.font set is an owner decision (keep ~3 default fonts if unacceptable)."
+    },
+    {
+      "claim": "Prune the ncurses terminfo database to essential entries",
+      "expectedSavings": "Estimated 3-8 MB NAR (full tic database, >1000 entries); unmeasured",
+      "mechanism": "ncurses out ships the whole compiled terminfo db (outputs=[out,dev,man], no terminfo split); system-path includes ncurses. Override pkgs.ncurses postInstall to keep only dumb, linux, vt100/vt102/vt220, screen*, tmux*, xterm* in share/terminfo (and lib/terminfo). ABI unchanged; readline/less/agetty keep working.",
+      "novelty": "New target, unrelated to any listed idea.",
+      "sources": [
+        "/tmp/nr-pin/pkgs/development/libraries/ncurses/default.nix:37-40,81-88",
+        "/tmp/nr-pin/nixos/modules/config/system-path.nix:32",
+        "/tmp/nr-top-manager-both/sw/share/terminfo"
+      ],
+      "validation": "Gate plus in-guest `clear`, `less <file>`, `tput longname` with the TERM values getty/serial actually use. Falsified if any gate step needs a missing entry; exotica-TERM users are an owner decision."
+    },
+    {
+      "claim": "Unblock gcc-lib (libstdc++) removal via per-referrer switches, not a single GMP change",
+      "expectedSavings": "Size of gcc-15.3.0-lib NAR (est. 3-6 MB, unmeasured) plus libdb_cxx (~1 MB); lands only when the last referrer is gone",
+      "mechanism": "Audit each referrer with nix why-depends --all + readelf -d: db.override { cxxSupport = false; } drops libdb_cxx (nothing links it; pam uses C libdb); zstd.override { buildContrib = false; } drops pzstd (C++); GMP --disable-cxx is the known small fix; if only Rust nixos-init/switch-to-configuration remain via libgcc_s, rebuild them with -C link-self-contained=yes or static libgcc.",
+      "novelty": "Substantially better mechanism for the existing KNOWN C++ WARNING: converts 'a single GMP change cannot remove it' into an enumerable per-edge plan with two verified upstream switches.",
+      "sources": [
+        "/tmp/nr-pin/pkgs/development/libraries/db/generic.nix:9",
+        "/tmp/nr-pin/pkgs/tools/compression/zstd/default.nix:16,91-107",
+        "/nix/store/6fl2j56zy3h3nivs2g3yrl83f9r8kkdp-db-4.8.30/lib"
+      ],
+      "validation": "After each step: nix why-depends --all toplevel gcc-15.3.0-lib; final zero referrers = win. Falsified if readelf shows iproute2 or the Rust bins genuinely need libstdc++ at runtime \u2014 then only the db_cxx bytes are real."
+    },
+    {
+      "claim": "Disable the default-on nsncd NSS proxy",
+      "expectedSavings": "Estimated 0.3-1.5 MB NAR (nsncd binary, unit, nscd user/group); unknown, unmeasured",
+      "mechanism": "services.nscd.enable = false in configuration.nix. The daemon exists to proxy non-glibc NSS modules; systemd is built withNss=false here, so nsswitch.conf's systemd/mymachines/myhostname entries are already dead module names that glibc skips. glibc falls back to direct files/dns lookups without the socket. musl.nix already uses this setting as precedent.",
+      "novelty": "New target; no listed idea covers the nscd service.",
+      "sources": [
+        "/tmp/nr-pin/nixos/modules/services/system/nscd.nix:31-56",
+        "/tmp/nr-top-manager-both/etc/systemd/system/nscd.service",
+        "/tmp/nr-top-manager-both/etc/nsswitch.conf",
+        "nixos-real/musl.nix:7"
+      ],
+      "validation": "Full five-boot gate: `su nobody`, daemon build-user resolution, and online DNS lookups must all still work. Falsified if any NSS lookup stalls or fails. Re-enable if systemd NSS modules ever return."
+    }
+  ],
+  "recommendation": "Five new reduction targets, all verified present in the current 265,329,360 B closure: (1) replace the full tzdata zoneinfo trees with a minimal UTC zone set, (2) prune kbd console data to the US keymap, (3) prune the ncurses terminfo database to essential entries, (4) a per-referrer gcc-lib elimination mechanism with two verified build switches, (5) disable the default-on nsncd NSS proxy. Suggested order: tzdata and kbd first (largest, lowest risk), then terminfo, the gcc-lib audit, and nsncd as trivial cleanup.",
+  "risks": [
+    "tzdata: a hidden referrer or a later time.timeZone would leave missing zones \u2014 needs a why-depends audit and an owner decision.",
+    "kbd: a later console.font/keyMap edit fails loudly at vconsole setup; initrd keymap inclusion must be re-checked after pruning.",
+    "terminfo: curses tools under exotic TERM values degrade; the gate must cover the TERM values the serial console and getty use.",
+    "gcc-lib: the saving only lands when the last referrer is fixed; Rust binaries may pin gcc-lib via libgcc_s and need a rebuild flag; no tests may be disabled if rebuilds break.",
+    "nsncd: upstream discourages disabling; if systemd NSS is ever re-enabled the daemon must come back."
+  ]
+}
