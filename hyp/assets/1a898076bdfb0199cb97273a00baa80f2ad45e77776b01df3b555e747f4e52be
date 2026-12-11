@@ -1,0 +1,95 @@
+{
+ "default_gen1": {
+  "toplevel": "/nix/store/46swaahc8gcnajabcp3407zh4k507nvy-nixos-system-nixos-26.05.15577.02c2b5b48355",
+  "nar_bytes": 245053288,
+  "runtime_paths": 319,
+  "counts": {
+   "root_elf": 1151,
+   "initrd_elf": 127
+  },
+  "initrd_objects": 1479,
+  "glibc_named_paths": [
+   "/nix/store/63q6d44vsh55d3scq8fg5lrbyxwc5x13-glibc-2.42-103-bin",
+   "/nix/store/ikscx7j5qdwm2kwkb044qvpg0rks8ig1-glibc-2.42-103-getent",
+   "/nix/store/pagq7gjgxqbi09g0091x2cxwq2kwxyx8-glibc-2.42-103",
+   "/nix/store/pzw38hfcvdi9wx2jhkqy6jqhdckfbhmp-glibc-locales-2.42-103"
+  ],
+  "initrd_glibc_named_paths": [
+   "nix/store/pagq7gjgxqbi09g0091x2cxwq2kwxyx8-glibc-2.42-103",
+   "nix/store/pagq7gjgxqbi09g0091x2cxwq2kwxyx8-glibc-2.42-103/lib",
+   "nix/store/pagq7gjgxqbi09g0091x2cxwq2kwxyx8-glibc-2.42-103/lib/ld-linux-x86-64.so.2",
+   "nix/store/pagq7gjgxqbi09g0091x2cxwq2kwxyx8-glibc-2.42-103/lib/libc.so.6",
+   "nix/store/pagq7gjgxqbi09g0091x2cxwq2kwxyx8-glibc-2.42-103/lib/libdl.so.2",
+   "nix/store/pagq7gjgxqbi09g0091x2cxwq2kwxyx8-glibc-2.42-103/lib/libm.so.6",
+   "nix/store/pagq7gjgxqbi09g0091x2cxwq2kwxyx8-glibc-2.42-103/lib/libnss_files.so.2",
+   "nix/store/pagq7gjgxqbi09g0091x2cxwq2kwxyx8-glibc-2.42-103/lib/libpthread.so.0"
+  ],
+  "elf_requirement_count": 1252,
+  "glibc_free": false,
+  "elf_requirement_examples": [
+   {
+    "path": "/nix/store/05x7v5kpwqlfc7vd04g7ld5nxj8qxw59-util-linux-minimal-2.42.4-mount/bin/mount",
+    "reasons": [
+     "GLIBC symbol version",
+     "glibc interpreter"
+    ]
+   },
+   {
+    "path": "/nix/store/05x7v5kpwqlfc7vd04g7ld5nxj8qxw59-util-linux-minimal-2.42.4-mount/bin/umount",
+    "reasons": [
+     "GLIBC symbol version",
+     "glibc interpreter"
+    ]
+   },
+   {
+    "path": "/nix/store/087v83zzcywh0w0ir9ia2smj6zyix6zp-c-rbtree-3.2.0/lib/libcrbtree-3.so.0",
+    "reasons": [
+     "GLIBC symbol version"
+    ]
+   },
+   {
+    "path": "/nix/store/08dv67w585sm3qpmnl8nr78j6xfi03fz-jq-1.8.2/lib/libjq.so.1.0.4",
+    "reasons": [
+     "GLIBC symbol version"
+    ]
+   },
+   {
+    "path": "/nix/store/0gg2dkqb385im38z8z5d3h4cmwv7ds9i-switch-to-configuration-0.1.0/bin/switch-to-configuration",
+    "reasons": [
+     "GLIBC symbol version",
+     "glibc interpreter"
+    ]
+   }
+  ]
+ },
+ "musl_gen1": {
+  "toplevel": "/nix/store/6y8wm1bv868w3qwlkrs0kzxxdcv4cd4a-nixos-system-nixos-26.05.15577.02c2b5b48355",
+  "nar_bytes": 189981928,
+  "runtime_paths": 315,
+  "counts": {
+   "root_elf": 836,
+   "initrd_elf": 121
+  },
+  "initrd_objects": 1473,
+  "glibc_named_paths": [],
+  "initrd_glibc_named_paths": [],
+  "elf_requirement_count": 0,
+  "glibc_free": true,
+  "elf_requirement_examples": []
+ },
+ "musl_gen2": {
+  "toplevel": "/nix/store/y8l527syfqmw3ihnl0ha22cgh5vr3iza-nixos-system-nixos-26.05.15577.02c2b5b48355",
+  "nar_bytes": 190077048,
+  "runtime_paths": 316,
+  "counts": {
+   "root_elf": 837,
+   "initrd_elf": 121
+  },
+  "initrd_objects": 1473,
+  "glibc_named_paths": [],
+  "initrd_glibc_named_paths": [],
+  "elf_requirement_count": 0,
+  "glibc_free": true,
+  "elf_requirement_examples": []
+ }
+}
