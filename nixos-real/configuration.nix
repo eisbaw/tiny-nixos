@@ -1,7 +1,15 @@
 # Generation 1 of a minimal but real NixOS: persistent ext4 root, extlinux with generations,
 # nix-daemon and nixos-rebuild. It ships itself as /etc/nixos/configuration.nix (see below).
-{ config, lib, pkgs, modulesPath, ... }:
+{ config, options, lib, pkgs, modulesPath, ... }:
 let
+  # With a cross target (musl.nix), the overlay below must change only the target's packages.
+  # Overlays apply to every stage, so it would otherwise also rebuild native build tools
+  # (util-linux, and erofs-utils and composefs for /etc through it) that the binary cache
+  # has; a local nixos-rebuild then compiles and tests them in the guest.
+  crossTarget = options.nixpkgs.hostPlatform.isDefined
+    && config.nixpkgs.hostPlatform.config != config.nixpkgs.buildPlatform.config;
+  forTarget = prev: attrs:
+    if crossTarget && prev.stdenv.hostPlatform.config != config.nixpkgs.hostPlatform.config then { } else attrs;
   # Native tools, without this module's overlays (also works when the target is musl).
   tools = import pkgs.path { localSystem = pkgs.stdenv.buildPlatform; };
   extlinuxBuilder = import (modulesPath + "/system/boot/loader/generic-extlinux-compatible/extlinux-conf-builder.nix") { inherit lib pkgs; };
@@ -121,7 +129,7 @@ in
   system.nssModules = lib.mkForce [ ];
   # nixos-rebuild-ng only needs the Python standard library: run the normally built package
   # with python3Minimal (no ssl, sqlite, tkinter, ...) instead of the full python3.
-  nixpkgs.overlays = [ (final: prev: {
+  nixpkgs.overlays = [ (final: prev: forTarget prev {
     # systemd without the features a VM like this doesn't use. As an overlay, so dbus-broker
     # and the dhcpcd hostname hook (which use pkgs.systemd) get it too; NixOS's systemd module
     # reads these flags and leaves out the matching units.
