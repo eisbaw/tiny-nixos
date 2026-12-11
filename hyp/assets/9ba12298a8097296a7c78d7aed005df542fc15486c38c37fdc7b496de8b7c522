@@ -1,0 +1,77 @@
+{
+  "recommendation": "## Review\nMerge verdict: BLOCK as written; proceed with a corrected feasibility gate, not a VM/toolchain success claim. A musl-native development VM is source-plausible, but the pinned bootstrap route differs materially from stage 1. Minimum sequence: validate native musl import and bootstrap tests; establish protected package selection; audit/seed native development inputs; then implement and exercise the separate VM variant.",
+  "evidence": [
+    {
+      "claim": "Correct: TASK-18 distinguishes development costs from the initial OS. Current musl.nix explicitly uses GNU buildPlatform; configuration.nix independently imports build-platform tools. A musl runtime image therefore does not establish glibc-free shells or guest builds.",
+      "sources": [
+        "backlog/tasks/task-18 - nixos-real-musl-dev-glibc-free-default-shell-and-development-toolchain.md:19-32",
+        "nixos-real/default.nix:6-9",
+        "nixos-real/musl.nix:6-7",
+        "nixos-real/configuration.nix:14,210"
+      ]
+    },
+    {
+      "claim": "Finding P1: stage 1 overlooks minimal-bootstrap. On x86_64, stage0 selects its source-bootstrap branch, gcc-latest and musl-static; bootstrapFiles is unused. The ARM-only table is real, and an argument-ignoring replaceBootstrapFiles can avoid its lazy lookup, but that hook does not seed this platform. Smallest correction: first evaluate native localSystem musl without the override and validate minimal-bootstrap.test plus final stdenv. No stock GNU substitution is needed.",
+      "sources": [
+        "/tmp/nr-musl-dev-plan.md:14-19",
+        "/tmp/nr-pin/pkgs/stdenv/linux/default.nix:92-134",
+        "/tmp/nr-pin/pkgs/stdenv/linux/stage0.nix:8-43,96-116",
+        "/tmp/nr-pin/pkgs/os-specific/linux/minimal-bootstrap/default.nix:365-425"
+      ]
+    },
+    {
+      "claim": "The archive seam is not proof of native bootstrap. make-bootstrap-tools takes pkgs.gcc.cc/binutils, unpacks using buildPlatform.system, and tests using hostPlatform.system. Assert compiler build/host/target configs and musl execution—not merely x86_64-linux system strings. Packing nukes references; its test supplies linker/RPATH flags explicitly, so neither allowedReferences=[] nor passing that test proves ordinary final-stdenv compilation or absence of GNU-producing build ancestry.",
+      "sources": [
+        "/tmp/nr-pin/pkgs/stdenv/linux/make-bootstrap-tools.nix:50-85",
+        "/tmp/nr-pin/pkgs/stdenv/linux/stdenv-bootstrap-tools.nix:131-172,186-207",
+        "/tmp/nr-pin/pkgs/stdenv/linux/test-bootstrap-tools.nix:12,43-68"
+      ]
+    },
+    {
+      "claim": "Finding P1: stage 2 needs a concrete channel-safe boundary. Stock login initialization prepends user channels ahead of managed NIX_PATH. Keep a protected musl constructor first for root/non-root and a client nix-path fallback when NIX_PATH is absent; preserve channels but neutralize their precedence. Retain a nixos directory entry or explicit nixos-system evaluator, and native NixOS platform/constructor selection: raw NixOS modules otherwise import their own package set. Replace the copied GNU srcOnly import with musl-built extraction of the required glibc source header.",
+      "sources": [
+        "/tmp/nr-musl-dev-plan.md:20",
+        "/tmp/nr-pin/nixos/modules/config/nix-channel.nix:41-49,81-95",
+        "/tmp/nr-pin/pkgs/by-name/ni/nixos-rebuild-ng/src/nixos_rebuild/models.py:63-86",
+        "/tmp/nr-pin/nixos/modules/misc/nixpkgs.nix:77-120",
+        "nixos-real/musl.nix:19-22"
+      ]
+    },
+    {
+      "claim": "Finding P1: existing checks cannot certify this contract. The offline shell overrides NIX_BUILD_SHELL; online tests are root-only, can substitute hello, and never audit development inputs. Add unmodified ordinary/pure shells for both users, environment-less imports, post-update logins, fresh source compilation, edited rebuild/boot/rollback, and failing GNU-dynamic/static/shebang audit controls.",
+      "sources": [
+        "nixos-real/check.py:114,139-165",
+        "nixos-real/check-online.sh:10-20",
+        "/tmp/nr-musl-dev-plan.md:22"
+      ]
+    }
+  ],
+  "assumptions": [
+    {
+      "assumption": "Source inspection only; no evaluation, bootstrap build, VM tests or measurements were run.",
+      "status": "verified"
+    },
+    {
+      "assumption": "Pinned native musl bootstrap and the supported package world complete successfully.",
+      "status": "unverified"
+    }
+  ],
+  "risks": [
+    "Audit initial image/initrd, shell runtime, guest-executed build inputs and rebuilt generation separately. Record host-only seed ancestry separately; never hide GNU guest inputs behind reference removal or cache hits.",
+    "GNU-built archive ancestry remains a cold-rebuild hazard. Native minimal-bootstrap avoids requiring that route; final SDK seeding or an audited cache is practical, not logically mandatory. Measure both seeded and cold guest demand."
+  ],
+  "confidence": {
+    "level": "medium",
+    "reason": "Bootstrap selection and precedence defects are source-proven; runtime feasibility remains experimental."
+  },
+  "challengeClaims": [
+    "Missing x86_64 table entry does not imply missing native musl bootstrap.",
+    "A glibc-free output closure does not prove glibc-free build inputs."
+  ],
+  "ownerDecisions": [
+    "Choose channel updates that leave managed defaults pinned, or explicitly supported source upgrades; neither may silently select GNU."
+  ],
+  "changeMyMind": [
+    "Native bootstrap tests, compiler provenance, protected import resolution and complete guest workflow audits pass without GNU build tools."
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "recommendation": "PROCEED, but with a corrected plan: stage 1 rests on a false premise. In the pinned nixpkgs, x86_64-linux bootstraps from source through minimal-bootstrap (stage0, mes, tinycc, then gcc-latest and musl-static). That path ignores bootstrapFiles, so replaceBootstrapFiles and make-bootstrap-tools do nothing on x86-64; building seeds with the GNU cross toolchain would only add risk. Delete that stage.\n\nInstead, evaluate the whole variant natively with nixpkgs.hostPlatform = nixpkgs.buildPlatform = \"x86_64-unknown-linux-musl\", that is, localSystem musl. Today's musl.nix sets the build platform to GNU x86_64-linux, which is why guest rebuilds and shells reach GNU tools.\n\nThen make musl the default package set for shells:\n- Install a small /etc/nixpkgs-musl wrapper. Its default.nix is `args: import /nix/var/nix/profiles/per-user/root/channels/nixos ({ localSystem = { config = \"x86_64-unknown-linux-musl\"; }; } // args)`. Symlink nixos, lib and pkgs to that channel path so the wrapper survives nix-channel --update.\n- Point both nix.nixPath and nix.settings.nix-path (global in nix.conf) at the wrapper, so non-login and non-root callers get it.\n\nThe host must build the image from the same native-musl evaluation the guest will repeat. An unchanged guest rebuild is then a no-op, and an edited configuration builds only the delta with the native musl stdenv.\n\nAlso drop the srcOnly override in musl.nix that pulls in GNU glibc sources. Under native musl, the setuid wrappers' unsecvars.h comes from pkgs.srcOnly pkgs.glibc, which only unpacks sources using the musl stdenv. The audit must classify that header and the source tarball as non-ELF build inputs.\n\nFirst cheap experiment: realise native-musl stdenv, hello and bashInteractive on the host, audit every realised build path, and only then copy the folder.",
+  "evidence": [
+    {
+      "claim": "On x86_64-linux, stage0 uses minimal-bootstrap and ignores bootstrapFiles, building gcc-latest and musl-static for musl. replaceBootstrapFiles is therefore irrelevant on x86-64, and the missing table.musl x86_64 entry is never forced.",
+      "sources": [
+        "/tmp/nr-pin/pkgs/stdenv/linux/stage0.nix:7-43",
+        "/tmp/nr-pin/pkgs/stdenv/linux/default.nix:64-118,156-161,724-731",
+        "/tmp/nr-pin/pkgs/os-specific/linux/minimal-bootstrap/default.nix:157-161,293,405-425"
+      ]
+    },
+    {
+      "claim": "A native musl import evaluates read-only. It gives the same stdenv as pkgsMusl (mzhqdliwn79c), gcc-15.3.0 (q4mm5qll), and a stdenv with a minimal-bootstrap attribute.",
+      "sources": [
+        "/tmp/oracle-musl-paths.json",
+        "/tmp/nr-pin/pkgs/top-level/variants.nix:66-80"
+      ]
+    },
+    {
+      "claim": "Hydra builds pkgsMusl.stdenv for x86_64-linux, and cache.nixos.org has that stdenv and its gcc: 56 paths, no glibc-named paths, 355,397,840 B closure. Native-musl hello, bashInteractive, python3Minimal and erofs-utils are not cached, so the guest builds them from source.",
+      "sources": [
+        "/tmp/nr-pin/pkgs/top-level/release.nix:24-31,387-390",
+        "/tmp/oracle-musl-stdenv-closure.txt",
+        "read-only nix path-info against cache.nixos.org"
+      ]
+    },
+    {
+      "claim": "The current candidate cross-compiles from a GNU build platform, and musl.nix explicitly uses GNU glibc sources. Both put GNU tools into guest builds.",
+      "sources": [
+        "nixos-real/musl.nix:6-7,19-21",
+        "nixos-real/configuration.nix:9-14,192,201"
+      ]
+    },
+    {
+      "claim": "nix-shell uses import <nixpkgs> args and evaluates bashInteractive from <nixpkgs> on its own. nixPath is exported only as an environment variable, and user channel paths are prepended to NIX_PATH.",
+      "sources": [
+        "/tmp/nr-nix-src/src/nix/nix-build/nix-build.cc:345,466-482",
+        "/tmp/nr-pin/nixos/modules/config/nix-channel.nix:41,83,94"
+      ]
+    }
+  ],
+  "assumptions": [
+    {
+      "assumption": "Native musl systemd, kernel, syslinux and other image packages build after the cross-specific fixes are adapted to native builds.",
+      "status": "unverified"
+    },
+    {
+      "assumption": "The cached musl stdenv is available, so guests do not have to repeat minimal-bootstrap.",
+      "status": "verified"
+    },
+    {
+      "assumption": "Package tests under native musl behave like those in the earlier x86-64 musl candidate.",
+      "status": "unverified"
+    }
+  ],
+  "risks": [
+    "Auditing only nix-store -qR misses realised build-only paths. After each guest operation, audit every valid store path for glibc names, ELF interpreters, GLIBC_ symbol requirements and static-ELF provenance, with a stock shell as the negative control.",
+    "The wrapper does not cover nix-env channel attribute paths, a user channel named nixpkgs, flakes or explicit GNU imports. Document these and test root, non-root, env -i and channel-update cases.",
+    "Development costs include roughly 355 MB of cached stdenv plus source builds of bash-interactive, hello, erofs-utils, composefs and python3Minimal; measure scratch and inode use. Offline gates need a measured musl cache disk.",
+    "Any mismatch between the host's and the guest's evaluation can turn an unchanged rebuild into a large from-source rebuild."
+  ],
+  "confidence": {
+    "level": "high",
+    "reason": "Pinned source plus read-only evaluation and cache queries establish the bootstrap and cache facts. The full native image is untested."
+  },
+  "challengeClaims": [
+    "Plan stage 1 is invalid for x86-64: minimal-bootstrap already provides a native musl stdenv, and Hydra caches it.",
+    "The leak comes from the GNU build platform and the GNU srcOnly override; evaluating natively under musl is necessary.",
+    "Audits must cover all valid guest store paths after operations and test nix.conf nix-path for non-login callers."
+  ],
+  "ownerDecisions": [
+    "Accept the glibc source tarball and unsecvars header as non-ELF build inputs, or vendor the header.",
+    "Use cached online stdenv downloads, or seed a measured musl cache disk for offline tests.",
+    "Declare nix-env channel attribute paths, flakes and explicit GNU imports out of contract."
+  ],
+  "changeMyMind": [
+    "A host-realised native musl hello or bashInteractive build that realises glibc or GNU ELF tools.",
+    "Evidence that minimal-bootstrap is not used for this localSystem, or that the cached stdenv's realised inputs contain glibc.",
+    "The NixOS module system rejecting a native musl hostPlatform equal to buildPlatform."
+  ]
+}

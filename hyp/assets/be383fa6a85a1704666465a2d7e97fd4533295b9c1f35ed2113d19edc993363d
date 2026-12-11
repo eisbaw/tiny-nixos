@@ -1,0 +1,21 @@
+# Model-panel disposition — TASK-18
+
+Question: how to implement a separate real NixOS musl-development VM whose default shells, compiler/build inputs and guest rebuild remain glibc-free?
+
+Roster: oracle on Opus 5.5 (fork/context-aware), reviewer on Sol 6.1 (fresh). No council-* profiles were available. Pass 1 workflow 7856c086-8be6-447d-bf65-7de7f0420f34; Opus e31a0df0-b5b6-4ddc-929c-7f843d2cc114, Sol 1494b2a4-0053-46c7-9dc8-dc069e5fe212. Two reports completed. One pass used out of a two-pass cap: there is no material disagreement warranting cross-examination.
+
+Agreements accepted:
+1. The initial bootstrap premise was wrong. On x86-64, pkgs/stdenv/linux/stage0.nix selects minimal-bootstrap, using gcc-latest and musl-static for native musl. The ARM-only binary bootstrap table is not forced on that branch. Drop replaceBootstrapFiles/custom archive generation. Parent source inspection and native evaluation confirm build=host=target=x86_64-unknown-linux-musl and isMinimalBootstrap=true.
+2. Use the SAME native-musl package set for host-built NixOS and guest shells/rebuild. pkgsCross.musl64 outputs alone cannot certify guest build tools.
+3. Managed package selection must precede user channels after login initialization and have a client nix.conf fallback for env -i. Preserve raw nixos/lib/pkgs directory lookup for nixos-rebuild. Explicit source/platform overrides, flakes and nix-env channel attributes are outside the default-workflow contract; no fallback to GNU for unsupported musl packages.
+4. Audit all valid guest store paths after each relevant operation, plus runtime, realized guest build inputs and static provenance. Do not mistake a cached runtime hello or an explicitly overridden NIX_BUILD_SHELL for proof of ordinary/pure shell behavior. Add GNU dynamic/static/shebang negative controls.
+5. Native SDK and source/scratch costs are explicit development costs; cache availability is not a zero-byte cost.
+
+Owner decisions made within the approved scope:
+- Use the pinned channel URL; a channel update must leave managed musl defaults intact. No broader source-upgrade feature is added.
+- Permit the required glibc source tarball/unsecvars.h as non-ELF source data extracted by musl tools, never GNU compiler/libc runtime inputs. Do not vendor or alter the security wrapper implementation.
+- Seed only the SDK needed for reliable documented workflows, measuring every installed byte. Offline test cache disks are disposable validation fixtures, not unreported production storage. No broad GC.
+
+Deferred/rejected: custom GNU-cross-built bootstrap archive, compiler relabeling, whole-package ABI substitution, blanket claims about every nixpkgs package, and weakening tests.
+
+Recommendation: proceed with the corrected feasibility gate, then implement and test the self-contained variant. Confidence: high in source/evaluation route, not yet in full native VM runtime. A native source build requiring GNU executable inputs, protected import failing after channel update, or failed real rebuild/generation tests would block acceptance. Neither model claimed a tested native VM.
