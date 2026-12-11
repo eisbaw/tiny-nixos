@@ -77,6 +77,10 @@ boot("1: generation 1, switch to generation 2", [
     "nix-store --verify --check-contents",
     "test -f /etc/nixos/configuration.nix && test -f /etc/nixos/kernel.config",
     "df -B1 / && du -s -B1 /nix/store /boot",
+    # ip loads libbpf and libelf at startup: the BPF/libelf client works without debuginfod.
+    "ip -V | grep -q libbpf && ip link show lo",
+    # Name-service lookups (as used by the daemon for nixbld users) work from files.
+    "getent passwd root nobody nixbld1 >/dev/null && getent group nixbld >/dev/null",
     "mkdir -p /mnt && mount -o ro /dev/vdb /mnt",
     'out=$(su -s /bin/sh nobody -c "HOME=/tmp nix-build --no-out-link /mnt/nix-demo.nix") && test "$(cat $out)" = sandboxed',
     f"nix-store -r {g2} --option substituters file:///mnt --option require-sigs false",
