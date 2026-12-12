@@ -91,9 +91,11 @@
     # unprefixed ld. Supply a native-musl linker (same x86-64 ELF target), not GNU libc
     # tooling. Only the static set changes; the normal native SDK stays cached.
     stdenv = if prev.stdenv.hostPlatform.isStatic then
-      prev.stdenvAdapters.addAttrsToDerivation {
-        depsBuildBuild = [ (import prev.path { localSystem.config = "x86_64-unknown-linux-musl"; }).binutils ];
-      } prev.stdenv else prev.stdenv;
+      prev.stdenvAdapters.overrideMkDerivationArgs (args: {
+        depsBuildBuild = (args.depsBuildBuild or [ ]) ++ [
+          (import prev.path { localSystem.config = "x86_64-unknown-linux-musl"; }).binutils
+        ];
+      }) prev.stdenv else prev.stdenv;
     musl = prev.musl.overrideAttrs (p: lib.optionalAttrs prev.stdenv.hostPlatform.isStatic {
       # Import the unoverlaid native set: final.buildPackages.binutils recursively
       # depends on this static libc while the cross bootstrap stages are being wired.
@@ -105,6 +107,11 @@
     # binary keeps a reference to the build platform's tzdata: a second, native copy in the
     # guest. Nothing uses the Go bindings or captree; capsh, getcap and setcap stay.
     libcap = prev.libcap.override { withGo = false; };
+    # The control-character test must exercise musl's built-in UTF-8 locale without
+    # relying on the glibc locale(1) utility. Keep the security assertions enabled.
+    rsync = prev.rsync.overrideAttrs (p: {
+      patches = (p.patches or [ ]) ++ [ ./source/rsync-musl-locales.patch ];
+    });
     util-linux = prev.util-linux.overrideAttrs (p: {
       buildInputs = builtins.filter (x: lib.getName x != "sqlite") p.buildInputs;
     });

@@ -4,7 +4,7 @@ title: 'nixos-real-musl-dev: glibc-free default shell and development toolchain'
 status: In Progress
 assignee: []
 created_date: '2026-12-11T19:14:00Z'
-updated_date: '2026-12-12T06:23:00Z'
+updated_date: '2026-12-12T06:40:00Z'
 labels: []
 dependencies: []
 ordinal: 36000
@@ -91,4 +91,6 @@ First full native builds failed before VM boot: syslinux EFI converter relied on
 Full retry #84 still reached original j69x2ba2 static musl: configuration.nix intentionally gives static Nix an UNOVERLAID tools set, so the NixOS musl overlay alone was insufficient. Apply the same native linker bootstrap fix inside nix-tiny-nix.nix static set. Read-only nix-store -qR of the actual new system derivation confirms j69 is no longer reachable. Full corrected system+offline pipeline running as parent bg #85, /tmp/nrmd-gen1-build3.log then /tmp/nrmd-check3.log, output roots /tmp/nrmd-gen1 and /tmp/nrmd-check. No source/runtime image accepted yet.
 
 Full #85 failed on static attr configure, not a libc API/test regression. Retained /nix/var/nix/builds/nix-2621591-1056554261/build/attr-2.6.0/config.log proves collect2 cannot find ld for ordinary static packages too. Focused attr with native-musl binutils in depsBuildBuild passes (#87); a package-set-wide static-stdenv addAttrsToDerivation linker input also passes unmodified pkgsStatic.attr (#88, /tmp/nrmd-static-attr-adapter). Apply this to static Nix dependency set and NixOS static wrapper set; normal native SDK remains unchanged. Existing compiler is retained. No tests bypassed.
+
+Static linker adapter now APPENDS to existing depsBuildBuild via overrideMkDerivationArgs instead of replacing them. Full #89 advanced past static attr, then failed rsync output-control-chars only because musl has no locale(1). Darwin upstream patch would return an empty locale set and skip UTF-8 assertions; rejected. Musl-specific source patch catches FileNotFoundError and advertises built-in C/C.UTF-8, preserving control/valid-multibyte assertions. Focused native rsync build/tests pass (#90, /tmp/nrmd-rsync); patch is shipped under /etc/nixos/source for local rebuilds. Full VM is not yet accepted.
 <!-- SECTION:NOTES:END -->

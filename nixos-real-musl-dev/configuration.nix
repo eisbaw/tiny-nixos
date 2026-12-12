@@ -215,7 +215,7 @@ in
   # looks for it. (Mode 0644 makes them real files; edits land in the persistent /etc
   # overlay layer, and the next generation carries the edited files.)
   environment.etc = lib.genAttrs (map (f: "nixos/${f}") [ "configuration.nix" "kernel.nix" "kernel.config"
-    "nix-static.nix" "nix-tiny-nix.nix" "source/nix-no-brotli.patch" ])
+    "nix-static.nix" "nix-tiny-nix.nix" "source/nix-no-brotli.patch" "source/rsync-musl-locales.patch" ])
     (f: { source = ./. + "/${lib.removePrefix "nixos/" f}"; mode = "0644"; })
     // { # Virtio devices do not need the large vendor/model hardware database.
       "udev/hwdb.bin".source = lib.mkForce (pkgs.writeText "empty-hwdb.bin" "");

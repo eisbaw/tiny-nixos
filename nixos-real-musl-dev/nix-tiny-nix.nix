@@ -73,9 +73,9 @@ let
       if n == "sqlite" then minimalSqlite prev.sqlite else if n == "mbedtls" then minimalMbedtls prev.mbedtls else prev.${n})))
       // {
         # All static dependencies (including Boost/GMP outside the diet list) need ld.
-        stdenv = pkgs.stdenvAdapters.addAttrsToDerivation {
-          depsBuildBuild = [ pkgs.binutils ];
-        } prev.stdenv;
+        stdenv = pkgs.stdenvAdapters.overrideMkDerivationArgs (args: {
+          depsBuildBuild = (args.depsBuildBuild or [ ]) ++ [ pkgs.binutils ];
+        }) prev.stdenv;
         # This recipe receives unoverlaid native tools, not the NixOS package set.
         # Its own static-musl bootstrap needs the native linker too (collect2 uses ld).
         musl = prev.musl.overrideAttrs (p: {

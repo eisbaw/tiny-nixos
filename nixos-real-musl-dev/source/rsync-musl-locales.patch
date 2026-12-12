@@ -1,0 +1,17 @@
+--- a/testsuite/output-control-chars_test.py
++++ b/testsuite/output-control-chars_test.py
+@@ -6,8 +6,12 @@
+ 
+ 
+ def available_locales():
+-    proc = subprocess.run(['locale', '-a'], stdout=subprocess.PIPE,
+-                          stderr=subprocess.DEVNULL)
++    try:
++        proc = subprocess.run(['locale', '-a'], stdout=subprocess.PIPE,
++                              stderr=subprocess.DEVNULL)
++    except FileNotFoundError:
++        # musl has built-in C.UTF-8, but no glibc locale(1) listing utility.
++        return {'c': 'C', 'c.utf-8': 'C.UTF-8'}
+     if proc.returncode != 0:
+         return {}
+     return {name.lower(): name for name in proc.stdout.decode('ascii', 'ignore').splitlines()}
