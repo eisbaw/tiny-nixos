@@ -35,6 +35,7 @@ in
       pkgs = pkgs // {
         pkgsStatic = pkgs.pkgsStatic // {
           callPackage = file: callArgs: (pkgs.pkgsStatic.callPackage file callArgs).overrideAttrs (p: {
+            depsBuildBuild = (p.depsBuildBuild or [ ]) ++ [ tools.binutils ];
             postFixup = (p.postFixup or "") + ''
               refs=$out/nix-support/propagated-build-inputs
               if [ -f "$refs" ]; then

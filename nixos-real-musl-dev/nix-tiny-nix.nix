@@ -18,6 +18,9 @@
 let
   lib = pkgs.lib;
   sectionFlags = drv: drv.overrideAttrs (p: {
+    # The native-musl static cross driver names its compiler but collect2 uses ld.
+    # Supply the runnable native linker to all leaf builds, not just libc bootstrap.
+    depsBuildBuild = (p.depsBuildBuild or [ ]) ++ [ pkgs.binutils ];
     hardeningDisable = [ "all" ];
     # Leading newline: some packages' preConfigure does not end with one.
     preConfigure = (p.preConfigure or "") + "\n" + ''
@@ -69,6 +72,10 @@ let
     then lib.genAttrs libs (n: (if lib.elem n leafLibs then noUnwind else lib.id) (sectionFlags (
       if n == "sqlite" then minimalSqlite prev.sqlite else if n == "mbedtls" then minimalMbedtls prev.mbedtls else prev.${n})))
       // {
+        # All static dependencies (including Boost/GMP outside the diet list) need ld.
+        stdenv = pkgs.stdenvAdapters.addAttrsToDerivation {
+          depsBuildBuild = [ pkgs.binutils ];
+        } prev.stdenv;
         # This recipe receives unoverlaid native tools, not the NixOS package set.
         # Its own static-musl bootstrap needs the native linker too (collect2 uses ld).
         musl = prev.musl.overrideAttrs (p: {
@@ -122,6 +129,7 @@ let
       '';
     });
   })).overrideAllMesonComponents (finalAttrs: prevAttrs: {
+    depsBuildBuild = (prevAttrs.depsBuildBuild or [ ]) ++ [ pkgs.binutils ];
     mesonBuildType = "minsize";
     hardeningDisable = [ "all" ];
     preConfigure = (prevAttrs.preConfigure or "") + ''
