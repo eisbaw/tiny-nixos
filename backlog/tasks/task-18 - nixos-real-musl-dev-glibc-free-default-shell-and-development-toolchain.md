@@ -4,7 +4,7 @@ title: 'nixos-real-musl-dev: glibc-free default shell and development toolchain'
 status: In Progress
 assignee: []
 created_date: '2026-12-11T19:14:00Z'
-updated_date: '2026-12-12T06:40:00Z'
+updated_date: '2026-12-12T07:11:00Z'
 labels: []
 dependencies: []
 ordinal: 36000
@@ -93,4 +93,6 @@ Full retry #84 still reached original j69x2ba2 static musl: configuration.nix in
 Full #85 failed on static attr configure, not a libc API/test regression. Retained /nix/var/nix/builds/nix-2621591-1056554261/build/attr-2.6.0/config.log proves collect2 cannot find ld for ordinary static packages too. Focused attr with native-musl binutils in depsBuildBuild passes (#87); a package-set-wide static-stdenv addAttrsToDerivation linker input also passes unmodified pkgsStatic.attr (#88, /tmp/nrmd-static-attr-adapter). Apply this to static Nix dependency set and NixOS static wrapper set; normal native SDK remains unchanged. Existing compiler is retained. No tests bypassed.
 
 Static linker adapter now APPENDS to existing depsBuildBuild via overrideMkDerivationArgs instead of replacing them. Full #89 advanced past static attr, then failed rsync output-control-chars only because musl has no locale(1). Darwin upstream patch would return an empty locale set and skip UTF-8 assertions; rejected. Musl-specific source patch catches FileNotFoundError and advertises built-in C/C.UTF-8, preserving control/valid-multibyte assertions. Focused native rsync build/tests pass (#90, /tmp/nrmd-rsync); patch is shipped under /etc/nixos/source for local rebuilds. Full VM is not yet accepted.
+
+Static Bash failed despite ld being present: native build-tool GCC exposes x86_64-unknown-linux-musl-gcc aliases before the target wrapper, so bare CC selected an UNWRAPPED native compiler (debug trace used q4mm native GCC and omitted static target flags). Fixed static-linker.nix hook resolves CC/CXX via NIX_CC absolute paths and sets COMPILER_PATH to native MUSL raw binutils. Wrapper recreation/salt approaches were investigated and rejected as unnecessary/recursive; final helper only adapts derivation hooks and preserves compiler/target libc. Unmodified pkgsStatic.bash now builds under the shared hook (#99, /tmp/nrmd-static-bash-target-path); toplevel evaluates without recursion. Helper is shipped in /etc/nixos and used in static Nix + wrapper package sets.
 <!-- SECTION:NOTES:END -->

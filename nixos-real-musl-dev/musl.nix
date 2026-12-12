@@ -91,11 +91,8 @@
     # unprefixed ld. Supply a native-musl linker (same x86-64 ELF target), not GNU libc
     # tooling. Only the static set changes; the normal native SDK stays cached.
     stdenv = if prev.stdenv.hostPlatform.isStatic then
-      prev.stdenvAdapters.overrideMkDerivationArgs (args: {
-        depsBuildBuild = (args.depsBuildBuild or [ ]) ++ [
-          (import prev.path { localSystem.config = "x86_64-unknown-linux-musl"; }).binutils
-        ];
-      }) prev.stdenv else prev.stdenv;
+      import ./static-linker.nix { pkgs = prev; stdenv = prev.stdenv; }
+      else prev.stdenv;
     musl = prev.musl.overrideAttrs (p: lib.optionalAttrs prev.stdenv.hostPlatform.isStatic {
       # Import the unoverlaid native set: final.buildPackages.binutils recursively
       # depends on this static libc while the cross bootstrap stages are being wired.
