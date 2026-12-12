@@ -4,6 +4,10 @@ let
   packageSet = pkgs.runCommand "nixpkgs-musl-default" { } ''
     mkdir -p $out
     cp ${./package-set.nix} $out/default.nix
+    cp ${./native.nix} $out/native.nix
+    cp ${./package-overlays.nix} $out/package-overlays.nix
+    mkdir $out/source
+    cp ${./source/rsync-musl-locales.patch} $out/source/
     for dir in nixos lib pkgs; do
       ln -s /nix/var/nix/profiles/per-user/root/channels/nixos/$dir $out/$dir
     done

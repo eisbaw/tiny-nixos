@@ -3,7 +3,7 @@
 { pkgs ? import (import ./pin.nix) { } }:
 let
   lib = pkgs.lib;
-  native = import pkgs.path { localSystem = { config = "x86_64-unknown-linux-musl"; }; };
+  native = import ./native.nix { source = pkgs.path; };
   system = extra: import "${pkgs.path}/nixos/lib/eval-config.nix" {
     system = null; # platforms come from musl.nix, including in pure flake evaluation
     modules = [ ./configuration.nix ./musl.nix ./development.nix extra ];

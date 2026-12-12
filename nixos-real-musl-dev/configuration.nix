@@ -11,7 +11,7 @@ let
   forTarget = prev: attrs:
     if crossTarget && prev.stdenv.hostPlatform.config != config.nixpkgs.hostPlatform.config then { } else attrs;
   # Native tools, without this module's overlays (also works when the target is musl).
-  tools = import pkgs.path { localSystem = pkgs.stdenv.buildPlatform; };
+  tools = import ./native.nix { source = pkgs.path; };
   extlinuxBuilder = import (modulesPath + "/system/boot/loader/generic-extlinux-compatible/extlinux-conf-builder.nix") { inherit lib pkgs; };
   # Only the syslinux pieces BIOS boot needs; the whole package pulls in Perl and mtools.
   syslinuxBios = pkgs.runCommand "syslinux-bios" { nativeBuildInputs = [ pkgs.removeReferencesTo ]; } ''
@@ -215,7 +215,8 @@ in
   # looks for it. (Mode 0644 makes them real files; edits land in the persistent /etc
   # overlay layer, and the next generation carries the edited files.)
   environment.etc = lib.genAttrs (map (f: "nixos/${f}") [ "configuration.nix" "kernel.nix" "kernel.config"
-    "nix-static.nix" "nix-tiny-nix.nix" "static-linker.nix" "source/nix-no-brotli.patch" "source/rsync-musl-locales.patch" ])
+    "nix-static.nix" "nix-tiny-nix.nix" "static-linker.nix" "native.nix" "package-overlays.nix"
+    "source/nix-no-brotli.patch" "source/rsync-musl-locales.patch" ])
     (f: { source = ./. + "/${lib.removePrefix "nixos/" f}"; mode = "0644"; })
     // { # Virtio devices do not need the large vendor/model hardware database.
       "udev/hwdb.bin".source = lib.mkForce (pkgs.writeText "empty-hwdb.bin" "");

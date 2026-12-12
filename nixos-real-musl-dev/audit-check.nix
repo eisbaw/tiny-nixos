@@ -1,7 +1,7 @@
 # Audit controls live on the build host only; no GNU fixture enters the VM store.
 { pkgs }:
 let
-  native = import pkgs.path { localSystem = { config = "x86_64-unknown-linux-musl"; }; };
+  native = import ./native.nix { source = pkgs.path; };
   controls = pkgs.runCommandCC "musl-dev-audit-gnu-controls" {
     buildInputs = [ pkgs.glibc.static ];
   } ''

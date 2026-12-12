@@ -54,7 +54,7 @@ The tests use 2 GiB RAM online and a disposable extra 8 GiB disk allowance (`NIX
 
 `musl.nix` sets both build and host to `x86_64-unknown-linux-musl`. The pinned nixpkgs uses its standard **minimal-bootstrap** source chain on x86-64; no custom bootstrap archive, relabeled cross-compiler or libc ABI substitution is used.
 
-`/etc/nixpkgs-musl` is a managed import wrapper around the pinned root channel. Its `default.nix` selects native musl; its `nixos`, `lib` and `pkgs` entries forward to the channel so NixOS module/source lookup still works. The wrapper precedes user channels after login initialization and is also in the client `nix.conf` fallback for callers without `NIX_PATH`. Updating the channel must not replace the wrapper or silently select GNU tools.
+`native.nix` is the common native-musl constructor for guest imports and host build tools, with portability fixes in `package-overlays.nix`. `/etc/nixpkgs-musl` is a managed import wrapper around the pinned root channel. Its `default.nix` uses that constructor; its `nixos`, `lib` and `pkgs` entries forward to the channel so NixOS module/source lookup still works. The wrapper precedes user channels after login initialization and is also in the client `nix.conf` fallback for callers without `NIX_PATH`. Updating the channel must not replace the wrapper or silently select GNU tools.
 
 The guarantee is for documented **default-import workflows**, including their guest-executed build tools. It is not a claim that every nixpkgs package supports musl. Explicit GNU imports, flakes selecting other package sets, and raw `nix-env` channel attributes are outside the guarantee. Unsupported musl packages must fail rather than fall back to glibc. The security wrappers still read glibc's `unsecvars.h` as non-ELF source data; no GNU libc runtime is needed for that header.
 
@@ -71,7 +71,8 @@ Plans, panel reports, failures and results are tracked in the repository's [`hyp
 ## Files
 
 - `default.nix`: native system generations, raw image, validation fixture and checks.
-- `configuration.nix`, `musl.nix`, `development.nix`, `package-set.nix`: operating system and protected native-musl development defaults.
+- `configuration.nix`, `musl.nix`, `development.nix`, `package-set.nix`, `native.nix`, `package-overlays.nix`: operating system and shared, protected native-musl package defaults.
+- `static-linker.nix`: absolute static-target compiler selection and raw linker search path, without replacing the compiler.
 - `kernel.nix`, `kernel.config`: built-in-driver kernel.
 - `nix-static.nix`, `nix-tiny-nix.nix`, `source/`: self-contained static Nix and source probes.
 - `check.py`, `check-online.sh`, `audit.py`, `audit-check.nix`: boot and libc gates.

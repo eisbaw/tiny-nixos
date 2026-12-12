@@ -12,7 +12,8 @@
   # from the binary cache; with musl a local nixos-rebuild would cross-compile Perl.
   system.systemBuilderArgs.perl = lib.mkForce "";
   # After configuration.nix's overlay, so these see (not replace) its package overrides.
-  nixpkgs.overlays = lib.mkAfter [ (final: prev: lib.optionalAttrs prev.stdenv.hostPlatform.isMusl {
+  nixpkgs.overlays = lib.mkAfter [ (import ./package-overlays.nix)
+    (final: prev: lib.optionalAttrs prev.stdenv.hostPlatform.isMusl {
     # The required glibc unsecvars.h remains source data, extracted by the native musl
     # srcOnly builder. Do not import a GNU package set for this build-only header.
     # Target-only build edges that the glibc set gets from the binary cache but musl would
@@ -97,18 +98,13 @@
       # Import the unoverlaid native set: final.buildPackages.binutils recursively
       # depends on this static libc while the cross bootstrap stages are being wired.
       depsBuildBuild = (p.depsBuildBuild or [ ]) ++ [
-        (import prev.path { localSystem.config = "x86_64-unknown-linux-musl"; }).binutils
+        (import ./native.nix { source = prev.path; }).binutils
       ];
     });
     # libcap's optional Go bindings build captree with the native Go toolchain, and the Go
     # binary keeps a reference to the build platform's tzdata: a second, native copy in the
     # guest. Nothing uses the Go bindings or captree; capsh, getcap and setcap stay.
     libcap = prev.libcap.override { withGo = false; };
-    # The control-character test must exercise musl's built-in UTF-8 locale without
-    # relying on the glibc locale(1) utility. Keep the security assertions enabled.
-    rsync = prev.rsync.overrideAttrs (p: {
-      patches = (p.patches or [ ]) ++ [ ./source/rsync-musl-locales.patch ];
-    });
     util-linux = prev.util-linux.overrideAttrs (p: {
       buildInputs = builtins.filter (x: lib.getName x != "sqlite") p.buildInputs;
     });

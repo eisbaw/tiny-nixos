@@ -78,7 +78,7 @@ let
         # Its own static-musl bootstrap needs the native linker too (collect2 uses ld).
         musl = prev.musl.overrideAttrs (p: {
           depsBuildBuild = (p.depsBuildBuild or [ ]) ++ [
-            (import pkgs.path { localSystem.config = "x86_64-unknown-linux-musl"; }).binutils
+            (import ./native.nix { source = pkgs.path; }).binutils
           ];
         });
       }

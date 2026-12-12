@@ -3,7 +3,7 @@
 # path; this preserves its target flags/libc and avoids native-helper ld wrappers.
 { pkgs, stdenv }:
 let
-  native = import pkgs.path { localSystem.config = "x86_64-unknown-linux-musl"; };
+  native = import ./native.nix { source = pkgs.path; };
   selectTarget = ''
     export CC="$NIX_CC/bin/''${CC##*/}"
     export CXX="$NIX_CC/bin/''${CXX##*/}"
