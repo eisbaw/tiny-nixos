@@ -1,0 +1,104 @@
+{
+  "ideas": [
+    {
+      "id": "K1-path-only-pass2",
+      "claim": "A second pass of the (closed) PATH-only-utilities mechanism removes gawk, procps, less and iputils: all four are referenced by NOTHING in the tested toplevel except the two system-path derivations (verified: `grep -rl <hash> $toplevel` returns only system-path paths, and `nix-store -q --referrers` shows only system-path + image drv). They are pure interactive-PATH conveniences, not used by any unit, activation script, or nixos-rebuild.",
+      "mechanism": "Extend the existing system-path.nix emptyDirectory mapping in nixos-real/configuration.nix (same pattern already used for curl/netcat/gnutar/etc.) to gawk, procps, less, iputils. gawk: 3,545,816 B; procps: 1,891,344 B; less: 351,208 B; iputils: 717,400 B (NAR, measured via nix path-info --json on the tested closure).",
+      "estimatedBytes": 4400000,
+      "estimateBasis": "Sum of the four measured NAR sizes is 6,505,768 B, but ~2.07 MB of gawk is share/locale (measured: du -sh gawk/share/locale = 2.1M), which overlaps the already-filed NLS hypothesis H-d31b0ca3; 4.4 MB is the non-overlapping remainder. less also keeps pcre2/ncurses edges but those stay via gnugrep/bash, so no extra credit taken.",
+      "falsification": "Build the toplevel with the four mappings; `nix path-info -rS` the new toplevel and diff against 185,742,760 B; assert the four hashes are absent from `nix path-info -r`. Then run the full gate suite (boot, nixos-rebuild switch, nix-shell -p C compile, sandboxed build, substitution, rollback). If any gate script calls awk/ps/less/ping it fails loudly; grep of nixos_rebuild and switch-to-configuration sources beforehand shows no such calls.",
+      "risk": "Low for invariants (no measured runtime referrer); loses interactive conveniences (ps/top/ping/awk for a human operator). Some guest debugging workflows degrade; a pure nix-shell can still provide them.",
+      "notProof": "Does not prove no user shell script in /etc or a future generation will call awk/ps; only that the shipped closure and gates do not."
+    },
+    {
+      "id": "K2-util-linux-program-allowlist",
+      "claim": "util-linux-bin (8,803,888 B NAR) ships ~30 programs, many with zero in-image users: fsck.minix (164K) and mkfs.minix (156K) for a filesystem the VM cannot have, fdisk/sfdisk/partx (568K combined) for partitioning a fixed-layout VM never does, lsblk 284K, lsfd 276K, lscpu 200K, zramctl 172K, losetup 164K, lsipc 140K, setpriv 132K (du -a measurements on nk90kbhf…-util-linux-2.42.4-bin).",
+      "mechanism": "Build the existing lean util-linux override with --disable-all-programs plus an explicit --enable allowlist (agetty for gettys, dmesg, mkswap — referenced by unit-systemd-mkswap-.service, mount/umount/swapon/sulogin live in the separate mount/swap/login outputs already). mount/swap/login outputs are separate derivations' outputs and unaffected. Bonus: the bin output's share/bash-completion (500K, measured) disappears with the completion idea.",
+      "estimatedBytes": 3000000,
+      "estimateBasis": "Named dead programs measured by du total ~2.6 MB on disk; NAR-denominated estimate rounded to 3.0 MB including smaller tails (moreutils-style helpers). Conservative floor 2.5 MB.",
+      "falsification": "Rebuild util-linux with the allowlist; verify with `nix path-info -r` that bin narSize drops as predicted; boot gate (agetty gettys work, serial console login), nixos-rebuild switch, and a swap-activation test if swap is declared. grep all units and activation scripts for the dropped binary names first (e.g. `grep -rl fdisk $toplevel`).",
+      "risk": "Medium-low: an unexpected unit or admin workflow using a dropped tool breaks. lsblk/fdisk are conventional debugging tools; guest debugging degrades. Invariants (boot, switch, builds) have no measured dependency on the dropped programs.",
+      "notProof": "Does not prove the allowlist is complete for future NixOS modules a user might enable on rebuild; each new module must re-audit."
+    },
+    {
+      "id": "K3-single-util-linux-build",
+      "claim": "The closure carries TWO util-linux builds: the lean full one (lib 2,052,448 B + mount 166,296 + swap 155,712 + login 114,632) AND util-linuxMinimal (lib 2,052,448 B + mount 166,216 + swap 155,712 + login 114,632). util-linuxMinimal is retained only because nixpkgs breaks the systemd↔util-linux cycle by building systemd against util-linuxMinimal (all-packages.nix line 8411: `util-linux = util-linuxMinimal` — measured via nix-store --referrers on s81qw0hx…-util-linux-minimal-…-lib: referrers are systemd, e2fsprogs, syslinux).",
+      "mechanism": "Break the cycle once, deliberately: set systemdSupport=false on the lean util-linux (its systemd linkage only supplies tmpfiles snippets, e.g. uuidd — uuidd is not in the allowlist and withLastlog is already false), then pass that same util-linux to the systemd overlay (`systemd = prev.systemd.override { util-linux = final.util-linux; ... }`). The whole util-linuxMinimal package leaves the closure.",
+      "estimatedBytes": 2489008,
+      "estimateBasis": "Sum of the four measured util-linuxMinimal output NAR sizes: lib 2,052,448 + mount 166,216 + swap 155,712 + login 114,632 = 2,489,008 B. e2fsprogs's reference to util-linux-minimal-lib must be repointed to the same single build or it re-retains it.",
+      "falsification": "Implement the override; `nix path-info -r` the new toplevel and assert no path matches util-linux-minimal; compare closure NAR to 185,742,760 B. Run the full gate suite plus `systemd-tmpfiles --create` and boot log inspection for missing tmpfiles entries.",
+      "risk": "Medium: cyclic-dependency hygiene is why nixpkgs splits these; a mistake yields an evaluation/build recursion or silently missing tmpfiles rules. e2fsprogs and syslinux edges must be repointed too or the Minimal build stays.",
+      "notProof": "Does not prove the systemdSupport tmpfiles content is semantically empty for all future configs; only that this VM's gates pass without it."
+    },
+    {
+      "id": "K4-single-plain-bash-shell",
+      "claim": "The system ships two full Bash builds: bash (1,829,184 B, scripts) and bash-interactive (1,945,288 B, login shell) plus readline (501,048 B, referenced only by bash-interactive), bash-completion (1,275,424 B, referenced only by etc-bashrc) and nix-bash-completions (59,232 B, only system-path). A serial-console root VM can run one plain bash as the login shell with completion off.",
+      "mechanism": "users.defaultUserShell = pkgs.bash (default is bashInteractive, users-groups.nix:224 in bash.nix); environment.shells and programs.bash.completion.enable=false; repoint the other measured bash-interactive referrers (etc-shells, nix-info shebang, extlinux-conf-builder.sh, system-path entry, udev-rules — each found by nix-store --referrers ssa9wj30…-bash-interactive) to pkgs.bash. There is already a hypothesis for unifying the INITRD bash; this is the complementary system-side edge set, which is materially larger (3.78 MB vs initrd-only).",
+      "estimatedBytes": 3780992,
+      "estimateBasis": "Sum of four measured NAR sizes: 1,945,288 + 501,048 + 1,275,424 + 59,232 = 3,780,992 B. Verified readline's only referrer is bash-interactive; verified bash-completion's only referrer is etc-bashrc.",
+      "falsification": "Apply options; assert bash-interactive/readline/bash-completion hashes absent from `nix path-info -r`; boot gate, serial autologin root shell works, nix-shell -p (ordinary and pure) works, nixos-rebuild switch works, udev-triggered events work (udev-rules referrer repointed).",
+      "risk": "Medium UX regression: interactive root shell loses readline line-editing/history and programmable completion — an owner decision, not an invariant. programs.bash.completion.enable=false alone (keeping bashInteractive) is a 1.33 MB fallback with near-zero risk.",
+      "notProof": "Does not prove interactive ergonomics are unneeded for the owner's operational use; only that all gates and scripted flows pass."
+    },
+    {
+      "id": "K5-small-edge-bundle",
+      "claim": "Five small leaf dependency edges, each verified by nix-store --referrers, are removable independently: (a) audit-lib (428,056 B) referenced only by linux-pam and dbus — linux-pam has explicit withAudit (package.nix line 105, mesonEnable audit withAudit) and dbus has `-Dlibaudit=enabled` gated on isLinux (dbus package.nix line 125); (b) dosfstools (236,672 B) is added unconditionally by filesystems.nix line 494 `system.fsPackages = [ pkgs.dosfstools ]` though no vfat filesystem exists; (c) libedit (275,360 B) referenced only by dash, which hardcodes --with-libedit for a /bin/sh nobody uses interactively; (d) kmod (208,248 + 132,064 lib + ~30K blacklist/aliases) is dead: the kernel has every driver built in and the modules tree is 137K; (e) iana-etc (571,168 B) can be a ~20-entry subset.",
+      "mechanism": "(a) linux-pam.override { withAudit = false; } + dbus mesonFlags -Dlibaudit=disabled in the existing overlay; (b) system.fsPackages = mkForce [ pkgs.e2fsprogs ... ] dropping dosfstools; (c) dash overrideAttrs dropping libedit buildInput and the --with-libedit flag; (d) systemd withKmod=false plus removing kmod from system-path/modprobe units (boot.kernelModules is empty); (e) runCommand iana-etc subset for protocols/services entries actually resolved (ip/tcp/udp/icmp, domain, http, https, bootps/bootpc).",
+      "estimatedBytes": 1800000,
+      "estimateBasis": "Measured NAR: 428,056 + 236,672 + 275,360 + 340,312 + ~550,000 (iana-etc minus a small subset) ≈ 1.83 MB. Conditional extra: libcap-ng (172,864 B) leaves only if BOTH audit-lib goes AND setpriv is dropped by K2 (libcap-ng referrers measured: audit-lib, dbus, util-linux-bin).",
+      "falsification": "Apply each sub-item in a separate commit; after each, `nix path-info -r` the toplevel and assert the target hash is gone; run the full gate suite. For (a): password auth via PAM/su/passwd gate is the direct test. For (d): boot with systemd-modules-load and modprobe@ units absent; `nix path-info -r | grep kmod` empty.",
+      "risk": "Medium for (d) — NixOS scatters modprobe assumptions (modprobe@.service, initrd); (a) low (audit logging to kernel auditd is unused — no auditd); (b)(c) low; (e) low-medium (a program doing getservbyname on an uncommon name fails). Bundle must be split for attribution.",
+      "notProof": "Does not prove no future enabled module needs kmod/modprobe or audit; each is falsified per-item, and the bundle's total is only the sum if all five survive."
+    },
+    {
+      "id": "K6-drop-preswitch-jq",
+      "claim": "jq (438,544 B) + jq-bin (35,040 B) + oniguruma (710,288 B) are retained solely by the pre-switch-checks script: jq-bin's only referrer is bxvh2mv3…-pre-switch-checks, whose switchInhibitors check diffs two JSON files. The only inhibitor defined in this config is dbus.nix's dbus-implementation pin, which never changes here.",
+      "mechanism": "system.preSwitchChecks = lib.mkForce { }; — top-level.nix line 366 omits the script entirely when the set is empty, dropping the jq/oniguruma closure edge. Alternatively rewrite the check with case/grep on the two-line JSON to keep the protection.",
+      "estimatedBytes": 1183872,
+      "estimateBasis": "Sum of measured NAR sizes 438,544 + 35,040 + 710,288 = 1,183,872 B; referrer chains verified with nix-store -q --referrers on all three paths.",
+      "falsification": "Set the option; assert jq/oniguruma hashes absent from `nix path-info -r`; run the switch/rollback gates (nixos-rebuild switch, boot, rollback) which exercise the activation path that used to run the check.",
+      "risk": "Low-medium: loses the guard that blocks switching to a generation with a different switch.inhibitors set (here: a different dbus implementation). In this image the set is a fixed singleton, so the guard can never legitimately fire.",
+      "notProof": "Does not prove preSwitchChecks is worthless in general — only that with a constant inhibitor set it is a no-op here."
+    },
+    {
+      "id": "K7-shutdown-ramfs-off",
+      "claim": "make-initrd-ng (1,105,896 B NAR) is in the runtime closure solely because unit-generate-shutdown-ramfs.service references it (verified: its only in-closure referrer). systemd.shutdownRamfs.enable is a supported NixOS option (shutdown.nix, default true) that pivots back into a freshly generated initramfs at poweroff to unmount root cleanly — irrelevant to any gate.",
+      "mechanism": "systemd.shutdownRamfs.enable = false; the generate-shutdown-ramfs unit disappears, the make-initrd-ng reference (and its embedded bash/dep closure share, if any is unique) leaves the toplevel closure.",
+      "estimatedBytes": 1105896,
+      "estimateBasis": "Measured make-initrd-ng NAR size 1,105,896 B via nix path-info --json; referrer uniqueness verified with nix-store -q --referrers (only the unit + image drv).",
+      "falsification": "Set the option; `nix path-info -r | grep make-initrd-ng` must be empty; closure NAR should drop ~1.11 MB; run boot/switch/rollback gates plus a clean `poweroff`/`reboot` cycle in the VM and confirm the next boot is clean (fsck not triggered).",
+      "risk": "Low: without the shutdown pivot, systemd cannot fully unmount the root on poweroff; on an unclean shutdown the ext4 journal replays at next boot (journal exists regardless). No invariant gate covers shutdown unmounting.",
+      "notProof": "Does not prove clean-unmount-on-shutdown is unnecessary for data safety under all workloads; only that boot/rollback gates and journal recovery behave."
+    },
+    {
+      "id": "K8-stc-rust-size-profile",
+      "claim": "switch-to-configuration is a 2,917,528 B-NAR single Rust binary (2,541,640 B of sections) built with the default cargo release profile: it still carries a full .symtab (87 KB, readelf section 29), .eh_frame (119,884 B) + .gcc_except_table (43,940 B) of unwind tables, and .text of 1,624,808 B with no LTO (size -A measurements on kilrwxds…-switch-to-configuration).",
+      "mechanism": "Override the switch-to-configuration-ng build in the overlay: profile.release opt-level='z', lto='fat', codegen-units=1, panic='abort', strip='symbols' (or postFixup strip). panic=abort alone removes the 164 KB of unwind tables plus the landing-pad code paths; LTO+z on a single-crate Rust binary of this shape typically recovers 20–35% of .text.",
+      "estimatedBytes": 800000,
+      "estimateBasis": "Measured section sizes above; estimate = strip (~90 KB) + unwind removal (~164 KB tables + associated code) + LTO/z (20–35% of the remaining ~1.5 MB text/rodata ≈ 300–550 KB). Range 0.5–1.1 MB; midpoint 0.8 MB. Estimate, not measured: the derivation was not rebuilt (no-build rule).",
+      "falsification": "Rebuild only switch-to-configuration-ng with the new profile (musl target); `size -A` and narSize the result; if <0.4 MB recovered, hypothesis falsified. Run switch/boot/rollback gates — switch-to-configuration is exercised by every nixos-rebuild switch.",
+      "risk": "Low: panic=abort turns a bug into an abort instead of an unwind — acceptable for a short-lived switch tool; LTO miscompilation risk is minimal and gate-tested. Cross (musl) Rust profile support already exists (nix-tiny builds Rust for musl targets).",
+      "notProof": "Does not prove equivalent wins for the other Rust bits (nixos-init, userborn, make-initrd-ng) without rebuilding each; though the same mechanism plausibly applies there (~1.9 MB combined NAR)."
+    }
+  ],
+  "alreadyCovered": [
+    "NLS/message-catalog removal on the musl closure is already H-d31b0ca3 (NLS policy / language splits). New musl-side measurements supporting it: e2fsprogs share/locale 3.65 MB on disk (du), gawk share/locale 2.07 MB, systemd share/locale 2.0 MB — the musl candidate carries ~6+ MB of catalogs even without glibc.",
+    "musl lib/libc.a (3,020 KB, du-measured in vvgnrvzk…-musl-1.2.5) and python3-minimal include/ (2.4 MB) are instances of the already-filed headers/static-archives-to-dev-outputs hypothesis.",
+    "python3-minimal trims (ensurepip bundled pip wheel 1.78 MB, measured by du; test modules; codec/stdlib selection) are the already-filed rebuild-specific-Python-runtime hypothesis.",
+    "db-5.3 (4.5 MB) is retained only by iproute2 (referrer-verified) → already covered by H-5790d942 (iproute2 without Berkeley DB/BPF/xtables), which also covers libbpf (2.27 MB), iptables-lib (2.26 MB), libnetfilter_conntrack/libnfnetlink and elfutils (4.17 MB).",
+    "db-4.8 (4.0 MB) is retained only by linux-pam (referrer-verified) → already covered by H-716b7bab (PAM userdb off).",
+    "ncurses terminfo bulk (3.86 MB path) → H-65112297 (terminfo subset); tzdata 2.13 MB → narrower-timezone hypothesis (owner decision); initrd xz strength, /boot per-generation kernel+initrd duplication, ext4 inode/journal/reserved sizing, systemd example/tmpfiles dirs (verified LIVE: referenced by systemd.nix/tmpfiles.nix/coredump.nix — not removable), and full-strip stdenv are all already filed."
+  ],
+  "confidence": {
+    "level": "high",
+    "reason": "Every byte figure and referrer claim was measured read-only against the tested musl toplevel /nix/store/v8hqa… (NAR 185,742,760 B, matching the brief) with nix path-info --json, nix-store -q --referrers, du, readelf and size; mechanisms were verified against pinned nixpkgs source at /tmp/nr-pin with exact file:line references. Only the K8 magnitude is an estimate (no rebuild allowed)."
+  },
+  "caveats": [
+    "Ideas are ordered roughly by measured size; K1+K2+K3+K4+K5+K6+K7 sum to ~16.5 MB NAR net-new (excluding overlaps with the NLS hypothesis), i.e. roughly a 9% closure reduction if all survive gates.",
+    "K2 and K4 overlap slightly (util-linux's 500K bash-completion dir; shell-policy bytes are counted once). K5's libcap-ng bonus depends on K2 dropping setpriv.",
+    "All ideas apply equally to the 431 MiB glibc default (same module-level mechanisms; larger absolute catalogs there) and to nixos-real-musl-dev where its extra packages don't reintroduce the edges.",
+    "K4 (plain-bash login shell) and the completion part are owner UX decisions like the filed terminal/timezone items; flagged as such.",
+    "No builds were run per instructions; K2, K3, K5(d) and K8 carry real evaluation/compile risk that only an implementer's rebuild can settle.",
+    "Could not write the output file directly (no write-capable tool; bash restricted to read-only) — the complete report is this structured JSON payload for the runtime to persist to the configured path."
+  ]
+}

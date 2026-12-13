@@ -1,0 +1,107 @@
+{
+  "ideas": [
+    {
+      "id": "R1-drop-systemd-minimal-libs",
+      "claim": "The separate systemd-minimal-libs build (4,232,168 B NAR, musl; 4,250,624 B glibc) can leave the closure while the full systemd's own libsystemd/libudev, fstrim/uuidd units and PAM password authentication stay.",
+      "mechanism": "Two edges keep the separate libsystemd.so.0.43.0 (2,404,024 B) + libudev.so.1.7.13 (1,826,568 B) build alive, and the full systemd already ships byte-for-byte equivalent sonames. (a) util-linux (full, systemdSupport=true) takes systemdLibs (pkgs/by-name/ut/util-linux/package.nix:172). In the configuration.nix util-linux override, add systemdLibs = final.systemd. This creates no cycle because systemd is built against util-linuxMinimal (all-packages.nix:8409-8411), not against the overridden util-linux. (b) linux-pam takes systemdLibs only when withLogind is set (pkgs/by-name/li/linux-pam/package.nix:27,97,104). Pointing PAM at the full systemd would make a cycle (systemd withPam needs PAM), so use linux-pam.override { withLogind = false; }. NixOS's pam_systemd.so comes from the systemd package, not linux-pam, so session registration with logind is untouched. Both overrides go inside forTarget.",
+      "estimatedBytes": 4232168,
+      "estimateBasis": "Measured: nix path-info -s of /nix/store/7yn5zb7x4dazdhvmq0qvr0r76fccai7w-systemd-minimal-libs-...-260.5 = 4,232,168 B (du allocated 4,239,360). `nix why-depends --all` on toplevel v8hqa56c...-nixos-system shows exactly two referrers: linux-pam-1.7.2 and the util-linux-2.42.4 lib/bin/mount/swap outputs. Readelf on util-linux-bin shows 19 binaries with NEEDED libsystemd (agetty, mount, fsck, logger, lslogins, uuidd, ...). Glibc figure measured on /tmp/nr-top-manager-both, an older glibc toplevel, so the current default may differ slightly.",
+      "falsification": "Evaluate gen1 for both variants and run nix path-info -r <toplevel> | grep systemd-minimal-libs. The idea is false if the path is still present. If it is gone, readelf -d util-linux-bin/bin/agetty must show libsystemd resolving via RUNPATH into the full systemd store path. Then run the full gate: 5-boot online check, login and su/passwd via PAM, switch, rollback. Also confirm that systemd-logind lists the root session (loginctl list-sessions).",
+      "risk": "linux-pam withLogind=false moves pam_issue/pam_limits maxlogins/pam_timestamp from logind session counting to the utmp fallback. Musl has no real utmp, so user counts in those modules become wrong, but none of them is configured here. util-linux may start depending on the full systemd's dev output at build time; check that pkg-config finds libsystemd. The PAM rebuild cascades to shadow and systemd, which are built locally anyway; on the glibc default it adds local rebuilds of PAM and its dependents.",
+      "notProof": "Does not prove the util-linux/util-linux-minimal duplicate goes away (see R2, which conflicts with step (a)). Does not prove the libgcc/libstdc++ owners shrink."
+    },
+    {
+      "id": "R2-unify-util-linux-variants",
+      "claim": "The second util-linux build used only by systemd (util-linux-minimal lib+mount+swap+login, 2,489,248 B NAR musl; 2,570,032 B glibc) can be removed by giving systemd the system util-linux built with systemdSupport=false.",
+      "mechanism": "systemd is called with util-linux = util-linuxMinimal to break a cycle (all-packages.nix:8409-8411). That cycle exists only because the system util-linux has systemdSupport. The configuration.nix override already matches util-linuxMinimal's flags except systemdSupport (and fetchurlBoot, which is a FOD with the same output). Set systemdSupport = false in that override and add util-linux = final.util-linux to the existing prev.systemd.override. Systemd, its initrd copies and the system then share one lib/mount/swap/login set. pam withLogind=false from R1(b) then also removes systemd-minimal-libs, for 6,721,416 B combined on musl. This idea cannot be combined with R1(a): R1(a) makes util-linux depend on systemd, and that would recreate the cycle.",
+      "estimatedBytes": 2489248,
+      "estimateBasis": "Measured with nix path-info -s on the tested musl closure: util-linux-minimal -lib 2,052,448, -mount 166,216, -swap 155,712, -login 114,632, versus identically sized util-linux -lib 2,052,608, -mount 166,296, -swap 155,712, -login 114,632. That is 2,489,008 B removed from the minimal side (2,489,248 counting the full side's sizes), with 2,543,616 B allocated. Glibc: l9s4gvvp...-util-linux-minimal-2.42.4-lib 2,113,280 + mount 174,200 + login 118,528 + swap 164,024, measured on /tmp/nr-top-manager-both. Measured: util-linux-minimal-lib is also in the initrd (1,078,448 B uncompressed), so the initrd size stays about the same.",
+      "falsification": "nix path-info -r <gen1> | grep util-linux-minimal must be empty, and readelf -d on systemd's libsystemd-shared-260.so must point at the single util-linux-lib. Run the full gate including the initrd root mount, fsck, swap units and sulogin path. The idea is false if eval hits infinite recursion. In that case systemdMinimal/systemdLibs inherit the new util-linux; check that pam no longer requests systemdLibs.",
+      "risk": "With systemdSupport=false, util-linux no longer installs fstrim.service/timer or uuidd.service/socket. NixOS enables services.fstrim by default and gets those units via systemd.packages = [ pkgs.util-linux ] (nixos/modules/services/misc/fstrim.nix:41), so either disable fstrim or define the unit declaratively. logger --journald and lslogins journal output are lost, and agetty loses its sd-login user counting. On the glibc default, the global overlay changes util-linux for build tools too: check that the result is output-identical to the cached util-linuxMinimal, or scope it.",
+      "notProof": "Does not prove util-linux-bin (8.8 MB) can shrink, and does not test whether removing the units is acceptable to the owner."
+    },
+    {
+      "id": "R3-drop-pam_systemd_loadkey",
+      "claim": "Deleting the unused pam_systemd_loadkey.so module from the systemd output removes 1,470,344 B (musl; 1,481,208 B glibc) with no behaviour change, because no NixOS PAM stack references it.",
+      "mechanism": "systemd with withPam=true installs lib/security/pam_systemd_loadkey.so, which statically embeds much of the shared code (NEEDED only libpam and libc, 1.47 MB). `grep -rn loadkey nixos/modules/security/pam.nix` and `grep -rl pam_systemd_loadkey nixos pkgs` in /tmp/nr-pin return nothing, so no generated /etc/pam.d file loads it. Add postInstall (or preFixup) `rm $out/lib/security/pam_systemd_loadkey.so` to the existing systemd overrideAttrs. Systemd is already built locally in both variants, so this adds no new rebuild class.",
+      "estimatedBytes": 1470344,
+      "estimateBasis": "Measured: ls -la /nix/store/a5d9nkvb...-systemd-x86_64-unknown-linux-musl-260.5/lib/security shows pam_systemd_loadkey.so at 1,470,344 B (du 1,470,464 allocated), next to pam_systemd.so at 2,687,168 B. Glibc systemd-260.5 on /tmp/nr-top-manager-both has 1,481,208 B.",
+      "falsification": "After the change, grep -r pam_systemd_loadkey over the etc-metadata/pam.d of gen1 must be empty. PAM login, su and passwd must work, and the full gate must pass. The idea is false if any service fails with 'PAM unable to dlopen(pam_systemd_loadkey.so)' in the journal.",
+      "risk": "Low. A future user enabling systemd-homed/LUKS keyring unlock via PAM would need the module, but homed and cryptsetup are already disabled. It is a pre-registration build change, so it does not mutate registered store paths.",
+      "notProof": "Does not reduce pam_systemd.so, which logind sessions need, or libsystemd-shared."
+    },
+    {
+      "id": "R4-jq-free-switch-inhibitor-check",
+      "claim": "The pre-switch switch-inhibitors check is the only reason jq and oniguruma are in the closure. Reimplementing it with the python3Minimal already present for nixos-rebuild-ng removes 1,183,872 B NAR and keeps the check's semantics.",
+      "mechanism": "nixos/modules/system/activation/switchable-system.nix:76-130 defines system.preSwitchChecks.switchInhibitors using lib.getExe pkgs.jq to diff two JSON objects (only the dbus-implementation key here). Override it with lib.mkForce and an equivalent script: same boot/dry-activate early exit, same empty-inhibitors fallback, same error text. The comparison becomes `${pkgs.python3Minimal}/bin/python3 -c 'import json,sys; ...'`, printing 'key : old -> new' for keys present in both with different values. python3Minimal (target build) is already in the closure for nixos-rebuild-ng, so this adds no new paths. A pure-bash version is also possible, but parsing JSON in bash is fragile.",
+      "estimatedBytes": 1183872,
+      "estimateBasis": "Measured: jq-1.8.2 438,544 + jq-1.8.2-bin 35,040 + oniguruma-6.9.10-lib 710,288 = 1,183,872 B NAR (allocated 1,216,512). `nix why-depends --all <toplevel> oniguruma` shows the single chain toplevel -> pre-switch-checks -> jq-bin -> jq/oniguruma. The glibc older toplevel has the same paths (jq 450,720 + 35,680 + oniguruma 709,584).",
+      "falsification": "nix path-info -r <gen1> | grep -E 'jq|oniguruma' must be empty. Behaviour test: build a gen2 variant that changes services.dbus.implementation, then run `nixos-rebuild switch`. It must refuse with the 'changes to critical components' message, NIXOS_NO_CHECK=1 must override it, and an unchanged-inhibitor switch must pass. The idea is false if any of these differ from stock behaviour.",
+      "risk": "This is a local fork of an upstream check that must be kept in sync on nixpkgs bumps. Bugs in the replacement would wrongly allow or block switching, so the behaviour test is mandatory. writeShellApplication's ShellCheck still runs at build time (native, cached).",
+      "notProof": "Does not reduce Python itself; that is H-55e0218d."
+    },
+    {
+      "id": "R5-disable-shutdown-ramfs",
+      "claim": "systemd.shutdownRamfs.enable = false removes make-initrd-ng (1,105,896 B NAR) from the runtime closure, and the ext4 root still unmounts cleanly enough at shutdown/reboot that the next boot finds no recovery needed.",
+      "mechanism": "nixos/modules/system/boot/systemd/shutdown.nix (default enable = true) adds generate-shutdown-ramfs.service, whose ExecStart references make-initrd-ng to pivot back into a tmpfs ramfs at shutdown. That pivot is useful for roots that need tearing down (LUKS, LVM, ZFS). On a plain virtio ext4 root, systemd-shutdown's own final remount-ro loop is sufficient. The option also drops the /run/initramfs tmpfs mount and the shutdown-ramfs contents JSON.",
+      "estimatedBytes": 1105896,
+      "estimateBasis": "Measured: nix path-info -s of jpkmgkgsi4vg...-make-initrd-ng-x86_64-unknown-linux-musl-0.1.0 = 1,105,896 B (du 1,114,112). `nix why-depends --all` shows only toplevel -> etc/etc-metadata.erofs -> system-units -> unit-generate-shutdown-ramfs.service -> make-initrd-ng. Glibc older toplevel: 1,100,208 B.",
+      "falsification": "Grep gen1's closure for make-initrd-ng (must be empty). In the VM gate, after each switch-then-reboot and the rollback reboot, the next boot's journal/dmesg must not contain 'recovering journal' or 'orphan' cleanup messages. `dumpe2fs -h /dev/vda1` read from the host after VM poweroff must report state clean, and nix-store --verify --check-contents must pass after the reboots. The idea is false if any reboot leaves the filesystem needing recovery.",
+      "risk": "If some process keeps / busy, systemd-shutdown can still remount read-only but cannot fully unmount, and ext4 journal replay could happen on the next boot (data-safe but not clean). This is a behaviour change on the shutdown path that the current gates may not explicitly check; add the clean-state assertion.",
+      "notProof": "Does not show a crash-safe shutdown under load. It only covers the scripted reboot paths in check.py."
+    },
+    {
+      "id": "R6-bash-completion-off",
+      "claim": "programs.bash.completion.enable = false removes bash-completion and nix-bash-completions: 1,334,656 B NAR and about 2.77 MB allocated over 1,107 small files/dirs on the raw disk. Rebuild, nix-shell and login gates are unaffected.",
+      "mechanism": "nixos/modules/programs/bash/bash-completion.nix defaults to true (via profiles/minimal.nix too). It adds pkgs.bash-completion to system-path, and nix-daemon.nix:315 adds nix-bash-completions when it is enabled. Both are purely interactive tab-completion data. Because there are about 1,084 tiny files, raw-disk savings are about 2x the NAR figure at 4 KiB blocks.",
+      "estimatedBytes": 1334656,
+      "estimateBasis": "Measured: bash-completion-2.17.0 1,275,424 B NAR (1,084 entries, du allocated 2,695,168 B); nix-bash-completions-0.6.8 59,232 B (23 entries, 73,728 allocated). why-depends shows system-path is the only referrer. The glibc older toplevel has the same (1,275,160 + 59,232).",
+      "falsification": "nix path-info -r <gen1> | grep completion must be empty, and the raw-image size delta should be at least 1.3 MB. Run the full gate. The idea is false if any gate script relies on completion (unlikely) or if eval reintroduces the paths through another module.",
+      "risk": "Usability only: no Tab completion for nix/systemctl in the root shell. Treat it as an owner policy decision, like terminfo/timezone.",
+      "notProof": "Does not touch bash-interactive/readline; bash variants are covered by H-873462ea."
+    },
+    {
+      "id": "R7-initrd-extraBin-and-thin-e2fsck",
+      "claim": "The systemd initrd carries tools nothing in this boot path uses: less (and pcre2 through it), findutils' find (an unconditional upstream add-on for initrd secrets, which are empty here) and the whole e2fsprogs-bin. Trimming them shrinks the xz initrd, which is counted once in the store and again per generation in /boot.",
+      "mechanism": "(a) nixos/modules/system/boot/systemd/initrd.nix:549-554 sets extraBin.less unconditionally. (b) initrd-secrets.nix:49 adds extraBin.find = findutils even when boot.initrd.secrets == {} (the service itself is mkIf secrets != {}). (c) tasks/filesystems/ext.nix:39 puts all of pkgs.e2fsprogs into initrdBin, where only e2fsck/fsck.ext4 is needed; the scripted-initrd branch of the same file copies only e2fsck and tune2fs. Use lib.mkForce on boot.initrd.systemd.extraBin keeping mount/umount/fsck plus a small fsck.ext4/e2fsck entry, and mkForce on initrdBin minus e2fsprogs. Check kernel/initrd generation equality with the stock list so nothing else is silently dropped.",
+      "estimatedBytes": 800000,
+      "estimateBasis": "Measured from the cpio listing of `xz -dc` of c9j0rkxx...-initrd-linux-...-6.18.66/initrd (32,919,040 B uncompressed, 10,514,832 B xz, ratio 0.32). Uncompressed per-path bytes: less 303,944; pcre2 748,984 (only less pulls it into the initrd); findutils 360,752; e2fsprogs-bin 1,488,768, of which e2fsck is 426,712, so about 1.06 MB is removable. Total about 2.47 MB uncompressed. The 0.8 MB figure is an ESTIMATE from that ratio, not a build. Raw-disk saving is about twice that, because make-disk-image copies the initrd into /boot per generation.",
+      "falsification": "Rebuild gen1 and compare initrd sizes (nix path-info -s) and the cpio listing: less, find, pcre2 and debugfs/resize2fs must be absent. Boot gates must pass, including fsck of the root (journal shows systemd-fsck-root succeeded with the thin e2fsck) and the 5-boot cycle. The idea is false if the compressed initrd shrinks by less than about 0.5 MB or any initrd unit needs the removed tools.",
+      "risk": "mkForce on initrdBin/extraBin can silently drop future upstream additions. Assert the expected set in check.py or the build. Losing less only affects the systemd pager in an initrd debug shell. The bash/bash-interactive initrd duplicate is out of scope here (H-873462ea).",
+      "notProof": "Does not address kbd (H-432645db), libsystemd-shared in the initrd, or the kernel/initrd /boot duplication mechanism (H-1a6a34b4)."
+    },
+    {
+      "id": "R8-drop-p11kit-trust-source",
+      "claim": "/etc/ssl/trust-source points at a p11-kit-format copy of the CA store (436,328 B NAR). The closure contains no p11-kit consumer, so disabling that etc entry keeps HTTPS substitution working.",
+      "mechanism": "nixos/modules/security/ca.nix:115 sets environment.etc.\"ssl/trust-source\".source = cacertPackage.p11kit. Nothing in the closure links or runs p11-kit: `nix path-info -r | grep -i p11` matches only this output. Static Nix and curl use /etc/ssl/certs/ca-certificates.crt (caBundle, 656,416 B, kept). Set environment.etc.\"ssl/trust-source\".enable = false.",
+      "estimatedBytes": 436328,
+      "estimateBasis": "Measured: nix path-info -s of mrjidl3w...-nss-cacert-...-3.131.1-p11kit = 436,328 B (du 454,656). why-depends shows only etc and etc-metadata.erofs as referrers. Glibc older toplevel: 436,328 B.",
+      "falsification": "The path must be absent from gen1's closure. The online gate's HTTPS substitution from cache.nixos.org and `nix-shell -p` must still pass. The idea is false if any TLS client in the guest fails certificate verification.",
+      "risk": "Low. A later-added p11-kit/GnuTLS/NSS consumer would lose system trust anchors.",
+      "notProof": "Says nothing about the size of the CA bundle itself."
+    }
+  ],
+  "alreadyCovered": [
+    "Python trim (ensurepip/_bundled pip wheel 1,829,002 B, _test* extension modules 1,093,472 B, pydoc_data 579,685 B, CJK codecs, include/ 1,830,367 B measured in python3-minimal-...-musl-3.13.18): H-55e0218d (tests/ensurepip/codecs) and H-39d44031 (headers). Also measured: python3Minimal ships no .pyc at all (stripBytecode, rebuildBytecode=false), so bytecode is not a size lever.",
+    "Both Berkeley DB versions are explained: db-4.8.30 (4,001,888 B) via linux-pam's pam_userdb buildInput (H-716b7bab); db-5.3.28 (4,512,624 B) via iproute2/arpd (H-5790d942, which also covers iptables-lib 2.26 MB, libbpf 2.27 MB and elfutils 4.17 MB).",
+    "gcc-lib (4,201,656 B) referrers: switch-to-configuration (Rust libgcc_s), db-4.8 and gmp-with-cxx via coreutils. H-11ce0a7d and H-da1b39cf cover this.",
+    "Not-fully-stripped ELFs (libpython3.13.so 6.6 MB, switch-to-configuration and pam_systemd.so still have .symtab): H-754b5797 full-strip experiment.",
+    "NLS catalogs still in the musl closure (gawk, e2fsprogs, findutils share/locale): H-d31b0ca3 / X-c5109b94.",
+    "e2fsprogs lib/libext2fs.a (784,134 B) static archive in the runtime output: H-39d44031.",
+    "kbd 2.82 MB (931 KB of it in the initrd): H-432645db / H-9e0f43e4. tzdata 2.13 MB: H-cf797856. ncurses terminfo: H-65112297.",
+    "bash vs bash-interactive duplicate in the initrd (1.09 + 1.21 MB uncompressed): H-873462ea.",
+    "Kernel System.map (2,228,706 B in linux-6.18.66 output): H-55ec31c5.",
+    "gawk (3,545,816 B; only referrer is system-path) could join the existing emptyDirectory PATH list, but that extends the closed H-5e51442e PATH-utility policy and removes POSIX awk from PATH, which is an owner decision, so it is not re-proposed."
+  ],
+  "confidence": {
+    "level": "medium",
+    "reason": "All byte figures and dependency chains come from nix path-info / why-depends / readelf / cpio listings on the tested musl toplevel v8hqa56c... and an older glibc toplevel. No idea was built or evaluated; R1/R2 depend on override and cycle behaviour inferred from pinned nixpkgs source, and R7's compressed saving is an extrapolation."
+  },
+  "caveats": [
+    "Glibc numbers come from /tmp/nr-top-manager-both (NAR 265,329,360 B), not the current 245,053,288 B default toplevel, which I could not locate in /tmp. Path presence is likely the same but should be re-measured.",
+    "R1(a) and R2 conflict: both change the util-linux/systemd edge in opposite directions. Pick R1 (keeps fstrim/uuidd units, 4.23 MB) or R2 plus R1(b) (6.72 MB, loses packaged fstrim/uuidd units).",
+    "Raw-disk savings are not exactly NAR savings: make-disk-image diskSize=auto, ext4 block rounding and inode tables affect them. R6 and R7 have raw savings well above NAR (small files; initrd copied into /boot).",
+    "Overrides that are global on the glibc default (no cross split) may rebuild native build tools; check derivation equality with cached paths before the gate, as E-d7f414c1 warns.",
+    "I could not write the configured output file (read-only tools); the complete report is this structured output."
+  ]
+}
