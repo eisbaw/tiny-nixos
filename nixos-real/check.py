@@ -27,7 +27,20 @@ if a.online:
 PROMPT = re.compile(rb"root@nixos:~\]#")
 
 
+# Run at the end of every boot. udev resolves rule programs without PATH lookups only if no
+# rule needs one (services.udev.path is reduced): it logs any program it could not run. The
+# console keymap (KEYMAP=us, i386/qwerty/us.map.gz) must still load: kbd decompresses it with
+# the libraries on its RUNPATH, as the gzip/xz/zstd tools are no longer on PATH.
+HEALTH = [
+    "! journalctl -b -u systemd-udevd --no-pager | grep -E 'Failed to execute|No such file or directory'",
+    "systemctl restart systemd-vconsole-setup.service && "
+    'test "$(systemctl show -p Result --value systemd-vconsole-setup.service)" = success',
+    "! journalctl -b -u systemd-vconsole-setup --no-pager | grep -iE 'fail|error'",
+]
+
+
 def boot(name, commands, timeout=900):
+    commands = commands + HEALTH
     qemu = os.environ.get("QEMU", "qemu-system-x86_64")
     accel = "kvm:tcg" if os.access("/dev/kvm", os.W_OK) else "tcg"
     args = [qemu, "-machine", f"accel={accel}", "-cpu", "max", "-smp", "2", "-m", a.memory,
