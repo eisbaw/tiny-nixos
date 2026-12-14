@@ -1,0 +1,84 @@
+{
+  "ideas": [
+    {
+      "id": "r2-pcre2-width-outputs",
+      "claim": "Separating PCRE2's unused 16-bit and 32-bit shared libraries from its 8-bit runtime can save approximately 1.3 MB without removing grep, less, or Unicode matching.",
+      "mechanism": "At /tmp/nr-pin/pkgs/by-name/pc/pcre2/package.nix:23-25, the package explicitly enables both additional character widths; all widths share the out output. Add separate width16 and width32 outputs, install their DSOs there with correct SONAME symlinks, and keep libpcre2-8 and libpcre2-posix in out. Initially retain every build feature and test; this is output partitioning, not disabling Unicode or JIT. Audit and adjust libtool/pkg-config metadata so the 8-bit output does not reference the other outputs. A subsequent scoped 8-bit-only build is an alternative only after the consumer audit.",
+      "estimatedBytes": 1300000,
+      "estimateBasis": "Unmeasured NAR estimate, roughly two thirds of the brief's 2.1 MB musl PCRE2 contributor. The inspected /nix/store/5d7zsjm3g0dc0d31kzlz2l5gr0jpn8vx-pcre2-10.49/lib contains separate libpcre2-{8,16,32}.so.0.16.1 objects and libpcre2-posix.so.3.0.9. That sample's membership in the current closure was not verified; the pin independently establishes the multi-width mechanism.",
+      "falsification": "Resolve PCRE2 paths from nix path-info -r on each current toplevel, record nix-store -q --referrers, and inspect every closure ELF with readelf -d for libpcre2-16/32 dependencies; also search executable scripts and source for dlopen users. Measure the individual DSOs. Implement the output split and reject it if either extra-width output remains in the closure, an existing consumer needs it, or any offline/online gate fails. Include grep -P Unicode and less/systemctl pager smoke checks.",
+      "risk": "Low to medium: hidden dlopen consumers and cross-output .la references could defeat the split or break runtime loading. Preserve stock explicit SDK/package access for subsequent guest builds.",
+      "notProof": "Does not prove PCRE2 itself is unnecessary, that UTF support can be disabled, or that the raw disk shrinks by the NAR delta."
+    },
+    {
+      "id": "r2-elfutils-dwarf-output",
+      "claim": "Splitting libelf from elfutils's DWARF and assembler shared libraries can reduce the closure while preserving the explicitly tested iproute2/libbpf loader.",
+      "mechanism": "Extend the scoped elfutils override at nixos-real/configuration.nix:201-206 rather than overriding global elfutils. /tmp/nr-pin/pkgs/by-name/el/elfutils/package.nix:80-85 has one runtime out for all libraries. Introduce a dwarf output for libdw and libasm DSOs and their SONAME symlinks, retain libelf in out, and ensure bin/dev metadata names the proper outputs. Relink the existing iproute2 and libbpf against that libelf output. Do not count static-archive removal: that is already filed.",
+      "estimatedBytes": 700000,
+      "estimateBasis": "Unmeasured conservative shared-library-only estimate of 0.4-1.0 MB within the brief's 4.2 MB elfutils contributor. An inspected elfutils lib directory contains separate libelf-0.194.so, libdw-0.194.so and libasm-0.194.so, alongside archives. No archive bytes are credited and no current single-referrer claim is made.",
+      "falsification": "Use nix path-info -r and nix-store -q --referrers on the actual elfutils paths in both toplevels; enumerate readelf DT_NEEDED references to libdw/libasm/libelf and inspect dlopen strings/source. Record DSO sizes before estimating a win. After splitting, reject if dwarf remains reachable, if ip/tc no longer loads libelf/libbpf, or any gate fails. Explicitly exercise the existing BPF/libelf probe rather than deleting it.",
+      "risk": "Medium: other runtime consumers may use DWARF unwinding, and careless pkg-config/libtool relocation can retain the original output or break builds. Scope to target packages to avoid native GHC/LLVM rebuild fanout.",
+      "notProof": "Does not establish that BPF or libelf can be removed, and is distinct from the already-filed no-BPF iproute2 hypothesis and archive/development-output splits."
+    },
+    {
+      "id": "r2-python-core-size-build",
+      "claim": "A size-optimized rebuild-only CPython core with LTO may recover approximately 1 MB independently of stdlib pruning or ZIP packing.",
+      "mechanism": "At nixos-real/configuration.nix:211-230, supply a local python3Minimal override only to the nixos-rebuild wrapper. /tmp/nr-pin/pkgs/development/interpreters/python/cpython/default.nix:85-88 disables enableLTO when withMinimalDeps is true; :505-506 provides the existing --with-lto implementation. Set enableLTO=true and apply a final effective CPython OPT/CFLAGS_NODIST size setting, starting with -Os, without PGO, hardening removal, module removal, or doCheck changes. Keep the interpreter shared and preserve extension loading. Ensure its compiled-in prefixes and wrapper refer only to the new interpreter.",
+      "estimatedBytes": 1000000,
+      "estimateBasis": "Unmeasured 0.5-1.5 MB estimate: about 2-6% of the brief's 26.6/26.5 MB Python contributor, targeting native code only. Current default and musl nixos-rebuild wrappers directly name /nix/store/37yblhzz9f3fm5sfj1qm5qn76j9z3qan-python3-minimal-3.13.18 and /nix/store/xkzmq03ac68b2w8ibxcdgz7jx8jg66ms-python3-minimal-x86_64-unknown-linux-musl-3.13.18 respectively. The default interpreter lib directory contains libpython3.13.so.1.0. The pin, not a build experiment, establishes that minimal Python currently defaults LTO off.",
+      "falsification": "Measure libpython and lib-dynload native sections with du/readelf, then verify effective OPT/CFLAGS in the candidate build log rather than assuming appended flags win. Compare complete NAR closures, ensure the original interpreter is absent, run enabled upstream tests, and run both complete offline/online gates including guest-local rebuild and boot. Reject if savings are below 0.5 MB, LTO fails, or rebuild behavior regresses.",
+      "risk": "Medium: LTO toolchain compatibility, increased build memory/time, and slower interpretation under -Os. A global Python override would create substantial native-tool rebuild fanout; avoid it.",
+      "notProof": "Does not prove stdlib modules or codecs are unused, does not implement the already-filed Python ZIP/ensurepip/test/header trims, and does not predict equal raw-image savings."
+    },
+    {
+      "id": "r2-e2fs-stage2-recovery-output",
+      "claim": "Separating optional e2fsprogs diagnostic/imaging tools from the stage-2 maintenance output can save approximately 0.7 MB while retaining root checking, formatting, and growth.",
+      "mechanism": "/tmp/nr-pin/pkgs/by-name/e2/e2fsprogs/package.nix:32-39 and :81-93 already distinguish bin, out and scripts but leave diagnostic binaries together with maintenance binaries. Add a recovery-tools output containing audited optional tools such as debugfs, e2image and e2undo, retaining e2fsck/fsck.ext*, mke2fs/mkfs.ext*, tune2fs, resize2fs and their required configuration/libraries in the ordinary runtime outputs. The installed stage-2 package is retained through /tmp/nr-pin/nixos/modules/tasks/filesystems/ext.nix:20-22 and the manager/generator PATHs at nixos-real/configuration.nix:119-129. Perform the split inside the existing target e2fsprogs override at :192, preserving the full upstream package tests and explicit availability of the recovery output.",
+      "estimatedBytes": 700000,
+      "estimateBasis": "Unmeasured 0.4-0.9 MB stage-2 executable estimate within the brief's approximately 5 MB e2fsprogs contributor. The already-filed initrd record H-ac7d13f8 reports a historical 1,488,768-byte e2fsprogs-bin payload and 426,712-byte e2fsck; these are a scale reference, not current measurements. No initrd saving is credited here.",
+      "falsification": "Resolve actual e2fsprogs outputs and referrers on both current toplevels. Size the proposed files and inspect scripts, service ExecStart lines, and NixOS source for their use. Reject if scripts/configuration retain recovery-tools or require one of its binaries. Run enabled package tests, full gates, and the documented sfdisk/partx/resize2fs growth procedure on a disposable VM disk.",
+      "risk": "Medium: reduces tools available for unusual manual recovery and may expose runtime script references. Keep required ext4 safety operations and make recovery tools explicitly installable through nix-shell; never split fsck aliases away from e2fsck.",
+      "notProof": "Does not prove that ext4 repair can be disabled, and is not the filed initrd thin-e2fsck or archive/FUSE feature removal."
+    },
+    {
+      "id": "r2-ncurses-runtime-tool-output",
+      "claim": "Moving terminfo compiler/converter utilities out of ncurses's runtime output can save approximately 0.2 MB without restricting terminal coverage.",
+      "mechanism": "/tmp/nr-pin/pkgs/development/libraries/ncurses/default.nix:240-248 explicitly moves clear, reset, tabs, tic, tput, tset, captoinfo, infotocap and infocmp from dev into out. Introduce a tools output for tic, captoinfo, infotocap and infocmp after an execution audit, keeping clear/reset/tabs/tput/tset and the complete terminfo database with the libraries. Set outputsToInstall so the new tools output is not installed by default, and ensure libraries/data do not reference it. Do not claim narrow/wide ABI duplication: this pin creates compatibility symlinks, not duplicate narrow libraries.",
+      "estimatedBytes": 200000,
+      "estimateBasis": "Unmeasured 0.1-0.35 MB estimate for four compiler/converter executables within the brief's 3.9 MB ncurses contributor. Exact executable allocation must be measured against the actual current output; source lines establish their deliberate co-location. No terminfo subset, C++ library removal, or archive removal is counted.",
+      "falsification": "Record the current ncurses output's referrers and per-file sizes; audit scripts/source and terminfo iprog capabilities for the moved tool names. After splitting, ensure tools is absent from the system closure but available explicitly. Run gates plus clear/reset/tput and interactive Bash/less/systemctl pager smoke checks for supported TERM values; reject any behavioral regression or zero net closure saving.",
+      "risk": "Low to medium: dynamic tool invocation can evade a store-reference census. infocmp/tic remain useful administration tools, so explicit installation must still work.",
+      "notProof": "Does not prove terminfo entries can be removed or terminal support can be narrowed; the filed terminfo-subset and coordinated C++ hypotheses remain separate."
+    },
+    {
+      "id": "r2-systemd-extension-tools-output",
+      "claim": "Separating unused systemd extension/disk-image administration executables from PID 1's mandatory runtime output can save approximately 0.5 MB even after the existing feature diet.",
+      "mechanism": "The current default toplevel's systemd/bin still contains systemd-sysext, systemd-confext, systemd-dissect, systemd-vpick, systemd-mstack and mount.{ddi,mstack}. Extend nixos-real/configuration.nix:149-175 with a dedicated optional-tools output, relocating only binaries and companion units proven unused by this configuration. Keep PID 1, shutdown, journald, udev, tmpfiles, logind, busctl, systemctl, systemd-run and required helpers unchanged. The pin at /tmp/nr-pin/pkgs/os-specific/linux/systemd/default.nix:385-544 enumerates many disabled feature flags but this current directory demonstrates remaining tools. Ensure neither generated unit references nor libsystemd-shared metadata retains the optional output; suppress an unused companion unit only with an explicit configuration assertion.",
+      "estimatedBytes": 500000,
+      "estimateBasis": "Unmeasured 0.3-0.8 MB executable-only estimate against the brief's 24.6/24.3 MB systemd contributor. Names were directly observed in /nix/store/jsdy7yq76420qfwkpwl27v20hyvgax1a-nixos-system-nixos-26.05.15577.02c2b5b48355/systemd/bin; byte sizes and musl parity were not measured. No shared-library or minsize/LTO saving is credited.",
+      "falsification": "Measure actual regular files rather than counting aliases. Inspect generated root/initrd units, executable references, and guest-local rebuild configuration for each candidate. Census every current systemd referrer before assuming output isolation. Reject if a mandatory unit needs any moved tool, if optional-tools remains reachable, or if offline/online switching, boot, rollback, /etc persistence or clean-journal assertions fail.",
+      "risk": "Medium: installed companion units can silently retain or invoke moved executables, and future configuration additions may enable extension features. Require package/option assertions and retain explicit optional-tools installation.",
+      "notProof": "Does not establish a smaller PID 1/libsystemd-shared binary, does not replace the already-filed systemd minsize/LTO mechanism, and does not justify removing arbitrary services merely because the existing gates omit them."
+    }
+  ],
+  "alreadyCovered": [
+    "Read the complete round-2 brief and all task-17*, task-19 records, README.md, nixos-real/README.md, configuration.nix and default.nix; checked hypothesis titles directly in hyp/hypotheses.",
+    "Excluded batch-1 implemented PATH removals, completion, shutdownRamfs, trust-source and pam_systemd_loadkey removal.",
+    "Excluded filed util-linux allowlists/unification, systemd-minimal-libs/PAM removal, jq, Bash provider unification, initrd helper trims, stronger xz, boot hardlinks, file deduplication and ext4 sizing/block/inode/journal policies.",
+    "Excluded filed Python stdlib ZIP, module/ensurepip/test/CJK/header trims; minimal Python defaults stripBytecode=true and rebuildBytecode=false, so duplicate optimization-level bytecode is not a supported new target.",
+    "Excluded filed iproute2 BPF/xtables/DB removal, PAM userdb, terminfo/kbd/timezone subsets, NLS policies, C++ owners, GCC splits, kernel System.map, full stripping and general headers/static-archive output splits.",
+    "Also excluded directly inspected filed metadata-only outputsToInstall policy and declarative smaller-glibc replacement."
+  ],
+  "confidence": {
+    "level": "medium",
+    "reason": "New mechanisms are grounded in the pinned packaging source and selected current toplevel files, but savings are deliberately estimates. No closure membership/referrer census, ELF measurement, hyp CLI invocation, or build validation was executed because the reviewer tool policy restricts bash to git diff/log/show."
+  },
+  "caveats": [
+    "All estimatedBytes values denote provisional uncompressed NAR savings, not measurements; they should not be summed into a promised raw-disk improvement.",
+    "No single-referrer claims are made. Every proposal requires current nix-store -q --referrers and nix path-info verification before implementation; dynamic execution/dlopen requires additional source and runtime checks.",
+    "The requested hyp CLI listing could not be run under the higher-priority bash restriction. Direct hypothesis-record title inspection was used instead.",
+    "No builds, tests, edits, commits, peer contacts or subagent launches occurred. The artifact is returned through structured output for runtime persistence at the authoritative requested path.",
+    "Output splitting must occur during derivation construction before store registration and must avoid references back to full outputs; explicit later guest package installation and guest-local rebuild semantics must remain intact.",
+    "Reviewed source ranges include nixos-real/configuration.nix:1-286, default.nix:1-54, pinned PCRE2 package:1-70, elfutils package:1-181, e2fsprogs package:1-152, ncurses package:1-310, and selected CPython/systemd packaging ranges. No code-review blocker is asserted for the unchanged checkpoint."
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "ideas": [
+    {
+      "id": "K1-gconv-allowlist",
+      "claim": "A gconv charset-module allowlist in glibc removes ~7.8 MB from the default glibc closure with zero behavior change for a C.UTF-8-only VM.",
+      "mechanism": "glibc-2.42-103 (/nix/store/pagq7gjgxqbi09g0091x2cxwq2kwxyx8-glibc-2.42-103) ships lib/gconv with 255 files totaling 8,463,666 B (measured du -sb). With i18n.defaultLocale=\"C.UTF-8\" and supportedLocales=[], only the internal/UTF-8/UTF-16/UTF-32/ISO-8859-1/ASCII conversion modules are ever loadable. Add a glibc overrideAttrs postFixup that keeps gconv-modules plus those modules and deletes the rest (EBCDIC, JIS, GB*, KOI, ...). Not applicable to the musl candidate (no gconv).",
+      "estimatedBytes": 7800000,
+      "estimateBasis": "Measured: du -sb of /nix/store/pagq7gjgxqbi09g0091x2cxwq2kwxyx8-glibc-2.42-103/lib/gconv = 8,463,666 B; keeping ~10 small modules (~0.5 MB) is an estimate; saving ≈ 7.8 MB NAR on the default variant only.",
+      "falsification": "Build with the postFixup; (1) nix path-info -S the toplevel must drop by ~7.8 MB; (2) run `iconv -f UTF-8 -t UTF-16LE` and python3 -c \"import codecs;codecs.lookup('utf-8')\" in the guest; (3) run the offline three-boot and online five-boot gates unchanged; (4) `iconv -l | wc -l` collapses to the allowlist.",
+      "risk": "glibc override rebuilds the world (cache miss); a guest nixos-rebuild then rebuilds glibc-reverse-deps locally — the online gate may get much slower (the config already accepts local systemd rebuilds, but glibc is the whole tree). Any future package calling iconv_open with a dropped charset fails with EILSEQ.",
+      "notProof": "Does not prove anything about the musl candidate (no gconv there), and does not subsume the filed glibc locale-archive/catalog/headers hypothesis; it also does not prove the iconv/gconv code inside libc.so itself can shrink."
+    },
+    {
+      "id": "K2-coreutils-provider-unify",
+      "claim": "Two distinct coreutils-9.11 builds (plus two gmp-with-cxx) are in the default closure; unifying providers to one build removes ~2.5 MB.",
+      "mechanism": "Closure of toplevel jsdy7yq... contains BOTH /nix/store/p7ip75rls2g87d1yy4568djpa244c7ww-coreutils-9.11 (referenced by systemd-260.5, unit-script-nixos-activation-start, unit-dhcpcd.service, findutils, openresolv, and the initrd cpio) and /nix/store/0lvmmpbdnvi0yp5h04zkxq7n2pqzmx2h-coreutils-9.11 (referenced only by system-path, verified via nix-store -q --referrers filtered to closure members). Same 107-program bin listing (diff empty), each ~1.8 MB (du -sh). Each drags its own gmp-with-cxx-6.3.0 (781,444 B each). Trace the divergence with nix why-depends (likely the overlay-free `tools = import pkgs.path {...}` re-import in configuration.nix, or an unoverlaid attr reaching system-path), then repoint the second referrer to the first derivation.",
+      "estimatedBytes": 2500000,
+      "estimateBasis": "Measured: du -sh 1.8 MB per coreutils copy, du -sb 781,444 B per gmp-with-cxx copy; saving one of each ≈ 2.5 MB (estimate; exact NAR delta depends on which copy survives).",
+      "falsification": "After the repoint, `nix-store -qR <toplevel> | grep -c coreutils-9.11` must be 1 and gmp-with-cxx count must drop to 1; nix path-info -S delta measured; offline+online gates pass (activation, dhcpcd and systemd units all exercised).",
+      "risk": "Low-medium: if the two builds differ in a feature one consumer needs (e.g. different configure flags), unification picks a superset and saves less; the initrd copy is unaffected either way.",
+      "notProof": "Does not prove coreutils itself can be feature-stripped further (lean coreutils is already done), and is orthogonal to the filed C-only-GMP hypothesis (which would shave libgmpxx from the surviving copy)."
+    },
+    {
+      "id": "K3-pcre2-eviction",
+      "claim": "pcre2 (2.1 MB) can leave both closures entirely: its only in-closure referrers are gnugrep and less, and both have supported no-pcre2 configurations.",
+      "mechanism": "Referrer census restricted to closure members: default pcre2-10.49 (/nix/store/9vdxdyhpaxdfffsk83azyjwgwasvcrmj-pcre2-10.49) is referenced only by gnugrep-3.12 and less-692; musl pcre2-x86_64-unknown-linux-musl-10.49 only by gnugrep-musl and less-musl (verified with nix-store -q --referrers filtered against both closure lists; libselinux/glib/systemd referrers are unrelated store paths not in these closures). Rebuild gnugrep with --disable-perl-regexp (loses grep -P only) and less with --with-regex=posix. systemd here is built withPCRE2=false already.",
+      "estimatedBytes": 2100000,
+      "estimateBasis": "Measured: du -sb of the musl pcre2 = 2,117,754 B; glibc pcre2 is the same upstream version (~2.1 MB per top-contributor table). Estimate assumes no new referrer appears after the grep/less rebuilds.",
+      "falsification": "Rebuild; `nix-store -qR <toplevel> | grep pcre2` must be empty for both variants; boot gates pass; manually verify `grep -E`, `grep -F` and less search work in the guest and `grep -P` is the only casualty (grep the pinned nixpkgs + nixos-real for any gate/activation use of `grep -P` first — expect none).",
+      "risk": "Low: POSIX ERE covers NixOS script usage; `grep -P` disappearing is a deliberate feature loss an admin might notice; less POSIX regex is slightly slower on huge journals.",
+      "notProof": "Does not prove the filed initrd pcre2 trim (that is about the initrd image); a successful eviction makes that filed initrd item moot but does not itself validate it."
+    },
+    {
+      "id": "K4-shadow-allowlist",
+      "claim": "Under userborn, ~1.8 MB of shadow's 2.6 MB bin output (the user/group account-management tools) is dead weight and can be allowlisted away.",
+      "mechanism": "shadow-4.19.4 (/nix/store/ng6ghknhvhys366d38xm24j908bda2p6-shadow-4.19.4) bin = 2,647,042 B across 34 programs (measured ls -la). The perlless profile derives users/groups declaratively via userborn, so useradd(160,200)/usermod/userdel(128,336)/groupadd(128,336)/groupmod(124,528)/groupdel/newusers(131,448)/chpasswd(123,640)/chgpasswd/pwconv/pwunconv/grpconv/grpunconv/pwck/grpck/chage(123,392)/chfn/expiry/faillog/getsubids/gpasswd/vigr/vipw/logoutd/sg are never invoked by activation, units, or the wrappers (wrappers reference passwd, chsh, newgrp, newgidmap; the -su output covers su; login and nologin are needed for getty/password auth). Remove the dead set via a shadow overrideAttrs postInstall allowlist.",
+      "estimatedBytes": 1800000,
+      "estimateBasis": "Measured per-file ls -la sizes of shadow/bin; sum of the 26 removable programs ≈ 1.8-2.0 MB; estimate rounds down to 1.8 MB for both variants (musl shadow is smaller but similar structure).",
+      "falsification": "grep the closure's unit files, activation scripts and security-wrapper derivations for each removed binary name (expect zero hits); rebuild; gates must pass password auth via passwd/su/login and the sandboxed non-root build (newuidmap/newgidmap retained); measure nix path-info delta.",
+      "risk": "Low-medium: an interactive admin loses useradd et al. (acceptable for this VM; userborn is the documented path); chfn removal conflicts with nothing since only chsh has a wrapper.",
+      "notProof": "Does not prove shadow's share/locale (2.26 MB) can go — that is the filed NLS/catalog hypothesis; does not prove PAM/userdb (db-4.8) removal, also filed separately."
+    },
+    {
+      "id": "K5-systemd-binary-allowlist",
+      "claim": "A file-level allowlist on the slim systemd's bin/ and lib/systemd/ removes ~1.5 MB of tools and daemons no unit, generator, or gate invokes — orthogonal to the filed meson minsize/LTO hypothesis.",
+      "mechanism": "In systemd-260.5 (/nix/store/r996nqql9yak6j125imrgxwjk85kx5qz-systemd-260.5), extend the existing postInstall override to delete: bin/{bootctl(148K, shipped despite withBootloader=false), systemd-sysext(112K), systemd-dissect(100K), systemd-creds(72K), systemd-mount(72K), varlinkctl(68K), systemd-cgtop(52K), systemd-id128, systemd-socket-activate, systemd-delta, systemd-mute-console, systemd-mstack, systemd-vpick, systemd-pty-forward, systemd-path} and lib/systemd/{systemd-nsresourced(84K), systemd-nsresourcework(132K), systemd-storagetm(68K), systemd-network-generator(60K, built despite withNetworkd=false), systemd-socket-proxyd(44K), systemd-report(44K), systemd-ssh-proxy(36K), systemd-factory-reset(36K), systemd-validatefs(36K)} plus share/polkit-1(84K, withPolkit=false) and share/mime.",
+      "estimatedBytes": 1500000,
+      "estimateBasis": "Measured du -sk of each named file in the current systemd output (bin subtotal ≈ 900 K, lib subtotal ≈ 540 K, share ≈ 100 K); NAR saving estimate ≈ 1.5 MB for both variants.",
+      "falsification": "First grep every unit file in the toplevel, the generator PATH config, installBootLoader and activation scripts for each name (bootctl must have zero hits — installBootLoader is the custom extlinux script); then rebuild and run offline+online gates, which exercise systemctl/journalctl/loginctl/udevadm/tmpfiles and dbus activation of logind.",
+      "risk": "Medium: systemd-run and systemd-notify must be kept (used by services/nix tools); some binaries are exec'd indirectly (e.g. via dbus service files in share/dbus-1), so the deletion list must be cross-checked against those .service files; deleting a binary PID1 falls back to can only be caught by the boot gates.",
+      "notProof": "Does not prove the compiled size of retained binaries can shrink (that is the filed meson minsize/LTO hypothesis), and does not touch share/locale (filed NLS policy) or lib/systemd/catalog."
+    },
+    {
+      "id": "K6-glibc-bin-allowlist",
+      "claim": "glibc-bin (2.9 MB) carries tools this VM never runs; an allowlist removing nscd, sln, localedef, sprof, zdump, pcprofiledump and iconvconfig saves ~1.3 MB (default variant).",
+      "mechanism": "glibc-2.42-103-bin (/nix/store/63q6d44vsh55d3scq8fg5lrbyxwc5x13-glibc-2.42-103-bin) contains ldconfig(1,112K, keep — the activation unit script references it), sln(736K static rescue linker, no referrer), localedef(332K, dead because i18n.supportedLocales=[]), nscd(148K, services.nscd.enable=false and system.nssModules=[] already), iconv(80K, keep), zic(72K, keep — tzdata), sprof(40K), zdump(32K), iconvconfig(44K, pointless after K1), pcprofiledump, plus mtrace/tzselect scripts. Mechanism: glibc overrideAttrs postFixup rm-list on the bin output. Referrers of glibc-bin in-closure: shadow, the activation unit, system-path, toplevel (verified).",
+      "estimatedBytes": 1300000,
+      "estimateBasis": "Measured du -sk per binary listed above; removable sum ≈ 1.3 MB (sln+nscd+localedef+sprof+zdump+iconvconfig+pcprofiledump). glibc-only; musl candidate unaffected.",
+      "falsification": "Rebuild with the rm-list; confirm `ldconfig` still runs during activation (boot gate journal), `getent passwd` works (getent is a separate output), gates pass, and nix path-info -S drops ~1.3 MB.",
+      "risk": "High rebuild cost: any glibc override rebuilds the whole closure and forces world-rebuilds on guest nixos-rebuild (same caveat as K1); sln removal is irreversible-only-if-needed for manual recovery, which this VM doesn't use.",
+      "notProof": "Does not prove anything about glibc lib/ proper (libc.so, gconv, locale data are K1 and the filed locale hypothesis), and does not apply to the musl candidate."
+    },
+    {
+      "id": "K7-no-initrd-boot",
+      "claim": "boot.initrd.enable=false with direct kernel root-mount removes the 11.4 MB initrd from the store and its per-generation copy in /boot — the largest single remaining payload — at the cost of re-engineering the mutable /etc overlay, which is currently asserted to require an initrd.",
+      "mechanism": "boot.initrd.enable exists at /tmp/nr-pin/nixos/modules/system/boot/stage-1.nix:488 (default !isContainer); with it false, top-level.nix links no initrd and the extlinux entries carry no initrd line. kernel.config already has CONFIG_VIRTIO_BLK=y, CONFIG_VIRTIO_PCI=y, CONFIG_EXT4_FS=y, CONFIG_DEVTMPFS=y (grep-verified), so the kernel mounts /dev/vda directly with boot.kernelParams += [\"root=/dev/disk/by-label/nixos\" \"rootfstype=ext4\" \"rootwait\"]. The blocker is real: perlless sets system.etc.overlay.enable=true (profiles/perlless.nix:6) and etc-activation.nix:25 asserts that requires boot.initrd.systemd.enable. The hypothesis therefore includes mounting the mutable etc overlay from an early stage-2 systemd unit ordered before nixos-activation.service instead of from initrd. Initrd is initrd-linux-6.18.66 = 11,432,896 B NAR (measured nix path-info), plus one copy per generation under /boot (raw-disk multiplier, partially overlapping the filed hard-link hypothesis).",
+      "estimatedBytes": 22800000,
+      "estimateBasis": "Measured initrd NAR 11,432,896 B (store) + ≥1 same-size copy in /boot inside the 400 MiB image (the offline gate keeps 2 generations); estimate 22.8 MB raw assumes 1 store + 1 boot copy; more generations multiply the boot part.",
+      "falsification": "Evaluate with boot.initrd.enable=false, the root= params, and a stage-2 etc-overlay mount unit; build and boot: falsified if the kernel panics on root mount, if activation fails, or if the online gate's edited /etc/nixos/configuration.nix does not persist across the rebuild-boot; measure raw image and NAR deltas.",
+      "risk": "High: touches the boot critical path (no stage-1 fsck of root, no udev settle before mount, /etc overlay timing vs activation, rollback must also boot initrd-less); exactly why it was not filed before — but the byte prize is the biggest single item left.",
+      "notProof": "Does not prove the filed initrd trim/xz/bash hypotheses are worthless (they matter if this fails); does not prove anything about systems needing LUKS/network root; the /etc-overlay stage-2 mount is itself unproven."
+    },
+    {
+      "id": "K8-e2fsprogs-bin-allowlist",
+      "claim": "The system-side e2fsprogs-bin keeps ~600 KB of ext4 forensic/optional tools no unit or gate invokes; an allowlist retains only the mount/boot/maintenance set.",
+      "mechanism": "e2fsprogs-1.47.4-bin (/nix/store/bpwwm50fd1l723m5jp27d5xjri4pqas2-e2fsprogs-1.47.4-bin) ships debugfs(280K), e2image(72K), dumpe2fs(44K), e4defrag(40K), badblocks(40K), e4crypt(32K), e2undo(28K), filefrag(24K), logsave, mklost+found alongside e2fsck(404K)/mke2fs(176K)/tune2fs(148K)/resize2fs(80K). systemd's fsck/makefs units reference only e2fsck/mke2fs; the offline gate needs fsck.ext4 and the image builder (host side) uses its own e2fsprogs. Remove the forensic set via overrideAttrs postInstall. Distinct from the filed initrd thin-e2fsck hypothesis (initrd image) and from the done archive/FUSE flags (build features).",
+      "estimatedBytes": 600000,
+      "estimateBasis": "Measured du -sk per binary in the current e2fsprogs-bin; removable sum ≈ 600 KB; applies to both variants (musl e2fsprogs 5.2 MB total in the top-contributor table).",
+      "falsification": "grep closure units/activation for debugfs|e2image|dumpe2fs|e4defrag|badblocks|e4crypt|e2undo|filefrag (expect zero); rebuild; offline gate's fsck path and clean-journal assertions must still pass; nix path-info delta measured.",
+      "risk": "Low: forensic tools are admin-optional; e4crypt removal only matters for ext4 encryption (unused); resize2fs/tune2fs retained for capacity experiments.",
+      "notProof": "Does not prove the initrd's e2fsprogs copy can shrink (filed separately) and does not prove libext2fs/libcom_oss feature trims."
+    }
+  ],
+  "alreadyCovered": [
+    "util-linux program allowlist and single util-linux build (filed) — verified both util-linux and util-linux-minimal output sets still present, no new angle claimed",
+    "pam_systemd.so (2,696,552 B measured in lib/security) — removal already filed as H-684f833e optional part",
+    "systemd share/locale (2.0 MB) and bash-interactive share/locale (5.7 MB, measured: bash share is 100% locale) — filed NLS/catalog policy",
+    "shadow share/locale (2.26 MB measured) — same filed NLS hypothesis",
+    "elfutils/libbpf/iptables-lib/db-5.3 — verified their only in-closure referrer is iproute2 (both variants), already covered by the filed iproute2 BPF/xtables/db hypothesis",
+    "python ensurepip (1.8 MB), test modules, CJK codecs (measured in lib-dynload), dev headers, ZIP_STORED — filed; pydoc_data/turtle/_pyrepl judged too close to the filed 'unused stdlib' scope to re-propose",
+    "initrd contents trims (kbd 312 files, less/find/pcre2, e2fsck, bash variant, xz strength) — all filed; K7 targets removal instead",
+    "kernel modules tree (137 KB measured, metadata only) and System.map — filed",
+    "ext4 block size, inode/journal/reserved geometry, disk sizing, /boot hard links, exact-file dedup — filed",
+    "terminfo subset, kbd/vconsole, tzdata subset, switch-to-configuration Rust profile, jq/oniguruma, single bash, systemd-minimal-libs, glibc locale/headers/static, GCC output splits, small dead edges (audit-lib, dosfstools, dash-libedit, kmod, iana-etc)"
+  ],
+  "confidence": {
+    "level": "high",
+    "reason": "Every byte estimate is grounded in du/ls/nix path-info measurements of the two named built toplevels; all single/dual-referrer claims were verified with nix-store -q --referrers filtered to actual closure membership (309/304 paths); the K7 blocker (etc-activation.nix:25 assertion) and enabler (kernel.config built-ins, stage-1.nix:488 option) were confirmed against the pinned nixpkgs source."
+  },
+  "caveats": [
+    "All byte figures are apparent/NAR-side store bytes; raw 400 MiB ext4 image deltas will be larger (block allocation) or interact with the filed 1 KiB-block and hard-link hypotheses — no raw-image rebuild was performed (read-only mandate).",
+    "K1 and K6 require a glibc override, which rebuilds the entire closure and makes guest-local nixos-rebuild rebuild the world in the guest; the online gate would still be correct but could become impractically slow — this cost is not measured.",
+    "K2's root cause (why two coreutils-9.11 hashes coexist) was localized by referrer census but not fully traced to the introducing expression; the implementer should run nix why-depends before choosing the repoint target.",
+    "K7 is high-risk by design: it conflicts with the perlless mutable /etc overlay assertion and needs a stage-2 overlay mount that has no precedent in the pinned nixpkgs; treat it as a spike, not a batch item.",
+    "pcre2 eviction (K3) intentionally drops `grep -P`; the gates do not use it, but it is a real feature loss.",
+    "Musl-variant applicability: K1 and K6 are glibc-only; K2/K3/K4/K5/K8 apply to both variants with musl-specific hashes (musl pcre2 verified at 2,117,754 B)."
+  ]
+}
