@@ -27,6 +27,10 @@ $ nix develop -c just nix-tiny run    # serial console; Ctrl-A X quits
 
 ## Variants
 
+### Boot-only images — all writable state lives in RAM
+
+Booted, probed and discarded: a fixed system image with no persistence and no rebuild. The `-nix` siblings add a multi-user sandboxed `nix-daemon` over a tmpfs overlay of the projected store.
+
 | Variant | Disk bytes | MiB | PID 1 | NixOS activation | nix-daemon |
 |---|---:|---:|---|---|---|
 | [systemd](systemd/) | 26,501,120 | 25.273 | systemd | Yes | No |
@@ -39,15 +43,22 @@ $ nix develop -c just nix-tiny run    # serial console; Ctrl-A X quits
 | [busybox-activation-nix](busybox-activation-nix/) | 22,765,568 | 21.711 | BusyBox | Yes | Yes |
 | [busybox-initramfs-nix](busybox-initramfs-nix/) | 19,787,776 | 18.871 | BusyBox | No | Yes |
 | [nix-tiny](nix-tiny/) | 5,220,352 | 4.979 | BusyBox | No | Yes |
-| [nixos-real](nixos-real/) | 395,313,152 | 377.000 | systemd | Yes | Yes |
-| [nixos-real](nixos-real/) `--arg musl true` (glibc-free candidate) | 316,669,952 | 302.000 | systemd | Yes | Yes |
-| [nixos-real-initrdless](nixos-real-initrdless/) | 382,730,240 | 365.000 | systemd | Yes | Yes |
-| [nixos-real-initrdless](nixos-real-initrdless/) `--arg musl true` (glibc-free candidate) | 306,184,192 | 292.000 | systemd | Yes | Yes |
-| [nixos-real-musl-dev](nixos-real-musl-dev/) (under validation) | Not yet measured | — | systemd | Yes | Yes |
 
 The base images are tested with 32–128 MiB of RAM. The `-nix` siblings of the BusyBox variants are tested with 128 MiB, and the systemd ones with 256 MiB, because less RAM thrashes the compressed store.
 
-The verified images boot Linux 6.18.66 and the pinned NixOS 26.05 (`nixos-26.05.15577.02c2b5b48355`); the new native-musl development variant is still under validation. The serial consoles grant root access. All writable state lives in RAM except in `nixos-real`, `nixos-real-initrdless` and `nixos-real-musl-dev`, which have persistent ext4 roots. The BusyBox variants start their services through inittab.
+### Rebuildable NixOS VMs — persistent ext4 root, generations, rollback
+
+Real NixOS installations: `nix-shell`, sandboxed multi-user builds, `nixos-rebuild switch`, a system profile, a BIOS boot menu with generations and rollback. The `--arg musl true` candidates are glibc-free builds of the same folder.
+
+| Variant | Disk bytes | MiB |
+|---|---:|---:|
+| [nixos-real](nixos-real/) | 395,313,152 | 377.000 |
+| [nixos-real](nixos-real/) `--arg musl true` (glibc-free candidate) | 316,669,952 | 302.000 |
+| [nixos-real-initrdless](nixos-real-initrdless/) | 382,730,240 | 365.000 |
+| [nixos-real-initrdless](nixos-real-initrdless/) `--arg musl true` (glibc-free candidate) | 306,184,192 | 292.000 |
+| [nixos-real-musl-dev](nixos-real-musl-dev/) (under validation) | — | — |
+
+All verified images boot Linux 6.18.66 and the pinned NixOS 26.05 (`nixos-26.05.15577.02c2b5b48355`); the native-musl development variant is still under validation. The serial consoles grant root access. The BusyBox variants start their services through inittab.
 
 [nix-tiny](nix-tiny/) (5,220,352 bytes) is the size-optimized nix-daemon image: static musl Nix built with LTO, section GC, mbedTLS and patches, a trimmed kernel with IPv4/TCP and virtio-net, a minimal BusyBox, and a 440-byte custom MBR loader. Its README has the step-by-step size history, from 19,787,776 bytes down to 5,220,352.
 
