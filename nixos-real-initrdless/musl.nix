@@ -90,6 +90,14 @@
     # binary keeps a reference to the build platform's tzdata: a second, native copy in the
     # guest. Nothing uses the Go bindings or captree; capsh, getcap and setcap stay.
     libcap = prev.libcap.override { withGo = false; };
+    # Bash's loadable builtins (lib/bash, ~0.7 MB per build) are only reachable through
+    # 'enable -f', which nothing in the system runs. Both target builds are in the closure:
+    # the interactive bash and runtimeShell's bashNonInteractive. Only here: with glibc,
+    # bashNonInteractive is the stdenv's shell, and overriding bash (which bashInteractive
+    # aliases) changes the inputs of GHC, LLVM and rustc builds; overriding bashInteractive
+    # alone would add a second bash, as pkgs.bash users (extlinux, udev rules) keep the first.
+    bash = prev.bash.overrideAttrs (p: { postInstall = (p.postInstall or "") + "rm -r $out/lib/bash\n"; });
+    bashNonInteractive = prev.bashNonInteractive.overrideAttrs (p: { postInstall = (p.postInstall or "") + "rm -r $out/lib/bash\n"; });
     util-linux = prev.util-linux.overrideAttrs (p: {
       buildInputs = builtins.filter (x: lib.getName x != "sqlite") p.buildInputs;
     });
