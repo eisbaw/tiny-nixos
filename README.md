@@ -31,18 +31,18 @@ $ nix develop -c just nix-tiny run    # serial console; Ctrl-A X quits
 
 Booted, probed and discarded: a fixed system image with no persistence and no rebuild. The `-nix` siblings add a multi-user sandboxed `nix-daemon` over a tmpfs overlay of the projected store.
 
-| Variant | Disk bytes | MiB | PID 1 | NixOS activation | nix-daemon |
-|---|---:|---:|---|---|---|
-| [systemd](systemd/) | 26,501,120 | 25.273 | systemd | Yes | No |
-| [systemd-slim](systemd-slim/) | 19,746,816 | 18.832 | systemd | Yes | No |
-| [busybox-activation](busybox-activation/) | 8,454,144 | 8.062 | BusyBox | Yes | No |
-| [busybox-initramfs](busybox-initramfs/) | 4,194,304 | 4.000 | BusyBox | No | No |
-| [busybox-with-nix](busybox-with-nix/) | 33,140,736 | 31.605 | BusyBox | Yes | No |
-| [systemd-nix](systemd-nix/) | 37,470,208 | 35.734 | systemd | Yes | Yes |
-| [systemd-slim-nix](systemd-slim-nix/) | 30,711,808 | 29.289 | systemd | Yes | Yes |
-| [busybox-activation-nix](busybox-activation-nix/) | 22,765,568 | 21.711 | BusyBox | Yes | Yes |
-| [busybox-initramfs-nix](busybox-initramfs-nix/) | 19,787,776 | 18.871 | BusyBox | No | Yes |
-| [nix-tiny](nix-tiny/) | 5,220,352 | 4.979 | BusyBox | No | Yes |
+| Variant | MiB | PID 1 | NixOS activation | nix-daemon |
+|---|---:|---|---|---|
+| [systemd](systemd/) | 25.273 | systemd | Yes | No |
+| [systemd-slim](systemd-slim/) | 18.832 | systemd | Yes | No |
+| [busybox-activation](busybox-activation/) | 8.062 | BusyBox | Yes | No |
+| [busybox-initramfs](busybox-initramfs/) | 4.000 | BusyBox | No | No |
+| [busybox-with-nix](busybox-with-nix/) | 31.605 | BusyBox | Yes | No |
+| [systemd-nix](systemd-nix/) | 35.734 | systemd | Yes | Yes |
+| [systemd-slim-nix](systemd-slim-nix/) | 29.289 | systemd | Yes | Yes |
+| [busybox-activation-nix](busybox-activation-nix/) | 21.711 | BusyBox | Yes | Yes |
+| [busybox-initramfs-nix](busybox-initramfs-nix/) | 18.871 | BusyBox | No | Yes |
+| [nix-tiny](nix-tiny/) | 4.979 | BusyBox | No | Yes |
 
 The base images are tested with 32–128 MiB of RAM. The `-nix` siblings of the BusyBox variants are tested with 128 MiB, and the systemd ones with 256 MiB, because less RAM thrashes the compressed store.
 
@@ -50,12 +50,12 @@ The base images are tested with 32–128 MiB of RAM. The `-nix` siblings of the 
 
 Real NixOS installations: `nix-shell`, sandboxed multi-user builds, `nixos-rebuild switch`, a system profile, a BIOS boot menu with generations and rollback. The `--arg musl true` candidates are glibc-free builds of the same folder.
 
-| Variant | Disk bytes | MiB |
-|---|---:|---:|
-| [nixos-real](nixos-real/) | 395,313,152 | 377.000 |
-| [nixos-real](nixos-real/) `--arg musl true` (glibc-free candidate) | 316,669,952 | 302.000 |
-| [nixos-real-initrdless](nixos-real-initrdless/) | 382,730,240 | 365.000 |
-| [nixos-real-initrdless](nixos-real-initrdless/) `--arg musl true` (glibc-free candidate) | 306,184,192 | 292.000 |
+| Variant | MiB |
+|---|---:|
+| [nixos-real](nixos-real/) | 377.000 |
+| [nixos-real](nixos-real/) `--arg musl true` (glibc-free candidate) | 302.000 |
+| [nixos-real-initrdless](nixos-real-initrdless/) | 365.000 |
+| [nixos-real-initrdless](nixos-real-initrdless/) `--arg musl true` (glibc-free candidate) | 292.000 |
 | [nixos-real-musl-dev](nixos-real-musl-dev/) (under validation) | — | — |
 
 All verified images boot Linux 6.18.66 and the pinned NixOS 26.05 (`nixos-26.05.15577.02c2b5b48355`); the native-musl development variant is still under validation. The serial consoles grant root access. The BusyBox variants start their services through inittab.
