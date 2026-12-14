@@ -98,6 +98,19 @@
     # alone would add a second bash, as pkgs.bash users (extlinux, udev rules) keep the first.
     bash = prev.bash.overrideAttrs (p: { postInstall = (p.postInstall or "") + "rm -r $out/lib/bash\n"; });
     bashNonInteractive = prev.bashNonInteractive.overrideAttrs (p: { postInstall = (p.postInstall or "") + "rm -r $out/lib/bash\n"; });
+    # pcre2 (2.1 MB) serves only grep -P and less's search. Deliberate feature loss: grep -P
+    # (--perl-regexp) is gone; grep's POSIX basic/extended (-G/-E) and fixed (-F) syntaxes stay,
+    # and less searches with POSIX extended regexes. No script, unit or gate uses grep -P.
+    # Only here: with glibc, gnugrep is the bootstrap stdenv's (it replaces an overlay's) and
+    # every unit's PATH refers to it, so pcre2 stays in that closure.
+    gnugrep = prev.gnugrep.overrideAttrs (p: {
+      buildInputs = builtins.filter (x: lib.getName x != "pcre2") p.buildInputs;
+      configureFlags = (p.configureFlags or [ ]) ++ [ "--disable-perl-regexp" ];
+    });
+    less = prev.less.overrideAttrs (p: assert lib.elem "--with-regex=pcre2" p.configureFlags; {
+      buildInputs = builtins.filter (x: lib.getName x != "pcre2") p.buildInputs;
+      configureFlags = map (f: if f == "--with-regex=pcre2" then "--with-regex=posix" else f) p.configureFlags;
+    });
     util-linux = prev.util-linux.overrideAttrs (p: {
       buildInputs = builtins.filter (x: lib.getName x != "sqlite") p.buildInputs;
     });
