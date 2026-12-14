@@ -154,6 +154,11 @@ in
     config.system.fsPackages ++ [ pkgs.util-linux ]
     ++ lib.optional config.services.openssh.enable config.services.openssh.package
   );
+  # udev's PATH (00-path.rules) is a symlink farm of coreutils, sed, grep, util-linux and
+  # systemd, all in the closure anyway. No rule needs it: relative RUN/IMPORT{program} names
+  # resolve in systemd's lib/udev, the others are absolute store paths, and the one shell RUN
+  # (IPv6 privacy) only uses the echo builtin. coreutils stays for rules a rebuild may add.
+  services.udev.path = lib.mkForce [ pkgs.coreutils ];
   security.pam.services.login.lastlog.enable = lib.mkForce false;
   security.pam.services.su.forwardXAuth = lib.mkForce false;
   services.timesyncd.enable = false; # not in this systemd
