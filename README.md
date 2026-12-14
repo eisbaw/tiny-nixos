@@ -38,7 +38,7 @@ $ nix develop -c just nix-tiny run    # serial console; Ctrl-A X quits
 | [busybox-activation-nix](busybox-activation-nix/) | 22,765,568 | 21.711 | BusyBox | Yes | Yes |
 | [busybox-initramfs-nix](busybox-initramfs-nix/) | 19,787,776 | 18.871 | BusyBox | No | Yes |
 | [nix-tiny](nix-tiny/) | 5,220,352 | 4.979 | BusyBox | No | Yes |
-| [nixos-real](nixos-real/) | 419,430,400 | 400.000 | systemd | Yes | Yes |
+| [nixos-real](nixos-real/) | 407,896,064 | 389.000 | systemd | Yes | Yes |
 | [nixos-real-musl-dev](nixos-real-musl-dev/) (under validation) | Not yet measured | — | systemd | Yes | Yes |
 
 The base images are tested with 32–128 MiB of RAM. The `-nix` siblings of the BusyBox variants are tested with 128 MiB, and the systemd ones with 256 MiB, because less RAM thrashes the compressed store.
@@ -49,9 +49,9 @@ The verified images boot Linux 6.18.66 and the pinned NixOS 26.05 (`nixos-26.05.
 
 ## A real, rebuildable NixOS VM
 
-[nixos-real](nixos-real/) retains `nix-shell`, sandboxed builds, `nixos-rebuild`, a persistent system profile, a BIOS boot menu with generations and rollback. Its tested checkpoint is **419,430,400 bytes (400 MiB)** with a **222.4 MiB uncompressed closure**. This is a raw writable ext4 VM disk, not an ISO or a projected/pruned store. The root is uncompressed; the initrd is xz-compressed and the kernel uses the normal `bzImage` boot format. Its size is therefore not directly comparable to the other variants' compressed squashfs images.
+[nixos-real](nixos-real/) retains `nix-shell`, sandboxed builds, `nixos-rebuild`, a persistent system profile, a BIOS boot menu with generations and rollback. Its tested checkpoint is **407,896,064 bytes (389 MiB)** with a **211.4 MiB uncompressed closure**. This is a raw writable ext4 VM disk, not an ISO or a projected/pruned store. The root is uncompressed. There is no initrd: the kernel mounts the ext4 root itself and NixOS's stage 2 mounts the persistent `/etc` overlay. The kernel uses the normal `bzImage` boot format. Its size is therefore not directly comparable to the other variants' compressed squashfs images.
 
-The offline check switches to a second generation, boots it, rolls back and boots generation 1 again. The five-boot online check also passes `nix-shell -p hello`, compiling a C program in that shell, rebuilding edited configuration and booting the locally built generation. Local development with a nixpkgs channel and compiler tools needs additional disk capacity; the README separates that measured cost from the installed system. An experimental glibc-free musl candidate (`--arg musl true`, 339,738,624 bytes raw, 175,185,616-byte closure) passes the same offline and online checks and a glibc ELF audit of the root and initrd; it is not the default. Full stripping and further reductions remain experimental and are tracked in `hyp`.
+The offline check switches to a second generation, boots it, rolls back and boots generation 1 again. The five-boot online check also passes `nix-shell -p hello`, compiling a C program in that shell, rebuilding edited configuration and booting the locally built generation. Local development with a nixpkgs channel and compiler tools needs additional disk capacity; the README separates that measured cost from the installed system. An experimental glibc-free musl candidate (`--arg musl true`, 328,204,288 bytes raw, 164,483,248-byte closure, also initrd-less) passes the same offline and online checks and a glibc ELF audit of the closure; it is not the default. Full stripping and further reductions remain experimental and are tracked in `hyp`.
 
 [nixos-real-musl-dev](nixos-real-musl-dev/) is a separate experimental native-musl development variant. It uses musl for both build and host platforms and a protected default `<nixpkgs>` import, so ordinary shells and their compiler/tool inputs must stay glibc-free. Its native SDK feasibility check passes; the new VM build/boot gates and disk measurements are pending. It does not change the existing variants.
 

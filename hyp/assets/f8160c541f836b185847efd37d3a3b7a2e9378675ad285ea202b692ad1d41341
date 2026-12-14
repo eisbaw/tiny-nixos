@@ -1,0 +1,66 @@
+# TASK-20 initrd-less gate summary (key lines; full logs in /tmp/nr-initrdless-mped-scratch)
+## offline-default.out
+=== boot 1: generation 1, switch to generation 2 (kvm:tcg)
+=== boot 1: generation 1, switch to generation 2: OK (76 s)
+=== boot 2: generation 2 after reboot, roll back (kvm:tcg)
+=== boot 2: generation 2 after reboot, roll back: OK (8 s)
+=== boot 3: generation 1 after reboot (kvm:tcg)
+=== boot 3: generation 1 after reboot: OK (8 s)
+NIXOS_REAL_OK
+## offline-musl.out
+=== boot 1: generation 1, switch to generation 2 (kvm:tcg)
+=== boot 1: generation 1, switch to generation 2: OK (75 s)
+=== boot 2: generation 2 after reboot, roll back (kvm:tcg)
+=== boot 2: generation 2 after reboot, roll back: OK (10 s)
+=== boot 3: generation 1 after reboot (kvm:tcg)
+=== boot 3: generation 1 after reboot: OK (8 s)
+NIXOS_REAL_OK
+## online-default.log
+=== boot 1: generation 1, switch to generation 2 (kvm:tcg)
+=== boot 1: generation 1, switch to generation 2: OK (46 s)
+=== boot 2: generation 2 after reboot, roll back (kvm:tcg)
+=== boot 2: generation 2 after reboot, roll back: OK (9 s)
+=== boot 3: generation 1 after reboot (kvm:tcg)
+=== boot 3: generation 1 after reboot: OK (8 s)
+=== boot 4: nix-shell and rebuild from the pinned channel (kvm:tcg)
+Filesystem at /dev/vda1 is mounted on /; on-line resizing required
+=== boot 4: nix-shell and rebuild from the pinned channel: OK (1270 s)
+=== boot 5: reboot into the locally built generation (kvm:tcg)
+=== boot 5: reboot into the locally built generation: OK (41 s)
+NIXOS_REAL_OK
+EXIT=0
+## online-musl.log
+=== boot 1: generation 1, switch to generation 2 (kvm:tcg)
+=== boot 1: generation 1, switch to generation 2: OK (48 s)
+=== boot 2: generation 2 after reboot, roll back (kvm:tcg)
+=== boot 2: generation 2 after reboot, roll back: OK (10 s)
+=== boot 3: generation 1 after reboot (kvm:tcg)
+=== boot 3: generation 1 after reboot: OK (9 s)
+=== boot 4: nix-shell and rebuild from the pinned channel (kvm:tcg)
+Filesystem at /dev/vda1 is mounted on /; on-line resizing required
+=== boot 4: nix-shell and rebuild from the pinned channel: OK (149 s)
+=== boot 5: reboot into the locally built generation (kvm:tcg)
+=== boot 5: reboot into the locally built generation: OK (24 s)
+NIXOS_REAL_OK
+EXIT=0
+## hardpoweroff.log (own observation, not a gate)
+=== dirty: KILLED
+[?2004l[    0.528632] EXT4-fs (vda1): INFO: recovery required on readonly filesystem
+[    0.528636] EXT4-fs (vda1): write access will be enabled during recovery
+[    0.593668] EXT4-fs (vda1): orphan cleanup on readonly fs
+[    0.593775] EXT4-fs (vda1): 1 orphan inode deleted
+[    0.593781] EXT4-fs (vda1): recovery complete
+[    0.596567] EXT4-fs (vda1): mounted filesystem f222513b-ded1-49fa-b591-20ce86a2fe7f ro with ordered data mode. Quota mode: disabled.
+[    0.641436] EXT4-fs (vda1): re-mounted f222513b-ded1-49fa-b591-20ce86a2fe7f r/w.
+[    2.067843] EXT4-fs (vda1): re-mounted f222513b-ded1-49fa-b591-20ce86a2fe7f.
+SYSSTATE=running
+dirty
+=== RESULT recovery: True running: True probe: True
+## extlinux.conf of the default image (debugfs)
+  LINUX ../nixos/v241c6s147mn975hix1zap3gfk57yvpp-linux-6.18.66-bzImage
+  APPEND init=/nix/store/gnb3y8qhia23j5wjaxsbag3j7qvmhfln-.../init console=ttyS0,115200 root=/dev/vda1 rootfstype=ext4 loglevel=4 lsm=landlock,yama,bpf
+  (no INITRD line; /boot/nixos holds only the bzImage, 3,191,808 B)
+## closure deltas vs c1230f4 (nix path-info -s)
+default: initrd-linux-6.18.66 -11,433,376; toplevel 198,096 -> 21,224; NAR 233,252,816 -> 221,647,536; paths 309 -> 308
+musl: initrd-linux-...musl-6.18.66 -10,523,440; toplevel 205,928 -> 21,984; NAR 175,185,616 -> 164,483,248; paths 304 -> 303
+raw: default 419,430,400 -> 407,896,064; musl 339,738,624 -> 328,204,288
