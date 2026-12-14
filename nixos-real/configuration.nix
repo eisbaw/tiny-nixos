@@ -176,8 +176,29 @@ in
         # pam_systemd_loadkey.so is invoked only by systemd-cryptsetup, which is not
         # built here (withCryptsetup = false); no PAM stack in this VM loads it. The
         # generated /etc/pam.d of every generation is checked for it in the gate.
+        #
+        # The rest are tools, daemons and data no unit, generator, udev rule, dbus service,
+        # initrd store path, script or gate of this system references (census of every
+        # closure file, the linked upstream units and the initrd contents). Kept although
+        # unused at runtime, because something shipped refers to them: systemd-creds
+        # (systemd-creds.socket is enabled), systemd-factory-reset (initrd store path and
+        # units), systemd-validatefs (linked template unit), systemd-ssh-proxy (Included by
+        # /etc/ssh/ssh_config). Without catalog/, journal-catalog-update's
+        # 'journalctl --update-catalog' reports "No items in catalog." and succeeds.
+        # Plain rm: a systemd update that renames one of these must fail here, not linger.
+        # Only the full package: systemdLibs and systemdMinimal are .override's of this one,
+        # inherit this function and do not have these files (their derivations stay as they were).
         postInstall = (p.postInstall or "") + ''
           rm -f $out/lib/security/pam_systemd_loadkey.so
+        '' + lib.optionalString (p.pname == "systemd") ''
+          ( cd $out/bin && rm bootctl systemd-sysext systemd-confext systemd-dissect mount.ddi \
+              systemd-vpick systemd-mute-console systemd-mstack mount.mstack systemd-pty-forward \
+              varlinkctl systemd-cgtop systemd-cgls systemd-delta systemd-escape systemd-path \
+              systemd-id128 systemd-socket-activate )
+          ( cd $out/lib/systemd && rm systemd-nsresourced systemd-nsresourcework systemd-mountfsd \
+              systemd-mountwork systemd-storagetm systemd-network-generator systemd-socket-proxyd \
+              systemd-report systemd-battery-check && rm -r catalog )
+          rm -r $out/share/polkit-1 # withPolkit = false: no polkit reads these rules/actions
         '';
       }));
     # The lean coreutils is already in the closure through systemd. final, not prev: user
