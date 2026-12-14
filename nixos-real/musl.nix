@@ -47,8 +47,8 @@
     });
     # systemd dlopen()s libmount, kmod and PAM from libsystemd-shared, whose RUNPATH lists
     # them. glibc searches the RUNPATH of the object that calls dlopen; musl searches only the
-    # main program's (ldso/dynlink.c: dlopen -> load_library(file, head)), so the initrd's
-    # systemd fails to mount /run ('Failed to mangle mount options ...: Not supported').
+    # main program's (ldso/dynlink.c: dlopen -> load_library(file, head)), so systemd (first
+    # seen in the former initrd) fails to mount /run ('Failed to mangle mount options ...: Not supported').
     # Give every program linked against the shared library that library's RUNPATH too.
     # systemdMinimal and systemdLibs are .override's of this package and inherit this
     # function; they have no libsystemd-shared, so leave their derivations unchanged.
