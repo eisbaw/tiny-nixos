@@ -207,8 +207,11 @@ in
           rm -f $out/lib/security/pam_systemd_loadkey.so
         '';
       }));
-    # The lean coreutils is already in the closure through systemd.
-    coreutils-full = prev.coreutils;
+    # The lean coreutils is already in the closure through systemd. final, not prev: user
+    # overlays apply before the stdenv's own overrides, so prev.coreutils is a rebuild with
+    # the final stdenv (and its own gmp), while final.coreutils is the bootstrap-stage4 build
+    # that systemd and every unit already reference.
+    coreutils-full = final.coreutils;
     host = prev.emptyDirectory; # optional bind DNS client, not networking/DHCP
     # network-interfaces.nix adds pkgs.iputils (ping) to corePackages; no unit, gate
     # or service in this VM invokes ping. Replacing the attr is enough because nothing
