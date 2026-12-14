@@ -68,7 +68,7 @@ in
     # Reuse the stock system-path module, changing only its default PATH utilities.
     # Do not force environment.systemPackages: later rebuilds must still be able to add
     # packages, and NixOS must retain its generated nixos-rebuild and Nix tools.
-    (args@{ pkgs, ... }: import (modulesPath + "/config/system-path.nix") (args // {
+    (args@{ config, pkgs, ... }: let stock = import (modulesPath + "/config/system-path.nix") (args // {
       # PATH-only utilities with no other closure referrer (verified by referrer census
       # and the boot gates): gawk, procps and iputils serve interactive admin only.
       # less stays: systemctl may still exec a pager found through PATH, a lookup a
@@ -82,7 +82,25 @@ in
       pkgs = pkgs // lib.genAttrs [ "curl" "netcat" "gnutar" "bzip2" "cpio" "diffutils"
         "which" "time" "mkpasswd" "getconf" "gawk" "procps" "iputils"
         "libcap" "gnupatch" "zstd" "xz" "gzip" "attr" ] (_: pkgs.emptyDirectory);
-    }))
+    });
+    # Do not link /sbin (it mirrors /bin; nothing puts sw/sbin on PATH) or /lib (shared-library
+    # and systemd/udev/tmpfiles/PAM-module symlinks the system reads from their own store paths;
+    # system.nssModules is empty, and LOCALE_ARCHIVE's sw/lib/locale never existed here because
+    # i18n.supportedLocales = [ ]). No unit, script or /etc file names sw/sbin or other sw/lib paths.
+    # The FHS dirs below them, like /lib/gtk-3.0, stay listed and link nothing.
+    unlinked = [ "/lib" "/sbin" ];
+    in
+      assert lib.all (d: lib.elem d stock.config.environment.pathsToLink) unlinked;
+      stock // { config = stock.config // {
+        environment = stock.config.environment // {
+          pathsToLink = lib.subtractLists unlinked stock.config.environment.pathsToLink;
+        };
+        assertions = [ {
+          assertion = lib.elem "/bin" config.environment.pathsToLink
+            && !lib.any (d: lib.elem d config.environment.pathsToLink) unlinked;
+          message = "environment.pathsToLink must keep /bin and not link /lib or /sbin: ${toString config.environment.pathsToLink}";
+        } ];
+      }; })
   ];
   i18n.defaultLocale = "C.UTF-8";
   i18n.supportedLocales = lib.mkForce [ ];
