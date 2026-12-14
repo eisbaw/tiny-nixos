@@ -1,0 +1,1596 @@
+evaluation warning: `i18n.supportedLocales` is deprecated in favor of `i18n.extraLocales`,
+                    and it seems you are using `i18n.supportedLocales` and forgot to
+                    include some locales specified in `i18n.defaultLocale`,
+                    `i18n.extraLocales` or `i18n.extraLocaleSettings`.
+
+                    If you're trying to install additional locales not specified in
+                    `i18n.defaultLocale` or `i18n.extraLocaleSettings`, consider adding
+                    only those locales to `i18n.extraLocales`.
+evaluation warning: `i18n.supportedLocales` is deprecated in favor of `i18n.extraLocales`,
+                    and it seems you are using `i18n.supportedLocales` and forgot to
+                    include some locales specified in `i18n.defaultLocale`,
+                    `i18n.extraLocales` or `i18n.extraLocaleSettings`.
+
+                    If you're trying to install additional locales not specified in
+                    `i18n.defaultLocale` or `i18n.extraLocaleSettings`, consider adding
+                    only those locales to `i18n.extraLocales`.
+evaluation warning: `i18n.supportedLocales` is deprecated in favor of `i18n.extraLocales`,
+                    and it seems you are using `i18n.supportedLocales` and forgot to
+                    include some locales specified in `i18n.defaultLocale`,
+                    `i18n.extraLocales` or `i18n.extraLocaleSettings`.
+
+                    If you're trying to install additional locales not specified in
+                    `i18n.defaultLocale` or `i18n.extraLocaleSettings`, consider adding
+                    only those locales to `i18n.extraLocales`.
+evaluation warning: `i18n.supportedLocales` is deprecated in favor of `i18n.extraLocales`,
+                    and it seems you are using `i18n.supportedLocales` and forgot to
+                    include some locales specified in `i18n.defaultLocale`,
+                    `i18n.extraLocales` or `i18n.extraLocaleSettings`.
+
+                    If you're trying to install additional locales not specified in
+                    `i18n.defaultLocale` or `i18n.extraLocaleSettings`, consider adding
+                    only those locales to `i18n.extraLocales`.
+=== boot 1: generation 1, switch to generation 2 (kvm:tcg)
+
+SYSLINUX 6.04  Copyright (C) 1994-2015 H. Peter Anvin et al
+e%@)0(B[0;37;40m[?25l[2J[1;11H[0;30;44mlqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqk[2;11H[0;30;44mx[0;1;36;44m -------------------------------------------------------- [0;30;44mx[3;11H[0;30;44mtqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqu[4;11H[0;30;44mx[0;7;37;40m NixOS - Default                                          [0;30;44mx[5;11H[0;30;44mx[0;37;44m NixOS - Configuration 1-default (1970-01-06 23:14 - 26.0 [0;30;44mx[6;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[7;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[8;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[9;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[10;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[11;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[12;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[13;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[14;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[15;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[16;11H[0;30;44mmqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqj[0;31;40m[18;27HPress [Tab] to edit options[0;37;40m[24;1H[0;37;40m[22;1H[K[K[23;1H[K[24;1H[K[25;1H[20;26H[0;37;40mAutomatic boot in [0;1;37;40m1[0;37;40m second...[1;11H[0;30;44mlqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqk[2;11H[0;30;44mx[0;1;36;44m -------------------------------------------------------- [0;30;44mx[3;11H[0;30;44mtqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqu[4;11H[0;30;44mx[0;7;37;40m NixOS - Default                                          [0;30;44mx[5;11H[0;30;44mx[0;37;44m NixOS - Configuration 1-default (1970-01-06 23:14 - 26.0 [0;30;44mx[6;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[7;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[8;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[9;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[10;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[11;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[12;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[13;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[14;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[15;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[16;11H[0;30;44mmqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqj[0;31;40m[18;27HPress [Tab] to edit options[0;37;40m[24;1H[?25h[?25h[24;1H[0mLoading ../nixos/bic71pmn43gxadbgjsp2ffr1bcdnkyiy-linux-x86_64-unknown-linux-musl-6.18.66-bzImage... ok
+/nix/store/f6h2grn81ilfy7cn998smfqzrfzdssar-nixos-system-nixos-26.05.15577.02c2b5b48355/init: line 10: /proc/cmdline: No such file or directory
+
+[1;32m<<< NixOS Stage 2 >>>[0m
+
+/nix/store/f6h2grn81ilfy7cn998smfqzrfzdssar-nixos-system-nixos-26.05.15577.02c2b5b48355/init: line 114: /dev/fd/63: No such file or directory
+running activation script...
+remounting /etc...
+starting systemd...
+P+q6E616D65\[18t7[32766;32766H[6n8[!p]104\[0m[?7h[1G[0J
+[0;1;39mWelcome to [0m[0;38;2;126;186;228mNixOS 26.05 (Yarara)[0m[0;1;39m![0m
+
+]3008;start=44e074c06f694d2ebd8a0aa50eee8ace;user=root;hostname=nixos;machineid=accfb8976494404f8f98c43bad658c3a;bootid=229b8bdba2bb45ec9d6641aca7287d99;pid=1;pidfdid=2;comm=systemd;type=boot\[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/getty[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/modprobe[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/serial-getty[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mUser and Session Slice[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDispatch Password Requests to Console Directory Watch[0m.
+[[0;32m  OK  [0m] Started [0;1;39mForward Password Requests to Wall Directory Watch[0m.
+         Expecting device [0;1;39m/dev/ttyS0[0m...
+[[0;32m  OK  [0m] Reached target [0;1;39mPath Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mRemote File Systems[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSlice Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSwaps[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mCredential Encryption/Decryption[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Socket (/dev/log)[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Sockets[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mudev Control Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mudev Kernel Socket[0m.
+         Mounting [0;1;39mHuge Pages File System[0m...
+         Mounting [0;1;39mPOSIX Message Queue File System[0m...
+         Mounting [0;1;39mKernel Configuration File System[0m...
+         Starting [0;1;39mLoad Kernel Module drm[0m...
+         Starting [0;1;39mLoad Kernel Module efi_pstore[0m...
+         Mounting [0;1;39mFUSE Control File System[0m...
+         Starting [0;1;39mJournal Service[0m...
+         Starting [0;1;39mLoad Kernel Modules[0m...
+         Starting [0;1;39mRemount Root and Kernel File Systems[0m...
+         Starting [0;1;39mCreate Static Device Nodes in /dev gracefully[0m...
+         Starting [0;1;39mColdplug All udev Devices[0m...
+[[0;32m  OK  [0m] Mounted [0;1;39mHuge Pages File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mPOSIX Message Queue File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mKernel Configuration File System[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module drm[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module efi_pstore[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mFUSE Control File System[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Modules[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mRemount Root and Kernel File Systems[0m.
+         Starting [0;1;39mLoad/Save OS Random Seed[0m...
+         Starting [0;1;39mApply Kernel Variables[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mApply Kernel Variables[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad/Save OS Random Seed[0m.
+[[0;32m  OK  [0m] Started [0;1;39mJournal Service[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate Static Device Nodes in /dev gracefully[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mFirst Boot Complete[0m.
+         Starting [0;1;39mFlush Journal to Persistent Storage[0m...
+         Starting [0;1;39mManage Users and Groups[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mManage Users and Groups[0m.
+         Starting [0;1;39mJournal Log Access Socket[0m...
+         Starting [0;1;39mCreate Static Device Nodes in /dev[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mFlush Journal to Persistent Storage[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Log Access Socket[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate Static Device Nodes in /dev[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mPreparation for Local File Systems[0m.
+         Starting [0;1;39mRule-based Manager for Device Events and Files[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mColdplug All udev Devices[0m.
+[[0;32m  OK  [0m] Started [0;1;39mRule-based Manager for Device Events and Files[0m.
+[[0;32m  OK  [0m] Found device [0;1;39m/dev/ttyS0[0m.
+         Starting [0;1;39mVirtual Console Setup[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mVirtual Console Setup[0m.
+         Mounting [0;1;39m/run/wrappers[0m...
+[[0;32m  OK  [0m] Mounted [0;1;39m/run/wrappers[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLocal File Systems[0m.
+         Starting [0;1;39mCreate SUID/SGID Wrappers[0m...
+         Starting [0;1;39mSave Transient machine-id to Disk[0m...
+         Starting [0;1;39mCreate System Files and Directories[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mCreate System Files and Directories[0m.
+         Starting [0;1;39mRebuild Journal Catalog[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mSave Transient machine-id to Disk[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mRebuild Journal Catalog[0m.
+         Starting [0;1;39mUpdate is Completed[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mCreate SUID/SGID Wrappers[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mUpdate is Completed[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Initialization[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDiscard unused filesystem blocks once a week[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDaily Cleanup of Temporary Directories[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mTimer Units[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mD-Bus System Message Bus Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mNix Daemon Socket[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSocket Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mBasic System[0m.
+         Starting [0;1;39mPost-Boot Actions[0m...
+[[0;32m  OK  [0m] Started [0;1;39mReset console on configuration changes[0m.
+         Starting [0;1;39mresolvconf update[0m...
+         Starting [0;1;39mUser Login Management[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mPost-Boot Actions[0m.
+         Starting [0;1;39mD-Bus System Message Bus[0m...
+[[0;32m  OK  [0m] Started [0;1;39mUser Login Management[0m.
+         Starting [0;1;39mlinger-users.service[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mlinger-users.service[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mresolvconf update[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mPreparation for Network[0m.
+         Starting [0;1;39mDHCP Client[0m...
+         Starting [0;1;39mExtra networking commands.[0m...
+[[0;32m  OK  [0m] Started [0;1;39mD-Bus System Message Bus[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDHCP Client[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mExtra networking commands.[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mNetwork[0m.
+         Starting [0;1;39mPermit User Sessions[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mPermit User Sessions[0m.
+[[0;32m  OK  [0m] Started [0;1;39mGetty on tty1[0m.
+[[0;32m  OK  [0m] Started [0;1;39mSerial Getty on ttyS0[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLogin Prompts[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mMulti-User System[0m.
+[!p]104\[0m[?7h[1G[0J7[32766;32766H[6n8[!p]104\[0m[?7h[1G[0J7[32766;32766H[6n8]3008;start=5b899f34b22f47e8ba33fed1eb3296fe;user=root;hostname=nixos;machineid=accfb8976494404f8f98c43bad658c3a;bootid=229b8bdba2bb45ec9d6641aca7287d99;pid=373;pidfdid=374;comm=(agetty);servicename=serial-getty@ttyS0.service;invocationid=795ffef75931466dab74cbcbba4c7c73;type=service\P+q6E616D65\
+
+[1;32m<<< Welcome to NixOS 26.05.15577.02c2b5b48355 (x86_64) - ttyS0 >>>[0m
+
+
+nixos login: root (automatic login)
+
+]3008;start=af27ec4bc0954a7890cfefb40d218948;user=root;hostname=nixos;machineid=accfb8976494404f8f98c43bad658c3a;bootid=229b8bdba2bb45ec9d6641aca7287d99;pid=373;pidfdid=374;comm=login;targetuser=root;sessionid=3;type=session\[?2004h
+[1;31m[]0;root@nixos: ~root@nixos:~]#[0m cat >/tmp/check.sh <<'EOF'
+[?2004l[?2004h> test "$(readlink /run/current-system)" = /nix/store/f6h2grn81ilfy7cn998smfqzrfzdssar-nixos-system-nixos-26.05.15577.02c2b5b48355 || echo CHECKFAIL 0
+[?2004l[?2004h> test "$(systemctl is-system-running --wait)" = running || echo CHECKFAIL 1
+[?2004l[?2004h> nix-store --verify --check-contents || echo CHECKFAIL 2
+[?2004l[?2004h> test -f /etc/nixos/configuration.nix && test -f /etc/nixos/kernel.config || echo CHECKFAIL 3
+[?2004l[?2004h> grep -qw 'root=/dev/vda1' /proc/cmdline && test ! -e /run/booted-system/initrd || echo CHECKFAIL 4
+[?2004l[?2004h> ! grep -q INITRD /boot/extlinux/extlinux.conf || echo CHECKFAIL 5
+[?2004l[?2004h> test "$(findmnt -n -o FSTYPE /etc)" = overlay && findmnt -n -o OPTIONS /etc | grep -q upperdir=/.rw-etc/upper || echo CHECKFAIL 6
+[?2004l[?2004h> echo persisted > /etc/initrdless-probe || echo CHECKFAIL 7
+[?2004l[?2004h> df -B1 / && du -s -B1 /nix/store /boot || echo CHECKFAIL 8
+[?2004l[?2004h> ip -V | grep -q libbpf && ip link show lo || echo CHECKFAIL 9
+[?2004l[?2004h> getent passwd root nobody nixbld1 >/dev/null && getent group nixbld >/dev/null || echo CHECKFAIL 10
+[?2004l[?2004h> useradd -m -s /bin/sh authprobe && echo authprobe:Correct-Pw-1 | chpasswd || echo CHECKFAIL 11
+[?2004l[?2004h> grep -q '^authprobe:[$]' /etc/shadow || echo CHECKFAIL 12
+[?2004l[?2004h> out=$((sleep 2; echo Correct-Pw-1; sleep 6) | su -s /bin/sh nobody -c "script -qec '/run/wrappers/bin/su authprobe -c whoami' /dev/null") && echo "$out" | tr -d '\r' | grep -q 'authprobe$' || echo CHECKFAIL 13
+[?2004l[?2004h> ! (sleep 2; echo Wrong-Pw; sleep 6) | su -s /bin/sh nobody -c "script -qec '/run/wrappers/bin/su authprobe -c whoami' /dev/null" || echo CHECKFAIL 14
+[?2004l[?2004h> ! printf 'Wrong-Pw\nNew-Pw-22x\nNew-Pw-22x\n' | su -s /bin/sh authprobe -c /run/wrappers/bin/passwd || echo CHECKFAIL 15
+[?2004l[?2004h> printf 'Correct-Pw-1\nNew-Pw-22x\nNew-Pw-22x\n' | su -s /bin/sh authprobe -c /run/wrappers/bin/passwd || echo CHECKFAIL 16
+[?2004l[?2004h> ! (sleep 2; echo Correct-Pw-1; sleep 6) | su -s /bin/sh nobody -c "script -qec '/run/wrappers/bin/su authprobe -c whoami' /dev/null" || echo CHECKFAIL 17
+[?2004l[?2004h> out=$((sleep 2; echo New-Pw-22x; sleep 6) | su -s /bin/sh nobody -c "script -qec '/run/wrappers/bin/su authprobe -c whoami' /dev/null") && echo "$out" | tr -d '\r' | grep -q 'authprobe$' || echo CHECKFAIL 18
+[?2004l[?2004h> userdel -r authprobe && ! getent passwd authprobe || echo CHECKFAIL 19
+[?2004l[?2004h> mkdir -p /mnt && mount -o ro /dev/vdb /mnt || echo CHECKFAIL 20
+[?2004l[?2004h> out=$(su -s /bin/sh nobody -c "HOME=/tmp nix-build --no-out-link /mnt/nix-demo.nix") && test "$(cat $out)" = sandboxed || echo CHECKFAIL 21
+[?2004l[?2004h> nix-store -r /nix/store/rvyzasyplsjsw4mx7jqvwg6zklxa6vib-nixos-system-nixos-26.05.15577.02c2b5b48355 --option substituters file:///mnt --option require-sigs false || echo CHECKFAIL 22
+[?2004l[?2004h> NIX_BUILD_SHELL=/run/current-system/sw/bin/bash nix-shell /mnt/shell-probe.nix --pure --run 'test "$shellMarker" = from-nix-shell && "$hello/bin/hello"'  || echo CHECKFAIL 23
+[?2004l[?2004h> nixos-rebuild switch --no-reexec --store-path /nix/store/rvyzasyplsjsw4mx7jqvwg6zklxa6vib-nixos-system-nixos-26.05.15577.02c2b5b48355 || echo CHECKFAIL 24
+[?2004l[?2004h> test "$(readlink /run/current-system)" = /nix/store/rvyzasyplsjsw4mx7jqvwg6zklxa6vib-nixos-system-nixos-26.05.15577.02c2b5b48355 || echo CHECKFAIL 25
+[?2004l[?2004h> hello | grep -q 'Hello, world!' || echo CHECKFAIL 26
+[?2004l[?2004h> test $(ls -d /nix/var/nix/profiles/system-*-link | wc -l) = 2 || echo CHECKFAIL 27
+[?2004l[?2004h> grep -q /nix/store/f6h2grn81ilfy7cn998smfqzrfzdssar-nixos-system-nixos-26.05.15577.02c2b5b48355 /boot/extlinux/extlinux.conf && grep -q /nix/store/rvyzasyplsjsw4mx7jqvwg6zklxa6vib-nixos-system-nixos-26.05.15577.02c2b5b48355 /boot/extlinux/extlinux.conf || echo CHECKFAIL 28
+[?2004l[?2004h> nixos-rebuild list-generations || echo CHECKFAIL 29
+[?2004l[?2004h> df -B1 / || echo CHECKFAIL 30
+[?2004l[?2004h> echo __CHECK__END__
+[?2004l[?2004h> EOF
+[?2004l[?2004h
+[1;31m[]0;root@nixos: ~root@nixos:~]#[0m sh /tmp/check.sh </dev/null; sync; poweroff
+[?2004lreading the Nix store...
+checking path existence...
+checking link hashes...
+checking store hashes...
+Filesystem     1B-blocks      Used Available Use% Mounted on
+/dev/root      289579008 210632704  56049664  79% /
+193974272	/nix/store
+3641344	/boot
+1: [1;36mlo: [0m<LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+    link/loopback [1;33m00:00:00:00:00:00[0m brd [1;33m00:00:00:00:00:00[0m
+Password: 
+su: Authentication failure
+Changing password for authprobe.
+Current password: passwd: Permission denied
+passwd: password unchanged
+Changing password for authprobe.
+Current password: New password: Retype new password: passwd: password updated successfully
+Password: 
+su: Authentication failure
+[35;1mwarning:[0m $HOME ('/tmp') is not owned by you, falling back to the one defined in the 'passwd' file ('/var/empty')
+this derivation will be built:
+  /nix/store/lhib7g8chf3254f2lrpwh7wq4g8wia8f-daemon-sandbox-probe.drv
+building '/nix/store/lhib7g8chf3254f2lrpwh7wq4g8wia8f-daemon-sandbox-probe.drv'...
+these 11 paths will be fetched (85.7 KiB download, 588.7 KiB unpacked):
+  /nix/store/w35gq75n0n7zjadz7wfqli6pzxyg97zi-X-Restart-Triggers-dbus-broker
+  /nix/store/f4pfh49fsn3cw5skhf3xqzhdnwzd7p69-dbus-1
+  /nix/store/q7awxq6lb5rslbqdbmr0f392ib21fs3m-etc
+  /nix/store/85hjwi0klhacfllgadjyh9ai018n0mxg-etc-metadata.erofs
+  /nix/store/hwaw4aj3gp4kb4gjkrx8f4ymi7dgfdrs-hello-x86_64-unknown-linux-musl-2.12.3
+  /nix/store/rvyzasyplsjsw4mx7jqvwg6zklxa6vib-nixos-system-nixos-26.05.15577.02c2b5b48355
+  /nix/store/2s2p9pfisd8ig02cx1crhrvy4vvg7mwc-system-path
+  /nix/store/1bl06krvibcg2ccbs644ch7gm1qmqrmz-system-units
+  /nix/store/5dsxsmf9adnxix04800lwbrlpj12y5bd-unit-dbus-broker.service
+  /nix/store/sq2qmm433gp8rb22aig1hsagkarhf70k-unit-dbus-broker.service
+  /nix/store/h66qdzfazsjf5l61b68nkbx19za2hq20-user-units
+copying path '/nix/store/hwaw4aj3gp4kb4gjkrx8f4ymi7dgfdrs-hello-x86_64-unknown-linux-musl-2.12.3' from 'file:///mnt'...
+copying path '/nix/store/2s2p9pfisd8ig02cx1crhrvy4vvg7mwc-system-path' from 'file:///mnt'...
+copying path '/nix/store/f4pfh49fsn3cw5skhf3xqzhdnwzd7p69-dbus-1' from 'file:///mnt'...
+copying path '/nix/store/w35gq75n0n7zjadz7wfqli6pzxyg97zi-X-Restart-Triggers-dbus-broker' from 'file:///mnt'...
+copying path '/nix/store/5dsxsmf9adnxix04800lwbrlpj12y5bd-unit-dbus-broker.service' from 'file:///mnt'...
+copying path '/nix/store/sq2qmm433gp8rb22aig1hsagkarhf70k-unit-dbus-broker.service' from 'file:///mnt'...
+copying path '/nix/store/1bl06krvibcg2ccbs644ch7gm1qmqrmz-system-units' from 'file:///mnt'...
+copying path '/nix/store/h66qdzfazsjf5l61b68nkbx19za2hq20-user-units' from 'file:///mnt'...
+copying path '/nix/store/q7awxq6lb5rslbqdbmr0f392ib21fs3m-etc' from 'file:///mnt'...
+copying path '/nix/store/85hjwi0klhacfllgadjyh9ai018n0mxg-etc-metadata.erofs' from 'file:///mnt'...
+copying path '/nix/store/rvyzasyplsjsw4mx7jqvwg6zklxa6vib-nixos-system-nixos-26.05.15577.02c2b5b48355' from 'file:///mnt'...
+[35;1mwarning:[0m you did not specify '--add-root'; the result might be removed by the garbage collector
+/nix/store/rvyzasyplsjsw4mx7jqvwg6zklxa6vib-nixos-system-nixos-26.05.15577.02c2b5b48355
+Hello, world!
+building the system configuration...
+Checking switch inhibitors... done
+activating the configuration...
+remounting /etc...
+reloading user units for root...
+restarting the following user units: nixos-activation.service
+restarting sysinit-reactivation.target
+reloading the following units: dbus-broker.service
+the following new units were started: run-nixos\x2detc\x2dmetadata.FB7JMoXd8p.mount, sysinit-reactivation.target, systemd-tmpfiles-resetup.service
+Done. The new configuration is /nix/store/rvyzasyplsjsw4mx7jqvwg6zklxa6vib-nixos-system-nixos-26.05.15577.02c2b5b48355
+Generation  Build-date           NixOS version             Kernel   Configuration Revision  Specialisation  Current
+2           2026-12-14 10:37:08  26.05.15577.02c2b5b48355  6.18.66  Unknown                 []              True
+1           1970-01-06 23:14:38  26.05.15577.02c2b5b48355  6.18.66  Unknown                 []              False
+Filesystem     1B-blocks      Used Available Use% Mounted on
+/dev/root      289579008 220614656  46067712  83% /
+__CHECK__END__
+[?2004h
+[1;31m[]0;root@nixos: ~root@nixos:~]#[0m          Stopping [0;1;39mSession 1 of User root[0m...
+         Stopping [0;1;39mSession 3 of User root[0m...
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /system/modprobe[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mMulti-User System[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mLogin Prompts[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mReactivate sysinit units[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mTimer Units[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDiscard unused filesystem blocks once a week[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDaily Cleanup of Temporary Directories[0m.
+         Stopping [0;1;39mDHCP Client[0m...
+         Stopping [0;1;39mGetty on tty1[0m...
+         Stopping [0;1;39mNix Daemon[0m...
+         Stopping [0;1;39mPost-Boot Actions[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mReset console on configuration changes[0m.
+         Stopping [0;1;39mSerial Getty on ttyS0[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mSave Transient machine-id to Disk[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mFirst Boot Complete[0m.
+         Stopping [0;1;39mLoad/Save OS Random Seed[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mRe-setup tmpfiles on a system that is already running.[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mGetty on tty1[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSerial Getty on ttyS0[0m.
+[!p]104\[0m[?7h[1G[0J7[32766;32766H[6n8]3008;end=5b899f34b22f47e8ba33fed1eb3296fe\[[0;32m  OK  [0m] Stopped [0;1;39mDHCP Client[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mNix Daemon[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mPost-Boot Actions[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mLoad/Save OS Random Seed[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSession 3 of User root[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSession 1 of User root[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /system/getty[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /system/serial-getty[0m.
+         Stopping [0;1;39mPermit User Sessions[0m...
+         Stopping [0;1;39mUser Manager for UID 0[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mPermit User Sessions[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mNetwork[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mRemote File Systems[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mExtra networking commands.[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPreparation for Network[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mresolvconf update[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Manager for UID 0[0m.
+         Stopping [0;1;39mUser Runtime Directory /run/user/0[0m...
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/user/0[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Runtime Directory /run/user/0[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /user/0[0m.
+         Stopping [0;1;39mUser Login Management[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Login Management[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mBasic System[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPath Units[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDispatch Password Requests to Console Directory Watch[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mForward Password Requests to Wall Directory Watch[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSlice Units[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mUser and Session Slice[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSocket Units[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mNix Daemon Socket[0m.
+         Stopping [0;1;39mD-Bus System Message Bus[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mD-Bus System Message Bus[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mD-Bus System Message Bus Socket[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSystem Initialization[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mApply Kernel Variables[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mLoad Kernel Modules[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mUpdate is Completed[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mRebuild Journal Catalog[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate System Files and Directories[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mLocal File Systems[0m.
+         Unmounting [0;1;39m/mnt[0m...
+         Unmounting [0;1;39m/run/keys[0m...
+         Unmounting [0;1;39m/run/nixos-etc-metadata.FB7JMoXd8p[0m...
+         Unmounting [0;1;39m/run/wrappers[0m...
+[[0;32m  OK  [0m] Unmounted [0;1;39m/mnt[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/keys[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/nixos-etc-metadata.FB7JMoXd8p[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/wrappers[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPreparation for Local File Systems[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSwaps[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mUnmount All Filesystems[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate Static Device Nodes in /dev[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mManage Users and Groups[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mRemount Root and Kernel File Systems[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate Static Device Nodes in /dev gracefully[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Shutdown[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLate Shutdown Services[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mSystem Power Off[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Power Off[0m.
+]3008;end=44e074c06f694d2ebd8a0aa50eee8ace\[   46.023183] reboot: Power down
+=== boot 1: generation 1, switch to generation 2: OK (48 s)
+=== boot 2: generation 2 after reboot, roll back (kvm:tcg)
+
+SYSLINUX 6.04  Copyright (C) 1994-2015 H. Peter Anvin et al
+e%@)0(B[0;37;40m[?25l[2J[1;11H[0;30;44mlqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqk[2;11H[0;30;44mx[0;1;36;44m -------------------------------------------------------- [0;30;44mx[3;11H[0;30;44mtqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqu[4;11H[0;30;44mx[0;7;37;40m NixOS - Default                                          [0;30;44mx[5;11H[0;30;44mx[0;37;44m NixOS - Configuration 2-default (2026-12-14 10:37 - 26.0 [0;30;44mx[6;11H[0;30;44mx[0;37;44m NixOS - Configuration 1-default (1970-01-06 23:14 - 26.0 [0;30;44mx[7;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[8;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[9;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[10;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[11;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[12;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[13;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[14;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[15;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[16;11H[0;30;44mmqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqj[0;31;40m[18;27HPress [Tab] to edit options[0;37;40m[24;1H[0;37;40m[22;1H[K[K[23;1H[K[24;1H[K[25;1H[20;26H[0;37;40mAutomatic boot in [0;1;37;40m1[0;37;40m second...[1;11H[0;30;44mlqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqk[2;11H[0;30;44mx[0;1;36;44m -------------------------------------------------------- [0;30;44mx[3;11H[0;30;44mtqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqu[4;11H[0;30;44mx[0;7;37;40m NixOS - Default                                          [0;30;44mx[5;11H[0;30;44mx[0;37;44m NixOS - Configuration 2-default (2026-12-14 10:37 - 26.0 [0;30;44mx[6;11H[0;30;44mx[0;37;44m NixOS - Configuration 1-default (1970-01-06 23:14 - 26.0 [0;30;44mx[7;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[8;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[9;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[10;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[11;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[12;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[13;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[14;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[15;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[16;11H[0;30;44mmqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqj[0;31;40m[18;27HPress [Tab] to edit options[0;37;40m[24;1H[?25h[?25h[24;1H[0mLoading ../nixos/bic71pmn43gxadbgjsp2ffr1bcdnkyiy-linux-x86_64-unknown-linux-musl-6.18.66-bzImage... ok
+/nix/store/rvyzasyplsjsw4mx7jqvwg6zklxa6vib-nixos-system-nixos-26.05.15577.02c2b5b48355/init: line 10: /proc/cmdline: No such file or directory
+
+[1;32m<<< NixOS Stage 2 >>>[0m
+
+/nix/store/rvyzasyplsjsw4mx7jqvwg6zklxa6vib-nixos-system-nixos-26.05.15577.02c2b5b48355/init: line 114: /dev/fd/63: No such file or directory
+running activation script...
+remounting /etc...
+starting systemd...
+P+q6E616D65\[18t7[32766;32766H[6n8[!p]104\[0m[?7h[1G[0J
+[0;1;39mWelcome to [0m[0;38;2;126;186;228mNixOS 26.05 (Yarara)[0m[0;1;39m![0m
+
+]3008;start=3024da29ca7e41588ad4c08080d3090d;user=root;hostname=nixos;machineid=accfb8976494404f8f98c43bad658c3a;bootid=f47577562d974b25b9f02a0ed3522b85;pid=1;pidfdid=2;comm=systemd;type=boot\[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/getty[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/modprobe[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/serial-getty[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mUser and Session Slice[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDispatch Password Requests to Console Directory Watch[0m.
+[[0;32m  OK  [0m] Started [0;1;39mForward Password Requests to Wall Directory Watch[0m.
+         Expecting device [0;1;39m/dev/ttyS0[0m...
+[[0;32m  OK  [0m] Reached target [0;1;39mPath Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mRemote File Systems[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSlice Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSwaps[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mCredential Encryption/Decryption[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Socket (/dev/log)[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Sockets[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mudev Control Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mudev Kernel Socket[0m.
+         Mounting [0;1;39mHuge Pages File System[0m...
+         Mounting [0;1;39mPOSIX Message Queue File System[0m...
+         Mounting [0;1;39mKernel Configuration File System[0m...
+         Starting [0;1;39mLoad Kernel Module drm[0m...
+         Starting [0;1;39mLoad Kernel Module efi_pstore[0m...
+         Mounting [0;1;39mFUSE Control File System[0m...
+         Starting [0;1;39mJournal Service[0m...
+         Starting [0;1;39mLoad Kernel Modules[0m...
+         Starting [0;1;39mRemount Root and Kernel File Systems[0m...
+         Starting [0;1;39mCreate Static Device Nodes in /dev gracefully[0m...
+         Starting [0;1;39mColdplug All udev Devices[0m...
+[[0;32m  OK  [0m] Mounted [0;1;39mHuge Pages File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mPOSIX Message Queue File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mKernel Configuration File System[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module drm[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module efi_pstore[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mFUSE Control File System[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Modules[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mRemount Root and Kernel File Systems[0m.
+         Starting [0;1;39mLoad/Save OS Random Seed[0m...
+         Starting [0;1;39mApply Kernel Variables[0m...
+[[0;32m  OK  [0m] Started [0;1;39mJournal Service[0m.
+         Starting [0;1;39mFlush Journal to Persistent Storage[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mCreate Static Device Nodes in /dev gracefully[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mApply Kernel Variables[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad/Save OS Random Seed[0m.
+         Starting [0;1;39mManage Users and Groups[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mFlush Journal to Persistent Storage[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mManage Users and Groups[0m.
+         Starting [0;1;39mJournal Log Access Socket[0m...
+         Starting [0;1;39mCreate Static Device Nodes in /dev[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mColdplug All udev Devices[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Log Access Socket[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate Static Device Nodes in /dev[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mPreparation for Local File Systems[0m.
+         Starting [0;1;39mRule-based Manager for Device Events and Files[0m...
+[[0;32m  OK  [0m] Started [0;1;39mRule-based Manager for Device Events and Files[0m.
+[[0;32m  OK  [0m] Found device [0;1;39m/dev/ttyS0[0m.
+         Starting [0;1;39mVirtual Console Setup[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mVirtual Console Setup[0m.
+         Mounting [0;1;39m/run/wrappers[0m...
+[[0;32m  OK  [0m] Mounted [0;1;39m/run/wrappers[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLocal File Systems[0m.
+         Starting [0;1;39mCreate SUID/SGID Wrappers[0m...
+         Starting [0;1;39mCreate System Files and Directories[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mCreate System Files and Directories[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate SUID/SGID Wrappers[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Initialization[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDiscard unused filesystem blocks once a week[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDaily Cleanup of Temporary Directories[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mTimer Units[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mD-Bus System Message Bus Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mNix Daemon Socket[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSocket Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mBasic System[0m.
+         Starting [0;1;39mPost-Boot Actions[0m...
+[[0;32m  OK  [0m] Started [0;1;39mReset console on configuration changes[0m.
+         Starting [0;1;39mresolvconf update[0m...
+         Starting [0;1;39mUser Login Management[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mPost-Boot Actions[0m.
+         Starting [0;1;39mD-Bus System Message Bus[0m...
+[[0;32m  OK  [0m] Started [0;1;39mUser Login Management[0m.
+         Starting [0;1;39mlinger-users.service[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mlinger-users.service[0m.
+[[0;32m  OK  [0m] Started [0;1;39mD-Bus System Message Bus[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mresolvconf update[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mPreparation for Network[0m.
+         Starting [0;1;39mDHCP Client[0m...
+         Starting [0;1;39mExtra networking commands.[0m...
+[[0;32m  OK  [0m] Started [0;1;39mDHCP Client[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mExtra networking commands.[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mNetwork[0m.
+         Starting [0;1;39mPermit User Sessions[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mPermit User Sessions[0m.
+[[0;32m  OK  [0m] Started [0;1;39mGetty on tty1[0m.
+[[0;32m  OK  [0m] Started [0;1;39mSerial Getty on ttyS0[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLogin Prompts[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mMulti-User System[0m.
+[!p]104\[0m[?7h[1G[0J7[32766;32766H[6n8[!p]104\[0m[?7h[1G[0J7[32766;32766H[6n8]3008;start=7cab5d1f09b44556bb58ddcb9bde2b91;user=root;hostname=nixos;machineid=accfb8976494404f8f98c43bad658c3a;bootid=f47577562d974b25b9f02a0ed3522b85;pid=363;pidfdid=364;comm=(agetty);servicename=serial-getty@ttyS0.service;invocationid=12c3d6a86dfb4b418966763e6789e659;type=service\P+q6E616D65\
+
+[1;32m<<< Welcome to NixOS 26.05.15577.02c2b5b48355 (x86_64) - ttyS0 >>>[0m
+
+
+nixos login: root (automatic login)
+
+]3008;start=968eb2ebc1a448b99bc29cc4f9119181;user=root;hostname=nixos;machineid=accfb8976494404f8f98c43bad658c3a;bootid=f47577562d974b25b9f02a0ed3522b85;pid=363;pidfdid=364;comm=login;targetuser=root;sessionid=3;type=session\[?2004h
+[1;31m[]0;root@nixos: ~root@nixos:~]#[0m cat >/tmp/check.sh <<'EOF'
+[?2004l[?2004h> test "$(readlink /run/current-system)" = /nix/store/rvyzasyplsjsw4mx7jqvwg6zklxa6vib-nixos-system-nixos-26.05.15577.02c2b5b48355 || echo CHECKFAIL 0
+[?2004l[?2004h> test -f /etc/nixos/configuration.nix || echo CHECKFAIL 1
+[?2004l[?2004h> test "$(cat /etc/initrdless-probe)" = persisted && test -f /.rw-etc/upper/initrdless-probe || echo CHECKFAIL 2
+[?2004l[?2004h> ! grep -q INITRD /boot/extlinux/extlinux.conf || echo CHECKFAIL 3
+[?2004l[?2004h> ! dmesg | grep -E 'EXT4-fs.*(recovery|orphan)' || echo CHECKFAIL 4
+[?2004l[?2004h> df -B1 / && du -s -B1 /nix/store /boot || echo CHECKFAIL 5
+[?2004l[?2004h> test "$(readlink /run/booted-system)" = /nix/store/rvyzasyplsjsw4mx7jqvwg6zklxa6vib-nixos-system-nixos-26.05.15577.02c2b5b48355 || echo CHECKFAIL 6
+[?2004l[?2004h> hello | grep -q 'Hello, world!' || echo CHECKFAIL 7
+[?2004l[?2004h> nixos-rebuild switch --no-reexec --rollback || echo CHECKFAIL 8
+[?2004l[?2004h> test "$(readlink /run/current-system)" = /nix/store/f6h2grn81ilfy7cn998smfqzrfzdssar-nixos-system-nixos-26.05.15577.02c2b5b48355 || echo CHECKFAIL 9
+[?2004l[?2004h> test ! -e /run/current-system/sw/bin/hello || echo CHECKFAIL 10
+[?2004l[?2004h> echo __CHECK__END__
+[?2004l[?2004h> EOF
+[?2004l[?2004h
+[1;31m[]0;root@nixos: ~root@nixos:~]#[0m sh /tmp/check.sh </dev/null; sync; poweroff
+[?2004lFilesystem     1B-blocks      Used Available Use% Mounted on
+/dev/root      289579008 220610560  46071808  83% /
+200204288	/nix/store
+3641344	/boot
+building the system configuration...
+switching profile from version 2 to 1
+Checking switch inhibitors... done
+activating the configuration...
+remounting /etc...
+reloading user units for root...
+restarting the following user units: nixos-activation.service
+restarting sysinit-reactivation.target
+reloading the following units: dbus-broker.service
+the following new units were started: run-nixos\x2detc\x2dmetadata.BvLauzkzwc.mount, sysinit-reactivation.target, systemd-tmpfiles-resetup.service
+Done. The new configuration is /nix/var/nix/profiles/system
+__CHECK__END__
+[?2004h
+[1;31m[]0;root@nixos: ~root@nixos:~]#[0m          Stopping [0;1;39mSession 1 of User root[0m...
+         Stopping [0;1;39mSession 3 of User root[0m...
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /system/modprobe[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mMulti-User System[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mLogin Prompts[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mReactivate sysinit units[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mTimer Units[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDiscard unused filesystem blocks once a week[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDaily Cleanup of Temporary Directories[0m.
+         Stopping [0;1;39mDHCP Client[0m...
+         Stopping [0;1;39mGetty on tty1[0m...
+         Stopping [0;1;39mPost-Boot Actions[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mReset console on configuration changes[0m.
+         Stopping [0;1;39mSerial Getty on ttyS0[0m...
+         Stopping [0;1;39mLoad/Save OS Random Seed[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mRe-setup tmpfiles on a system that is already running.[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mGetty on tty1[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSerial Getty on ttyS0[0m.
+[!p]104\[0m[?7h[1G[0J7[32766;32766H[6n8]3008;end=7cab5d1f09b44556bb58ddcb9bde2b91\[[0;32m  OK  [0m] Stopped [0;1;39mDHCP Client[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mPost-Boot Actions[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mLoad/Save OS Random Seed[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSession 3 of User root[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSession 1 of User root[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /system/getty[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /system/serial-getty[0m.
+         Stopping [0;1;39mPermit User Sessions[0m...
+         Stopping [0;1;39mUser Manager for UID 0[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mPermit User Sessions[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mNetwork[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mRemote File Systems[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mExtra networking commands.[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPreparation for Network[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mresolvconf update[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Manager for UID 0[0m.
+         Stopping [0;1;39mUser Runtime Directory /run/user/0[0m...
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/user/0[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Runtime Directory /run/user/0[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /user/0[0m.
+         Stopping [0;1;39mUser Login Management[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Login Management[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mBasic System[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPath Units[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDispatch Password Requests to Console Directory Watch[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mForward Password Requests to Wall Directory Watch[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSlice Units[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mUser and Session Slice[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSocket Units[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mNix Daemon Socket[0m.
+         Stopping [0;1;39mD-Bus System Message Bus[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mD-Bus System Message Bus[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mD-Bus System Message Bus Socket[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSystem Initialization[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mApply Kernel Variables[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mLoad Kernel Modules[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate System Files and Directories[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mLocal File Systems[0m.
+         Unmounting [0;1;39m/run/keys[0m...
+         Unmounting [0;1;39m/run/nixos-etc-metadata.BvLauzkzwc[0m...
+         Unmounting [0;1;39m/run/wrappers[0m...
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/keys[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/nixos-etc-metadata.BvLauzkzwc[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/wrappers[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPreparation for Local File Systems[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSwaps[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mUnmount All Filesystems[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate Static Device Nodes in /dev[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mManage Users and Groups[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mRemount Root and Kernel File Systems[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate Static Device Nodes in /dev gracefully[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Shutdown[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLate Shutdown Services[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mSystem Power Off[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Power Off[0m.
+]3008;end=3024da29ca7e41588ad4c08080d3090d\[    7.734628] reboot: Power down
+=== boot 2: generation 2 after reboot, roll back: OK (9 s)
+=== boot 3: generation 1 after reboot (kvm:tcg)
+
+SYSLINUX 6.04  Copyright (C) 1994-2015 H. Peter Anvin et al
+e%@)0(B[0;37;40m[?25l[2J[1;11H[0;30;44mlqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqk[2;11H[0;30;44mx[0;1;36;44m -------------------------------------------------------- [0;30;44mx[3;11H[0;30;44mtqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqu[4;11H[0;30;44mx[0;7;37;40m NixOS - Default                                          [0;30;44mx[5;11H[0;30;44mx[0;37;44m NixOS - Configuration 2-default (2026-12-14 10:37 - 26.0 [0;30;44mx[6;11H[0;30;44mx[0;37;44m NixOS - Configuration 1-default (1970-01-06 23:14 - 26.0 [0;30;44mx[7;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[8;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[9;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[10;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[11;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[12;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[13;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[14;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[15;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[16;11H[0;30;44mmqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqj[0;31;40m[18;27HPress [Tab] to edit options[0;37;40m[24;1H[0;37;40m[22;1H[K[K[23;1H[K[24;1H[K[25;1H[20;26H[0;37;40mAutomatic boot in [0;1;37;40m1[0;37;40m second...[1;11H[0;30;44mlqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqk[2;11H[0;30;44mx[0;1;36;44m -------------------------------------------------------- [0;30;44mx[3;11H[0;30;44mtqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqu[4;11H[0;30;44mx[0;7;37;40m NixOS - Default                                          [0;30;44mx[5;11H[0;30;44mx[0;37;44m NixOS - Configuration 2-default (2026-12-14 10:37 - 26.0 [0;30;44mx[6;11H[0;30;44mx[0;37;44m NixOS - Configuration 1-default (1970-01-06 23:14 - 26.0 [0;30;44mx[7;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[8;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[9;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[10;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[11;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[12;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[13;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[14;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[15;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[16;11H[0;30;44mmqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqj[0;31;40m[18;27HPress [Tab] to edit options[0;37;40m[24;1H[?25h[?25h[24;1H[0mLoading ../nixos/bic71pmn43gxadbgjsp2ffr1bcdnkyiy-linux-x86_64-unknown-linux-musl-6.18.66-bzImage... ok
+/nix/store/f6h2grn81ilfy7cn998smfqzrfzdssar-nixos-system-nixos-26.05.15577.02c2b5b48355/init: line 10: /proc/cmdline: No such file or directory
+
+[1;32m<<< NixOS Stage 2 >>>[0m
+
+/nix/store/f6h2grn81ilfy7cn998smfqzrfzdssar-nixos-system-nixos-26.05.15577.02c2b5b48355/init: line 114: /dev/fd/63: No such file or directory
+running activation script...
+remounting /etc...
+starting systemd...
+P+q6E616D65\[18t7[32766;32766H[6n8[!p]104\[0m[?7h[1G[0J
+[0;1;39mWelcome to [0m[0;38;2;126;186;228mNixOS 26.05 (Yarara)[0m[0;1;39m![0m
+
+]3008;start=11296486d744436abaaa3b27418178f6;user=root;hostname=nixos;machineid=accfb8976494404f8f98c43bad658c3a;bootid=5221169ec258495c893b4d2ad188e759;pid=1;pidfdid=2;comm=systemd;type=boot\[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/getty[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/modprobe[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/serial-getty[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mUser and Session Slice[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDispatch Password Requests to Console Directory Watch[0m.
+[[0;32m  OK  [0m] Started [0;1;39mForward Password Requests to Wall Directory Watch[0m.
+         Expecting device [0;1;39m/dev/ttyS0[0m...
+[[0;32m  OK  [0m] Reached target [0;1;39mPath Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mRemote File Systems[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSlice Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSwaps[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mCredential Encryption/Decryption[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Socket (/dev/log)[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Sockets[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mudev Control Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mudev Kernel Socket[0m.
+         Mounting [0;1;39mHuge Pages File System[0m...
+         Mounting [0;1;39mPOSIX Message Queue File System[0m...
+         Mounting [0;1;39mKernel Configuration File System[0m...
+         Starting [0;1;39mLoad Kernel Module drm[0m...
+         Starting [0;1;39mLoad Kernel Module efi_pstore[0m...
+         Mounting [0;1;39mFUSE Control File System[0m...
+         Starting [0;1;39mJournal Service[0m...
+         Starting [0;1;39mLoad Kernel Modules[0m...
+         Starting [0;1;39mRemount Root and Kernel File Systems[0m...
+         Starting [0;1;39mCreate Static Device Nodes in /dev gracefully[0m...
+         Starting [0;1;39mColdplug All udev Devices[0m...
+[[0;32m  OK  [0m] Mounted [0;1;39mHuge Pages File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mPOSIX Message Queue File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mKernel Configuration File System[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module drm[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module efi_pstore[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mFUSE Control File System[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Modules[0m.
+         Starting [0;1;39mApply Kernel Variables[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mRemount Root and Kernel File Systems[0m.
+         Starting [0;1;39mLoad/Save OS Random Seed[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mApply Kernel Variables[0m.
+[[0;32m  OK  [0m] Started [0;1;39mJournal Service[0m.
+         Starting [0;1;39mFlush Journal to Persistent Storage[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mLoad/Save OS Random Seed[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate Static Device Nodes in /dev gracefully[0m.
+         Starting [0;1;39mManage Users and Groups[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mFlush Journal to Persistent Storage[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mManage Users and Groups[0m.
+         Starting [0;1;39mJournal Log Access Socket[0m...
+         Starting [0;1;39mCreate Static Device Nodes in /dev[0m...
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Log Access Socket[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate Static Device Nodes in /dev[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mPreparation for Local File Systems[0m.
+         Starting [0;1;39mRule-based Manager for Device Events and Files[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mColdplug All udev Devices[0m.
+[[0;32m  OK  [0m] Started [0;1;39mRule-based Manager for Device Events and Files[0m.
+[[0;32m  OK  [0m] Found device [0;1;39m/dev/ttyS0[0m.
+         Starting [0;1;39mVirtual Console Setup[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mVirtual Console Setup[0m.
+         Mounting [0;1;39m/run/wrappers[0m...
+[[0;32m  OK  [0m] Mounted [0;1;39m/run/wrappers[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLocal File Systems[0m.
+         Starting [0;1;39mCreate SUID/SGID Wrappers[0m...
+         Starting [0;1;39mCreate System Files and Directories[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mCreate System Files and Directories[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate SUID/SGID Wrappers[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Initialization[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDiscard unused filesystem blocks once a week[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDaily Cleanup of Temporary Directories[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mTimer Units[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mD-Bus System Message Bus Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mNix Daemon Socket[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSocket Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mBasic System[0m.
+         Starting [0;1;39mPost-Boot Actions[0m...
+[[0;32m  OK  [0m] Started [0;1;39mReset console on configuration changes[0m.
+         Starting [0;1;39mresolvconf update[0m...
+         Starting [0;1;39mUser Login Management[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mPost-Boot Actions[0m.
+         Starting [0;1;39mD-Bus System Message Bus[0m...
+[[0;32m  OK  [0m] Started [0;1;39mUser Login Management[0m.
+         Starting [0;1;39mlinger-users.service[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mlinger-users.service[0m.
+[[0;32m  OK  [0m] Started [0;1;39mD-Bus System Message Bus[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mresolvconf update[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mPreparation for Network[0m.
+         Starting [0;1;39mDHCP Client[0m...
+         Starting [0;1;39mExtra networking commands.[0m...
+[[0;32m  OK  [0m] Started [0;1;39mDHCP Client[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mExtra networking commands.[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mNetwork[0m.
+         Starting [0;1;39mPermit User Sessions[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mPermit User Sessions[0m.
+[[0;32m  OK  [0m] Started [0;1;39mGetty on tty1[0m.
+[[0;32m  OK  [0m] Started [0;1;39mSerial Getty on ttyS0[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLogin Prompts[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mMulti-User System[0m.
+[!p]104\[0m[?7h[1G[0J7[32766;32766H[6n8[!p]104\[0m[?7h[1G[0J7[32766;32766H[6n8]3008;start=70cb715c81824d88838c72da69baf620;user=root;hostname=nixos;machineid=accfb8976494404f8f98c43bad658c3a;bootid=5221169ec258495c893b4d2ad188e759;pid=366;pidfdid=367;comm=(agetty);servicename=serial-getty@ttyS0.service;invocationid=4e2108461a084a52a1bef0cf23b07da0;type=service\P+q6E616D65\
+
+[1;32m<<< Welcome to NixOS 26.05.15577.02c2b5b48355 (x86_64) - ttyS0 >>>[0m
+
+
+nixos login: root (automatic login)
+
+]3008;start=1faa505df1ff440cb44b2ba89758320c;user=root;hostname=nixos;machineid=accfb8976494404f8f98c43bad658c3a;bootid=5221169ec258495c893b4d2ad188e759;pid=366;pidfdid=367;comm=login;targetuser=root;sessionid=3;type=session\[?2004h
+[1;31m[]0;root@nixos: ~root@nixos:~]#[0m cat >/tmp/check.sh <<'EOF'
+[?2004l[?2004h> test "$(readlink /run/current-system)" = /nix/store/f6h2grn81ilfy7cn998smfqzrfzdssar-nixos-system-nixos-26.05.15577.02c2b5b48355 || echo CHECKFAIL 0
+[?2004l[?2004h> test "$(readlink /run/booted-system)" = /nix/store/f6h2grn81ilfy7cn998smfqzrfzdssar-nixos-system-nixos-26.05.15577.02c2b5b48355 || echo CHECKFAIL 1
+[?2004l[?2004h> ! dmesg | grep -E 'EXT4-fs.*(recovery|orphan)' || echo CHECKFAIL 2
+[?2004l[?2004h> test "$(cat /etc/initrdless-probe)" = persisted && rm /etc/initrdless-probe || echo CHECKFAIL 3
+[?2004l[?2004h> nix-store --verify --check-contents || echo CHECKFAIL 4
+[?2004l[?2004h> echo __CHECK__END__
+[?2004l[?2004h> EOF
+[?2004l[?2004h
+[1;31m[]0;root@nixos: ~root@nixos:~]#[0m sh /tmp/check.sh </dev/null; sync; poweroff
+[?2004lreading the Nix store...
+checking path existence...
+checking link hashes...
+checking store hashes...
+__CHECK__END__
+[?2004h
+[1;31m[]0;root@nixos: ~root@nixos:~]#[0m          Stopping [0;1;39mSession 1 of User root[0m...
+         Stopping [0;1;39mSession 3 of User root[0m...
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /system/modprobe[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mMulti-User System[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mLogin Prompts[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mTimer Units[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDiscard unused filesystem blocks once a week[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDaily Cleanup of Temporary Directories[0m.
+         Stopping [0;1;39mDHCP Client[0m...
+         Stopping [0;1;39mGetty on tty1[0m...
+         Stopping [0;1;39mPost-Boot Actions[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mReset console on configuration changes[0m.
+         Stopping [0;1;39mSerial Getty on ttyS0[0m...
+         Stopping [0;1;39mLoad/Save OS Random Seed[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mGetty on tty1[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDHCP Client[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSerial Getty on ttyS0[0m.
+[!p]104\[0m[?7h[1G[0J7[32766;32766H[6n8]3008;end=70cb715c81824d88838c72da69baf620\[[0;32m  OK  [0m] Stopped [0;1;39mPost-Boot Actions[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mLoad/Save OS Random Seed[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSession 1 of User root[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSession 3 of User root[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /system/getty[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /system/serial-getty[0m.
+         Stopping [0;1;39mPermit User Sessions[0m...
+         Stopping [0;1;39mUser Manager for UID 0[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mPermit User Sessions[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mNetwork[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mRemote File Systems[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mExtra networking commands.[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPreparation for Network[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mresolvconf update[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Manager for UID 0[0m.
+         Stopping [0;1;39mUser Runtime Directory /run/user/0[0m...
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/user/0[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Runtime Directory /run/user/0[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /user/0[0m.
+         Stopping [0;1;39mUser Login Management[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Login Management[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mBasic System[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPath Units[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDispatch Password Requests to Console Directory Watch[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mForward Password Requests to Wall Directory Watch[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSlice Units[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mUser and Session Slice[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSocket Units[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mNix Daemon Socket[0m.
+         Stopping [0;1;39mD-Bus System Message Bus[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mD-Bus System Message Bus[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mD-Bus System Message Bus Socket[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSystem Initialization[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mApply Kernel Variables[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mLoad Kernel Modules[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate System Files and Directories[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mLocal File Systems[0m.
+         Unmounting [0;1;39m/run/keys[0m...
+         Unmounting [0;1;39m/run/nixos-etc-metadata.DpxYqLrTwE[0m...
+         Unmounting [0;1;39m/run/wrappers[0m...
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/keys[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/nixos-etc-metadata.DpxYqLrTwE[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/wrappers[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPreparation for Local File Systems[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSwaps[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mUnmount All Filesystems[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate Static Device Nodes in /dev[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mManage Users and Groups[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mRemount Root and Kernel File Systems[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate Static Device Nodes in /dev gracefully[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Shutdown[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLate Shutdown Services[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mSystem Power Off[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Power Off[0m.
+]3008;end=11296486d744436abaaa3b27418178f6\[    7.022488] reboot: Power down
+=== boot 3: generation 1 after reboot: OK (9 s)
+=== boot 4: nix-shell and rebuild from the pinned channel (kvm:tcg)
+
+SYSLINUX 6.04  Copyright (C) 1994-2015 H. Peter Anvin et al
+e%@)0(B[0;37;40m[?25l[2J[1;11H[0;30;44mlqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqk[2;11H[0;30;44mx[0;1;36;44m -------------------------------------------------------- [0;30;44mx[3;11H[0;30;44mtqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqu[4;11H[0;30;44mx[0;7;37;40m NixOS - Default                                          [0;30;44mx[5;11H[0;30;44mx[0;37;44m NixOS - Configuration 2-default (2026-12-14 10:37 - 26.0 [0;30;44mx[6;11H[0;30;44mx[0;37;44m NixOS - Configuration 1-default (1970-01-06 23:14 - 26.0 [0;30;44mx[7;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[8;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[9;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[10;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[11;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[12;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[13;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[14;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[15;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[16;11H[0;30;44mmqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqj[0;31;40m[18;27HPress [Tab] to edit options[0;37;40m[24;1H[0;37;40m[22;1H[K[K[23;1H[K[24;1H[K[25;1H[20;26H[0;37;40mAutomatic boot in [0;1;37;40m1[0;37;40m second...[1;11H[0;30;44mlqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqk[2;11H[0;30;44mx[0;1;36;44m -------------------------------------------------------- [0;30;44mx[3;11H[0;30;44mtqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqu[4;11H[0;30;44mx[0;7;37;40m NixOS - Default                                          [0;30;44mx[5;11H[0;30;44mx[0;37;44m NixOS - Configuration 2-default (2026-12-14 10:37 - 26.0 [0;30;44mx[6;11H[0;30;44mx[0;37;44m NixOS - Configuration 1-default (1970-01-06 23:14 - 26.0 [0;30;44mx[7;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[8;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[9;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[10;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[11;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[12;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[13;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[14;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[15;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[16;11H[0;30;44mmqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqj[0;31;40m[18;27HPress [Tab] to edit options[0;37;40m[24;1H[?25h[?25h[24;1H[0mLoading ../nixos/bic71pmn43gxadbgjsp2ffr1bcdnkyiy-linux-x86_64-unknown-linux-musl-6.18.66-bzImage... ok
+/nix/store/f6h2grn81ilfy7cn998smfqzrfzdssar-nixos-system-nixos-26.05.15577.02c2b5b48355/init: line 10: /proc/cmdline: No such file or directory
+
+[1;32m<<< NixOS Stage 2 >>>[0m
+
+/nix/store/f6h2grn81ilfy7cn998smfqzrfzdssar-nixos-system-nixos-26.05.15577.02c2b5b48355/init: line 114: /dev/fd/63: No such file or directory
+running activation script...
+remounting /etc...
+starting systemd...
+P+q6E616D65\[18t7[32766;32766H[6n8[!p]104\[0m[?7h[1G[0J
+[0;1;39mWelcome to [0m[0;38;2;126;186;228mNixOS 26.05 (Yarara)[0m[0;1;39m![0m
+
+]3008;start=3bfd887ec9194ea9b2f13fe832db79a9;user=root;hostname=nixos;machineid=accfb8976494404f8f98c43bad658c3a;bootid=da28e09f4f384c689397d1de614ea455;pid=1;pidfdid=2;comm=systemd;type=boot\[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/getty[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/modprobe[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/serial-getty[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mUser and Session Slice[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDispatch Password Requests to Console Directory Watch[0m.
+[[0;32m  OK  [0m] Started [0;1;39mForward Password Requests to Wall Directory Watch[0m.
+         Expecting device [0;1;39m/dev/ttyS0[0m...
+[[0;32m  OK  [0m] Reached target [0;1;39mPath Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mRemote File Systems[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSlice Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSwaps[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mCredential Encryption/Decryption[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Socket (/dev/log)[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Sockets[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mudev Control Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mudev Kernel Socket[0m.
+         Mounting [0;1;39mHuge Pages File System[0m...
+         Mounting [0;1;39mPOSIX Message Queue File System[0m...
+         Mounting [0;1;39mKernel Configuration File System[0m...
+         Starting [0;1;39mLoad Kernel Module drm[0m...
+         Starting [0;1;39mLoad Kernel Module efi_pstore[0m...
+         Mounting [0;1;39mFUSE Control File System[0m...
+         Starting [0;1;39mJournal Service[0m...
+         Starting [0;1;39mLoad Kernel Modules[0m...
+         Starting [0;1;39mRemount Root and Kernel File Systems[0m...
+         Starting [0;1;39mCreate Static Device Nodes in /dev gracefully[0m...
+         Starting [0;1;39mColdplug All udev Devices[0m...
+[[0;32m  OK  [0m] Mounted [0;1;39mHuge Pages File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mPOSIX Message Queue File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mKernel Configuration File System[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module drm[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module efi_pstore[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mFUSE Control File System[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Modules[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mRemount Root and Kernel File Systems[0m.
+         Starting [0;1;39mLoad/Save OS Random Seed[0m...
+         Starting [0;1;39mApply Kernel Variables[0m...
+[[0;32m  OK  [0m] Started [0;1;39mJournal Service[0m.
+         Starting [0;1;39mFlush Journal to Persistent Storage[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mApply Kernel Variables[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate Static Device Nodes in /dev gracefully[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad/Save OS Random Seed[0m.
+         Starting [0;1;39mManage Users and Groups[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mFlush Journal to Persistent Storage[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mManage Users and Groups[0m.
+         Starting [0;1;39mJournal Log Access Socket[0m...
+         Starting [0;1;39mCreate Static Device Nodes in /dev[0m...
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Log Access Socket[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate Static Device Nodes in /dev[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mPreparation for Local File Systems[0m.
+         Starting [0;1;39mRule-based Manager for Device Events and Files[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mColdplug All udev Devices[0m.
+[[0;32m  OK  [0m] Started [0;1;39mRule-based Manager for Device Events and Files[0m.
+[[0;32m  OK  [0m] Found device [0;1;39m/dev/ttyS0[0m.
+         Starting [0;1;39mVirtual Console Setup[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mVirtual Console Setup[0m.
+         Mounting [0;1;39m/run/wrappers[0m...
+[[0;32m  OK  [0m] Mounted [0;1;39m/run/wrappers[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLocal File Systems[0m.
+         Starting [0;1;39mCreate SUID/SGID Wrappers[0m...
+         Starting [0;1;39mCreate System Files and Directories[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mCreate System Files and Directories[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate SUID/SGID Wrappers[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Initialization[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDiscard unused filesystem blocks once a week[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDaily Cleanup of Temporary Directories[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mTimer Units[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mD-Bus System Message Bus Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mNix Daemon Socket[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSocket Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mBasic System[0m.
+         Starting [0;1;39mPost-Boot Actions[0m...
+[[0;32m  OK  [0m] Started [0;1;39mReset console on configuration changes[0m.
+         Starting [0;1;39mresolvconf update[0m...
+         Starting [0;1;39mUser Login Management[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mPost-Boot Actions[0m.
+         Starting [0;1;39mD-Bus System Message Bus[0m...
+[[0;32m  OK  [0m] Started [0;1;39mUser Login Management[0m.
+         Starting [0;1;39mlinger-users.service[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mlinger-users.service[0m.
+[[0;32m  OK  [0m] Started [0;1;39mD-Bus System Message Bus[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mresolvconf update[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mPreparation for Network[0m.
+         Starting [0;1;39mDHCP Client[0m...
+         Starting [0;1;39mExtra networking commands.[0m...
+[[0;32m  OK  [0m] Started [0;1;39mDHCP Client[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mExtra networking commands.[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mNetwork[0m.
+         Starting [0;1;39mPermit User Sessions[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mPermit User Sessions[0m.
+[[0;32m  OK  [0m] Started [0;1;39mGetty on tty1[0m.
+[[0;32m  OK  [0m] Started [0;1;39mSerial Getty on ttyS0[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLogin Prompts[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mMulti-User System[0m.
+[!p]104\[0m[?7h[1G[0J7[32766;32766H[6n8[!p]104\[0m[?7h[1G[0J7[32766;32766H[6n8]3008;start=9aafa27e7f924fc5be5b3649472e2b12;user=root;hostname=nixos;machineid=accfb8976494404f8f98c43bad658c3a;bootid=da28e09f4f384c689397d1de614ea455;pid=365;pidfdid=366;comm=(agetty);servicename=serial-getty@ttyS0.service;invocationid=d2b4fe3a3cda43728bbde13b52cb4a5c;type=service\P+q6E616D65\
+
+[1;32m<<< Welcome to NixOS 26.05.15577.02c2b5b48355 (x86_64) - ttyS0 >>>[0m
+
+
+nixos login: root (automatic login)
+
+]3008;start=1e0ffdc4fb1a41d5af4b26afeb524d29;user=root;hostname=nixos;machineid=accfb8976494404f8f98c43bad658c3a;bootid=da28e09f4f384c689397d1de614ea455;pid=365;pidfdid=366;comm=login;targetuser=root;sessionid=3;type=session\[?2004h
+[1;31m[]0;root@nixos: ~root@nixos:~]#[0m cat >/tmp/check.sh <<'EOF'
+[?2004l[?2004h> echo ',+' | sfdisk --no-reread --no-tell-kernel -N 1 /dev/vda && partx -u /dev/vda && resize2fs /dev/vda1 || echo CHECKFAIL 0
+[?2004l[?2004h> df -B1 / || echo CHECKFAIL 1
+[?2004l[?2004h> for i in $(seq 90); do ip -4 route show default | grep -q . && getent hosts releases.nixos.org >/dev/null && break; sleep 1; done; ip -4 route show default | grep -q . && getent hosts releases.nixos.org || echo CHECKFAIL 2
+[?2004l[?2004h> nix-channel --add https://releases.nixos.org/nixos/26.05/nixos-26.05.15577.02c2b5b48355 nixos || echo CHECKFAIL 3
+[?2004l[?2004h> nix-channel --update || echo CHECKFAIL 4
+[?2004l[?2004h> nix-shell -p hello --run hello || echo CHECKFAIL 5
+[?2004l[?2004h> nix-shell -p hello --run 'echo "int main(void) { return 0; }" > /tmp/shell-probe.c; "$CC" /tmp/shell-probe.c -o /tmp/shell-probe && /tmp/shell-probe'  || echo CHECKFAIL 6
+[?2004l[?2004h> cfg=/etc/nixos/configuration.nix; grep -q networking.hostName $cfg || cfg=/etc/nixos/base-configuration.nix; sed -i 's/networking.hostName = "nixos";/environment.systemPackages = [ pkgs.hello ]; networking.hostName = "nixos";/' $cfg || echo CHECKFAIL 7
+[?2004l[?2004h> nixos-rebuild switch || echo CHECKFAIL 8
+[?2004l[?2004h> test "$(readlink /run/current-system)" != /nix/store/f6h2grn81ilfy7cn998smfqzrfzdssar-nixos-system-nixos-26.05.15577.02c2b5b48355 || echo CHECKFAIL 9
+[?2004l[?2004h> hello | grep -q 'Hello, world!' || echo CHECKFAIL 10
+[?2004l[?2004h> nixos-rebuild list-generations || echo CHECKFAIL 11
+[?2004l[?2004h> df -B1 / || echo CHECKFAIL 12
+[?2004l[?2004h> echo __CHECK__END__
+[?2004l[?2004h> EOF
+[?2004l[?2004h
+[1;31m[]0;root@nixos: ~root@nixos:~]#[0m sh /tmp/check.sh </dev/null; sync; poweroff
+[?2004lDisk /dev/vda: 8.31 GiB, 8918138880 bytes, 17418240 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: dos
+Disk identifier: 0xb223f9a2
+
+Old situation:
+
+Device     Boot Start    End Sectors  Size Id Type
+/dev/vda1        2048 641023  638976  312M 83 Linux
+
+/dev/vda1: 
+New situation:
+Disklabel type: dos
+Disk identifier: 0xb223f9a2
+
+Device     Boot Start      End  Sectors  Size Id Type
+/dev/vda1        2048 17418239 17416192  8.3G 83 Linux
+
+The partition table has been altered.
+resize2fs 1.47.4 (6-Mar-2025)
+Filesystem at /dev/vda1 is mounted on /; on-line resizing required
+old_desc_blocks = 1, new_desc_blocks = 2
+The filesystem on /dev/vda1 is now 2177024 (4k) blocks long.
+
+Filesystem      1B-blocks      Used  Available Use% Mounted on
+/dev/root      8441634816 221831168 7856340992   3% /
+199.232.173.91    dualstack.n.sni.global.fastly.net  dualstack.n.sni.global.fastly.net releases.nixos.org
+unpacking 1 channels...
+these 49 paths will be fetched (122.7 MiB download, 405.6 MiB unpacked):
+  /nix/store/y3wsyn8qwa6l34pwn3p3602jnwc8p0q1-acl-2.4.0
+  /nix/store/g23wn4x1ny1bwgn3g5d2s0zhvhsk0r8a-attr-2.6.0
+  /nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9
+  /nix/store/9g53s4a9kv7k5xbfjhyaxjymgw62di6r-bash-interactive-5.3p9
+  /nix/store/3zv0slhf2ppzi3c26152d14mac395ga4-binutils-2.46
+  /nix/store/6ms5fnz8scwhjp45amncdwp6ai0gri0q-binutils-2.46-lib
+  /nix/store/7npg499d1xbb604shcwfzvx7gv3s1mcp-binutils-wrapper-2.46
+  /nix/store/w76qjlna8qbmc1yn1xks1ydi5lnqc2as-bzip2-1.0.8
+  /nix/store/4r8r5w2yp7k3vc6qwcq7h7qmh0z345a8-bzip2-1.0.8-bin
+  /nix/store/p7ip75rls2g87d1yy4568djpa244c7ww-coreutils-9.11
+  /nix/store/82v57x7crgk014ikixd9p0v3rxg1ixkn-diffutils-3.12
+  /nix/store/21v18lwd38455s9z1vmnrdmh7yysiayn-ed-1.22.5
+  /nix/store/pa1bfn4mdbynsh9bsrpqxbzrqp0hpv46-expand-response-params
+  /nix/store/hh4viqcf7kvn7px30kyk37n5nlaxzbsh-file-5.47
+  /nix/store/8kxpzdb09cbn252h8wl14zds9jgbw2q0-findutils-4.10.0
+  /nix/store/4rjdy6b81diqiz3jg8ml11rpfwf9z99l-gawk-5.4.1
+  /nix/store/pkb2bibhgwnnnjcngk6h95db9mjfy7k0-gcc-15.3.0
+  /nix/store/zsxcf54ml6jr2wjqh29a30lh46h166wi-gcc-15.3.0-lib
+  /nix/store/2363dpqxdj1i2xwr3fxnxvz6qkvkprcf-gcc-15.3.0-libgcc
+  /nix/store/1pin5ppvqb4k98yms7xw7xpwb88gilwh-gcc-wrapper-15.3.0
+  /nix/store/pagq7gjgxqbi09g0091x2cxwq2kwxyx8-glibc-2.42-103
+  /nix/store/63q6d44vsh55d3scq8fg5lrbyxwc5x13-glibc-2.42-103-bin
+  /nix/store/cb7d4q7zpd9mhr3mr4a32845cqj8nqdy-glibc-2.42-103-dev
+  /nix/store/mj97i6rsm5lb5yf93mvd6wjv9f0qhkxr-gmp-6.3.0
+  /nix/store/7rcmn800p2z9igkimssaymrzayqmvsap-gmp-with-cxx-6.3.0
+  /nix/store/j680g98m35r6k5kqiq4ysa0frrxg344c-gnu-config-2024-01-01
+  /nix/store/hi1zxw2mg94cwrpbq1s8bbjm1k5y3vci-gnugrep-3.12
+  /nix/store/07cyn5i8qazrk1cf27qvqnxq2lkp7ycb-gnumake-4.4.1
+  /nix/store/r3fwyjb1k9v7y6qd5l2jq1sx3b46dx2y-gnused-4.10
+  /nix/store/4bpa8yn2f1kayn7b301xdr38ajqnjxll-gnutar-1.35
+  /nix/store/k9xrx25rwpayzjrhr6wfcwkbyqi124pp-gzip-1.14
+  /nix/store/vmg6xkpgylls4kmzd2di3w4886c34bwp-hello-2.12.3
+  /nix/store/wrl3p96bxihisrpdxy45zx5w4n16jvrh-isl-0.20
+  /nix/store/9br0r2ha5l05vgz0vprx5x6qk95wb1xi-libidn2-2.3.8
+  /nix/store/bba6xzvmiarrrw5crih9d2j9aizg0905-libmpc-1.4.0
+  /nix/store/8d3i3gbkykk49napivn47klzg4225760-libunistring-1.4.2
+  /nix/store/2bq8lqglmbgv9xqn6fv5gwyfj8c0nmvm-linux-headers-6.18.7
+  /nix/store/m71yd7700zhml0hcmxnny75anlr4j0gh-mpfr-4.2.2
+  /nix/store/h46vxac05a23bbxkgs8zvp422arw172k-ncurses-6.6
+  /nix/store/fr27cn5zzgj5i2f749r81gi8057i636k-patch-2.8
+  /nix/store/cy47fl747h9dswz4xxx44qbxsj9hg5bq-patchelf-0.15.2
+  /nix/store/9vdxdyhpaxdfffsk83azyjwgwasvcrmj-pcre2-10.49
+  /nix/store/rykcybqhb849f12cjkd9q24xhxyyhqra-readline-8.3p3
+  /nix/store/z3mnbdxh0lxamfj98s9walfx3h4yh2qp-stdenv-linux
+  /nix/store/8yh9y23sys073hqz48lrdp4f78yc8pzi-update-autotools-gnu-config-scripts-hook
+  /nix/store/3y5kz09v351q95k45l2cn692skw2x910-xgcc-15.3.0-libgcc
+  /nix/store/yswjx27hm298h17sps5j3lx7n1lsw0f3-xz-5.8.4
+  /nix/store/6wrqkq2q60rx39qxqbbmsn1qp1vnxik8-xz-5.8.4-bin
+  /nix/store/z40ci0k5kkb1b9w7hb3lnabr8h6dmjsj-zlib-1.3.2
+copying path '/nix/store/j680g98m35r6k5kqiq4ysa0frrxg344c-gnu-config-2024-01-01' from 'https://cache.nixos.org'...
+copying path '/nix/store/3y5kz09v351q95k45l2cn692skw2x910-xgcc-15.3.0-libgcc' from 'https://cache.nixos.org'...
+copying path '/nix/store/2363dpqxdj1i2xwr3fxnxvz6qkvkprcf-gcc-15.3.0-libgcc' from 'https://cache.nixos.org'...
+copying path '/nix/store/8d3i3gbkykk49napivn47klzg4225760-libunistring-1.4.2' from 'https://cache.nixos.org'...
+copying path '/nix/store/2bq8lqglmbgv9xqn6fv5gwyfj8c0nmvm-linux-headers-6.18.7' from 'https://cache.nixos.org'...
+copying path '/nix/store/8yh9y23sys073hqz48lrdp4f78yc8pzi-update-autotools-gnu-config-scripts-hook' from 'https://cache.nixos.org'...
+copying path '/nix/store/9br0r2ha5l05vgz0vprx5x6qk95wb1xi-libidn2-2.3.8' from 'https://cache.nixos.org'...
+copying path '/nix/store/pagq7gjgxqbi09g0091x2cxwq2kwxyx8-glibc-2.42-103' from 'https://cache.nixos.org'...
+copying path '/nix/store/y3wsyn8qwa6l34pwn3p3602jnwc8p0q1-acl-2.4.0' from 'https://cache.nixos.org'...
+copying path '/nix/store/g23wn4x1ny1bwgn3g5d2s0zhvhsk0r8a-attr-2.6.0' from 'https://cache.nixos.org'...
+copying path '/nix/store/8favl12dxjfxwzgqq5jh53k2kjn19nn9-bash-5.3p9' from 'https://cache.nixos.org'...
+copying path '/nix/store/w76qjlna8qbmc1yn1xks1ydi5lnqc2as-bzip2-1.0.8' from 'https://cache.nixos.org'...
+copying path '/nix/store/21v18lwd38455s9z1vmnrdmh7yysiayn-ed-1.22.5' from 'https://cache.nixos.org'...
+copying path '/nix/store/pa1bfn4mdbynsh9bsrpqxbzrqp0hpv46-expand-response-params' from 'https://cache.nixos.org'...
+copying path '/nix/store/4rjdy6b81diqiz3jg8ml11rpfwf9z99l-gawk-5.4.1' from 'https://cache.nixos.org'...
+copying path '/nix/store/zsxcf54ml6jr2wjqh29a30lh46h166wi-gcc-15.3.0-lib' from 'https://cache.nixos.org'...
+copying path '/nix/store/63q6d44vsh55d3scq8fg5lrbyxwc5x13-glibc-2.42-103-bin' from 'https://cache.nixos.org'...
+copying path '/nix/store/mj97i6rsm5lb5yf93mvd6wjv9f0qhkxr-gmp-6.3.0' from 'https://cache.nixos.org'...
+copying path '/nix/store/07cyn5i8qazrk1cf27qvqnxq2lkp7ycb-gnumake-4.4.1' from 'https://cache.nixos.org'...
+copying path '/nix/store/r3fwyjb1k9v7y6qd5l2jq1sx3b46dx2y-gnused-4.10' from 'https://cache.nixos.org'...
+copying path '/nix/store/vmg6xkpgylls4kmzd2di3w4886c34bwp-hello-2.12.3' from 'https://cache.nixos.org'...
+copying path '/nix/store/h46vxac05a23bbxkgs8zvp422arw172k-ncurses-6.6' from 'https://cache.nixos.org'...
+copying path '/nix/store/9vdxdyhpaxdfffsk83azyjwgwasvcrmj-pcre2-10.49' from 'https://cache.nixos.org'...
+copying path '/nix/store/yswjx27hm298h17sps5j3lx7n1lsw0f3-xz-5.8.4' from 'https://cache.nixos.org'...
+copying path '/nix/store/z40ci0k5kkb1b9w7hb3lnabr8h6dmjsj-zlib-1.3.2' from 'https://cache.nixos.org'...
+copying path '/nix/store/4bpa8yn2f1kayn7b301xdr38ajqnjxll-gnutar-1.35' from 'https://cache.nixos.org'...
+copying path '/nix/store/4r8r5w2yp7k3vc6qwcq7h7qmh0z345a8-bzip2-1.0.8-bin' from 'https://cache.nixos.org'...
+copying path '/nix/store/6ms5fnz8scwhjp45amncdwp6ai0gri0q-binutils-2.46-lib' from 'https://cache.nixos.org'...
+copying path '/nix/store/hh4viqcf7kvn7px30kyk37n5nlaxzbsh-file-5.47' from 'https://cache.nixos.org'...
+copying path '/nix/store/fr27cn5zzgj5i2f749r81gi8057i636k-patch-2.8' from 'https://cache.nixos.org'...
+copying path '/nix/store/6wrqkq2q60rx39qxqbbmsn1qp1vnxik8-xz-5.8.4-bin' from 'https://cache.nixos.org'...
+copying path '/nix/store/wrl3p96bxihisrpdxy45zx5w4n16jvrh-isl-0.20' from 'https://cache.nixos.org'...
+copying path '/nix/store/m71yd7700zhml0hcmxnny75anlr4j0gh-mpfr-4.2.2' from 'https://cache.nixos.org'...
+copying path '/nix/store/k9xrx25rwpayzjrhr6wfcwkbyqi124pp-gzip-1.14' from 'https://cache.nixos.org'...
+copying path '/nix/store/hi1zxw2mg94cwrpbq1s8bbjm1k5y3vci-gnugrep-3.12' from 'https://cache.nixos.org'...
+copying path '/nix/store/cb7d4q7zpd9mhr3mr4a32845cqj8nqdy-glibc-2.42-103-dev' from 'https://cache.nixos.org'...
+copying path '/nix/store/rykcybqhb849f12cjkd9q24xhxyyhqra-readline-8.3p3' from 'https://cache.nixos.org'...
+copying path '/nix/store/9g53s4a9kv7k5xbfjhyaxjymgw62di6r-bash-interactive-5.3p9' from 'https://cache.nixos.org'...
+copying path '/nix/store/bba6xzvmiarrrw5crih9d2j9aizg0905-libmpc-1.4.0' from 'https://cache.nixos.org'...
+copying path '/nix/store/3zv0slhf2ppzi3c26152d14mac395ga4-binutils-2.46' from 'https://cache.nixos.org'...
+copying path '/nix/store/pkb2bibhgwnnnjcngk6h95db9mjfy7k0-gcc-15.3.0' from 'https://cache.nixos.org'...
+copying path '/nix/store/7rcmn800p2z9igkimssaymrzayqmvsap-gmp-with-cxx-6.3.0' from 'https://cache.nixos.org'...
+copying path '/nix/store/cy47fl747h9dswz4xxx44qbxsj9hg5bq-patchelf-0.15.2' from 'https://cache.nixos.org'...
+copying path '/nix/store/p7ip75rls2g87d1yy4568djpa244c7ww-coreutils-9.11' from 'https://cache.nixos.org'...
+copying path '/nix/store/82v57x7crgk014ikixd9p0v3rxg1ixkn-diffutils-3.12' from 'https://cache.nixos.org'...
+copying path '/nix/store/8kxpzdb09cbn252h8wl14zds9jgbw2q0-findutils-4.10.0' from 'https://cache.nixos.org'...
+copying path '/nix/store/7npg499d1xbb604shcwfzvx7gv3s1mcp-binutils-wrapper-2.46' from 'https://cache.nixos.org'...
+copying path '/nix/store/1pin5ppvqb4k98yms7xw7xpwb88gilwh-gcc-wrapper-15.3.0' from 'https://cache.nixos.org'...
+copying path '/nix/store/z3mnbdxh0lxamfj98s9walfx3h4yh2qp-stdenv-linux' from 'https://cache.nixos.org'...
+Hello, world!
+building the system configuration...
+[35;1mevaluation warning:[0m `i18n.supportedLocales` is deprecated in favor of `i18n.extraLocales`,
+                    and it seems you are using `i18n.supportedLocales` and forgot to
+                    include some locales specified in `i18n.defaultLocale`,
+                    `i18n.extraLocales` or `i18n.extraLocaleSettings`.
+
+                    If you're trying to install additional locales not specified in
+                    `i18n.defaultLocale` or `i18n.extraLocaleSettings`, consider adding
+                    only those locales to `i18n.extraLocales`.
+these 14 derivations will be built:
+  /nix/store/445izk1ahcix48pl46b112lc071y2xg0-etc-lowerdir.drv
+  /nix/store/mbm21rslcmgap15rfghj2xibi5jaazq3-etc.drv
+  /nix/store/ka5nzml7ac0p822yf9pnxbylsjl48iy6-etc-json.drv
+  /nix/store/ric7v8k87l56rxfcvwf00015fzixhd7g-etc-dump.drv
+  /nix/store/qmjps477v21595lrlb9h12ys3klya709-etc-metadata.erofs.drv
+  /nix/store/i4cnjs487qmnksx2qgbn9f97kg1w0sv6-activate.drv
+  /nix/store/m8x6qasdizc7p566qv8nsp20d77hz8b4-dry-activate.drv
+  /nix/store/rmdcvl0gad7485lsqj30619jbrkalpf9-ensure-all-wrappers-paths-exist.drv
+  /nix/store/rxcy7g8vsikaw74pnqqy4ry9ri913qy7-stage-2-init.sh.drv
+  /nix/store/wyp5aa6abj4gybi2cnjm7vm0wk74jcaz-boot.json.drv
+  /nix/store/yr7wg96a7xda0mbvcy27c40ivsjhnbkr-make-shell-wrapper-hook.drv
+  /nix/store/2ymj9kqlq89qzzvy2n11wmrwqldaaa2z-nixos-system-nixos-26.05.15577.02c2b5b48355.drv
+  /nix/store/l9yyl44sahlr6fxgbf5ldf4gz3dvjlhs-closure-info.drv
+  /nix/store/wm748gy0hj16yji8pkany045v8q6s88p-nixos-system-nixos-26.05.15577.02c2b5b48355.drv
+these 36 paths will be fetched (69.5 MiB download, 180.7 MiB unpacked):
+  /nix/store/dzns8wf7yn499p7zdhqi8i90g81mbdia-composefs-1.0.8
+  /nix/store/jn9llxly225q09fsam66qp63qdzlzn8g-composefs-1.0.8-dev
+  /nix/store/v4qhphmjn4qik6x1p18ppajdyqnd0hsy-composefs-1.0.8-lib
+  /nix/store/q63b56c9nhg5l2bp28lhmqyrjvxyb218-die-hook
+  /nix/store/11b0spnwvxvp66lr4v4aa70pc6sk299p-erofs-utils-1.9.1
+  /nix/store/pms1mrf2nsgf1vpc8g1i5vvhfl8lgmrn-expat-2.10.0
+  /nix/store/177ynngb17q2a3hbj12dbbh5619c7bp3-fuse-2.9.9
+  /nix/store/3wwgfhnrlk2l731sl6brq16875z0zz8i-gdbm-1.26-lib
+  /nix/store/jkm13adf56r0nbj3cnyrw1xnyijxjij5-gnu-config-2024-01-01
+  /nix/store/08dv67w585sm3qpmnl8nr78j6xfi03fz-jq-1.8.2
+  /nix/store/6xykgw2bgwf1hc3299142m17xf4qzkys-jq-1.8.2-bin
+  /nix/store/rdghl6qwqkg813j4fw9bkr3hnl9lck67-jq-1.8.2-dev
+  /nix/store/xirhlms1yhi2i38l7x5inzlj14s04jh5-libcap-ng-0.9.3
+  /nix/store/swqizx9glhhv8sbszhm8ffc2vfghqd9y-libdeflate-1.25
+  /nix/store/qsw8ik69x99j8g4imz9sh30z1illkzpm-libffi-3.8.0
+  /nix/store/dcfwccwwqmksmvn3ngpnghgayyazxx59-libxcrypt-4.5.2
+  /nix/store/iknlf8am32rhc0lp9mi8z7a99dk9pq7a-lz4-1.10.0-lib
+  /nix/store/0kk05fksy78xybp0jvvbnyiindqxz7ag-mailcap-2.1.54
+  /nix/store/s8m2n6akqrq5r6n20ja4d1mr5p4579fh-mpdecimal-4.0.1
+  /nix/store/9d0sg2bzh614k3ln9vzhw6m46js7kxr5-oniguruma-6.9.10-lib
+  /nix/store/fxd9n2781bcgdpx0rfcn3f8jmll2miam-openssl-3.6.5
+  /nix/store/9qkpw9669q6w9nl6bmh2k35nq76i52nf-python3-3.13.18
+  /nix/store/vyxbdhxnm07nr9f2l7b35vhrwp1rfm7b-sqlite-3.53.3
+  /nix/store/c87c59yfdfqh5zxabb04413zksmwcz87-stdenv-linux
+  /nix/store/y2x4lg1q7cxywr1ikxiwxshckgh4q7z4-stdenv-linux
+  /nix/store/bkzf01qns5vijx9s1p64sbai52nip510-systemd-minimal-libs-260.5
+  /nix/store/jyxqrqac17bajsr0irn9cbkq0grg733l-tzdata-2026f
+  /nix/store/qnvj62yysxh8fjflc4xfjx820ja06q2b-update-autotools-gnu-config-scripts-hook
+  /nix/store/xhzpw4x54fjbd3qvxpljdgm5yiaz4w8b-util-linux-2.42.4-lib
+  /nix/store/a1rnyjwxjyjjg35xjxmyc0mk4ay8lrhn-util-linux-minimal-2.42.4-bin
+  /nix/store/l9s4gvvpy23kfa3hlna2qm2gvgcdm3jb-util-linux-minimal-2.42.4-lib
+  /nix/store/bz4yqk017al8s8y29fqrgpcfdiknql6c-util-linux-minimal-2.42.4-login
+  /nix/store/05x7v5kpwqlfc7vd04g7ld5nxj8qxw59-util-linux-minimal-2.42.4-mount
+  /nix/store/cv5yg9yanj34cj9cj4rdbbxkvfkhmm78-util-linux-minimal-2.42.4-swap
+  /nix/store/i2bbyfvdf8vjpicmaglcwa5hq5ir7cgb-xxhash-0.8.3
+  /nix/store/lvsxc7x14m050phwag36f3ml1kwy0axv-zstd-1.5.7
+copying path '/nix/store/9d0sg2bzh614k3ln9vzhw6m46js7kxr5-oniguruma-6.9.10-lib' from 'https://cache.nixos.org'...
+copying path '/nix/store/jkm13adf56r0nbj3cnyrw1xnyijxjij5-gnu-config-2024-01-01' from 'https://cache.nixos.org'...
+copying path '/nix/store/q63b56c9nhg5l2bp28lhmqyrjvxyb218-die-hook' from 'https://cache.nixos.org'...
+copying path '/nix/store/y2x4lg1q7cxywr1ikxiwxshckgh4q7z4-stdenv-linux' from 'https://cache.nixos.org'...
+copying path '/nix/store/swqizx9glhhv8sbszhm8ffc2vfghqd9y-libdeflate-1.25' from 'https://cache.nixos.org'...
+copying path '/nix/store/iknlf8am32rhc0lp9mi8z7a99dk9pq7a-lz4-1.10.0-lib' from 'https://cache.nixos.org'...
+copying path '/nix/store/i2bbyfvdf8vjpicmaglcwa5hq5ir7cgb-xxhash-0.8.3' from 'https://cache.nixos.org'...
+copying path '/nix/store/lvsxc7x14m050phwag36f3ml1kwy0axv-zstd-1.5.7' from 'https://cache.nixos.org'...
+copying path '/nix/store/0kk05fksy78xybp0jvvbnyiindqxz7ag-mailcap-2.1.54' from 'https://cache.nixos.org'...
+copying path '/nix/store/fxd9n2781bcgdpx0rfcn3f8jmll2miam-openssl-3.6.5' from 'https://cache.nixos.org'...
+copying path '/nix/store/vyxbdhxnm07nr9f2l7b35vhrwp1rfm7b-sqlite-3.53.3' from 'https://cache.nixos.org'...
+copying path '/nix/store/jyxqrqac17bajsr0irn9cbkq0grg733l-tzdata-2026f' from 'https://cache.nixos.org'...
+copying path '/nix/store/pms1mrf2nsgf1vpc8g1i5vvhfl8lgmrn-expat-2.10.0' from 'https://cache.nixos.org'...
+copying path '/nix/store/l9s4gvvpy23kfa3hlna2qm2gvgcdm3jb-util-linux-minimal-2.42.4-lib' from 'https://cache.nixos.org'...
+copying path '/nix/store/3wwgfhnrlk2l731sl6brq16875z0zz8i-gdbm-1.26-lib' from 'https://cache.nixos.org'...
+copying path '/nix/store/xirhlms1yhi2i38l7x5inzlj14s04jh5-libcap-ng-0.9.3' from 'https://cache.nixos.org'...
+copying path '/nix/store/qsw8ik69x99j8g4imz9sh30z1illkzpm-libffi-3.8.0' from 'https://cache.nixos.org'...
+copying path '/nix/store/dcfwccwwqmksmvn3ngpnghgayyazxx59-libxcrypt-4.5.2' from 'https://cache.nixos.org'...
+copying path '/nix/store/s8m2n6akqrq5r6n20ja4d1mr5p4579fh-mpdecimal-4.0.1' from 'https://cache.nixos.org'...
+building '/nix/store/yr7wg96a7xda0mbvcy27c40ivsjhnbkr-make-shell-wrapper-hook.drv'...
+copying path '/nix/store/qnvj62yysxh8fjflc4xfjx820ja06q2b-update-autotools-gnu-config-scripts-hook' from 'https://cache.nixos.org'...
+copying path '/nix/store/08dv67w585sm3qpmnl8nr78j6xfi03fz-jq-1.8.2' from 'https://cache.nixos.org'...
+copying path '/nix/store/bz4yqk017al8s8y29fqrgpcfdiknql6c-util-linux-minimal-2.42.4-login' from 'https://cache.nixos.org'...
+copying path '/nix/store/c87c59yfdfqh5zxabb04413zksmwcz87-stdenv-linux' from 'https://cache.nixos.org'...
+copying path '/nix/store/bkzf01qns5vijx9s1p64sbai52nip510-systemd-minimal-libs-260.5' from 'https://cache.nixos.org'...
+building '/nix/store/m8x6qasdizc7p566qv8nsp20d77hz8b4-dry-activate.drv'...
+copying path '/nix/store/6xykgw2bgwf1hc3299142m17xf4qzkys-jq-1.8.2-bin' from 'https://cache.nixos.org'...
+copying path '/nix/store/rdghl6qwqkg813j4fw9bkr3hnl9lck67-jq-1.8.2-dev' from 'https://cache.nixos.org'...
+building '/nix/store/rmdcvl0gad7485lsqj30619jbrkalpf9-ensure-all-wrappers-paths-exist.drv'...
+copying path '/nix/store/05x7v5kpwqlfc7vd04g7ld5nxj8qxw59-util-linux-minimal-2.42.4-mount' from 'https://cache.nixos.org'...
+copying path '/nix/store/cv5yg9yanj34cj9cj4rdbbxkvfkhmm78-util-linux-minimal-2.42.4-swap' from 'https://cache.nixos.org'...
+Checking that Nix store paths of all wrapped programs exist... OK
+building '/nix/store/ka5nzml7ac0p822yf9pnxbylsjl48iy6-etc-json.drv'...
+copying path '/nix/store/a1rnyjwxjyjjg35xjxmyc0mk4ay8lrhn-util-linux-minimal-2.42.4-bin' from 'https://cache.nixos.org'...
+building '/nix/store/445izk1ahcix48pl46b112lc071y2xg0-etc-lowerdir.drv'...
+building '/nix/store/mbm21rslcmgap15rfghj2xibi5jaazq3-etc.drv'...
+copying path '/nix/store/xhzpw4x54fjbd3qvxpljdgm5yiaz4w8b-util-linux-2.42.4-lib' from 'https://cache.nixos.org'...
+copying path '/nix/store/v4qhphmjn4qik6x1p18ppajdyqnd0hsy-composefs-1.0.8-lib' from 'https://cache.nixos.org'...
+copying path '/nix/store/9qkpw9669q6w9nl6bmh2k35nq76i52nf-python3-3.13.18' from 'https://cache.nixos.org'...
+building '/nix/store/rxcy7g8vsikaw74pnqqy4ry9ri913qy7-stage-2-init.sh.drv'...
+copying path '/nix/store/dzns8wf7yn499p7zdhqi8i90g81mbdia-composefs-1.0.8' from 'https://cache.nixos.org'...
+Running phase: patchPhase
+Running phase: updateAutotoolsGnuConfigScriptsPhase
+Running phase: updateAutotoolsGnuConfigScriptsPhase
+Running phase: configurePhase
+copying path '/nix/store/jn9llxly225q09fsam66qp63qdzlzn8g-composefs-1.0.8-dev' from 'https://cache.nixos.org'...
+no configure script, doing nothing
+Running phase: buildPhase
+Running phase: checkPhase
+Running phase: installPhase
+no Makefile or custom installPhase, doing nothing
+Running phase: fixupPhase
+shrinking RPATHs of ELF executables and libraries in /nix/store/k84xnbl2bdmisiifzykjm2wr3vaviah1-stage-2-init.sh
+checking for references to /build/ in /nix/store/k84xnbl2bdmisiifzykjm2wr3vaviah1-stage-2-init.sh...
+patching script interpreter paths in /nix/store/k84xnbl2bdmisiifzykjm2wr3vaviah1-stage-2-init.sh
+copying path '/nix/store/177ynngb17q2a3hbj12dbbh5619c7bp3-fuse-2.9.9' from 'https://cache.nixos.org'...
+copying path '/nix/store/11b0spnwvxvp66lr4v4aa70pc6sk299p-erofs-utils-1.9.1' from 'https://cache.nixos.org'...
+building '/nix/store/ric7v8k87l56rxfcvwf00015fzixhd7g-etc-dump.drv'...
+Building composefs dump...
+/bash_logout
+/bashrc
+/binfmt.d
+/binfmt.d/nixos.conf
+/dbus-1
+/default
+/default/useradd
+/dhcpcd.exit-hook
+/environment.d
+/environment.d/50-systemd-path.conf
+/fstab
+/host.conf
+/hostname
+/hosts
+/inputrc
+/issue
+/kbd
+/locale.conf
+/login.defs
+/lsb-release
+/lvm
+/lvm/lvm.conf
+/modprobe.d
+/modprobe.d/debian.conf
+/modprobe.d/firmware.conf
+/modprobe.d/nixos.conf
+/modprobe.d/systemd.conf
+/modprobe.d/ubuntu.conf
+/modules-load.d
+/modules-load.d/nixos.conf
+/mtab
+/netgroup
+/nix
+/nix/nix.conf
+/nix/registry.json
+/nixos
+/nixos/base-configuration.nix
+/nixos/configuration.nix
+/nixos/kernel.config
+/nixos/kernel.nix
+/nixos/musl.nix
+/nixos/nix-static.nix
+/nixos/nix-tiny-nix.nix
+/nixos/source
+/nixos/source/nix-no-brotli.patch
+/nsswitch.conf
+/os-release
+/pam
+/pam.d
+/pam.d/chfn
+/pam.d/chpasswd
+/pam.d/chsh
+/pam.d/groupadd
+/pam.d/groupdel
+/pam.d/groupmems
+/pam.d/groupmod
+/pam.d/login
+/pam.d/other
+/pam.d/passwd
+/pam.d/runuser
+/pam.d/runuser-l
+/pam.d/su
+/pam.d/systemd-user
+/pam.d/useradd
+/pam.d/userdel
+/pam.d/usermod
+/pam.d/vlock
+/pam/environment
+/pki
+/pki/tls
+/pki/tls/certs
+/pki/tls/certs/ca-bundle.crt
+/profile
+/protocols
+/resolvconf.conf
+/services
+/set-environment
+/shells
+/ssh
+/ssh/ssh_config
+/ssh/ssh_known_hosts
+/ssl
+/ssl/certs
+/ssl/certs/ca-bundle.crt
+/ssl/certs/ca-certificates.crt
+/sysctl.d
+/sysctl.d/50-default.conf
+/sysctl.d/55-nixos-aslr-entropy.conf
+/sysctl.d/60-nixos.conf
+/systemd
+/systemd/generator-environment.json
+/systemd/journald.conf
+/systemd/logind.conf
+/systemd/sleep.conf
+/systemd/system
+/systemd/system-environment-generators
+/systemd/system-environment-generators/env-generator
+/systemd/system-generators
+/systemd/system-preset
+/systemd/system-preset/00-nixos.preset
+/systemd/system-shutdown
+/systemd/system.conf
+/systemd/user
+/systemd/user-generators
+/systemd/user-preset
+/systemd/user-preset/00-nixos.preset
+/systemd/user.conf
+/terminfo
+/tmpfiles.d
+/tmpfiles.d/00-nixos.conf
+/tmpfiles.d/home-directories.conf
+/tmpfiles.d/home.conf
+/tmpfiles.d/journal-nocow.conf
+/tmpfiles.d/nix-daemon.conf
+/tmpfiles.d/portables.conf
+/tmpfiles.d/static-nodes-permissions.conf
+/tmpfiles.d/systemd-nologin.conf
+/tmpfiles.d/systemd-nspawn.conf
+/tmpfiles.d/systemd-tmp.conf
+/tmpfiles.d/systemd.conf
+/tmpfiles.d/tmp.conf
+/tmpfiles.d/var.conf
+/tmpfiles.d/x11.conf
+/udev
+/udev/hwdb.bin
+/udev/rules.d
+/vconsole.conf
+/zoneinfo
+building '/nix/store/qmjps477v21595lrlb9h12ys3klya709-etc-metadata.erofs.drv'...
+building '/nix/store/i4cnjs487qmnksx2qgbn9f97kg1w0sv6-activate.drv'...
+building '/nix/store/wyp5aa6abj4gybi2cnjm7vm0wk74jcaz-boot.json.drv'...
+building '/nix/store/2ymj9kqlq89qzzvy2n11wmrwqldaaa2z-nixos-system-nixos-26.05.15577.02c2b5b48355.drv'...
+structuredAttrs is enabled
+building '/nix/store/l9yyl44sahlr6fxgbf5ldf4gz3dvjlhs-closure-info.drv'...
+structuredAttrs is enabled
+building '/nix/store/wm748gy0hj16yji8pkany045v8q6s88p-nixos-system-nixos-26.05.15577.02c2b5b48355.drv'...
+structuredAttrs is enabled
+Checking switch inhibitors... done
+activating the configuration...
+remounting /etc...
+reloading user units for root...
+restarting the following user units: nixos-activation.service
+restarting sysinit-reactivation.target
+reloading the following units: dbus-broker.service
+the following new units were started: run-nixos\x2detc\x2dmetadata.K0pJghx4ef.mount, sysinit-reactivation.target, systemd-tmpfiles-resetup.service
+Done. The new configuration is /nix/store/zs0hn1byg44c7p1xp1g82d63xra5qssp-nixos-system-nixos-26.05.15577.02c2b5b48355
+Generation  Build-date           NixOS version             Kernel   Configuration Revision  Specialisation  Current
+3           2026-12-14 10:39:50  26.05.15577.02c2b5b48355  6.18.66  Unknown                 []              True
+2           2026-12-14 10:37:08  26.05.15577.02c2b5b48355  6.18.66  Unknown                 []              False
+1           1970-01-06 23:14:38  26.05.15577.02c2b5b48355  6.18.66  Unknown                 []              False
+Filesystem      1B-blocks       Used  Available Use% Mounted on
+/dev/root      8441634816 1451900928 6626271232  18% /
+__CHECK__END__
+         Stopping [0;1;39mSession 1 of User root[0m...
+[?2004h
+         Stopping [0;1;39mSession 3 of User root[0m...
+[1;31m[[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /system/modprobe[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mMulti-User System[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mLogin Prompts[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mReactivate sysinit units[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mTimer Units[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDiscard unused filesystem blocks once a week[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDaily Cleanup of Temporary Directories[0m.
+         Stopping [0;1;39mDHCP Client[0m...
+         Stopping [0;1;39mGetty on tty1[0m...
+         Stopping [0;1;39mPost-Boot Actions[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mReset console on configuration changes[0m.
+         Stopping [0;1;39mSerial Getty on ttyS0[0m...
+         Stopping [0;1;39mLoad/Save OS Random Seed[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mRe-setup tmpfiles on a system that is already running.[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mGetty on tty1[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSerial Getty on ttyS0[0m.
+[!p]104\[0m[?7h[1G[0J7[32766;32766H[6n8]3008;end=9aafa27e7f924fc5be5b3649472e2b12\[[0;32m  OK  [0m] Stopped [0;1;39mDHCP Client[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mPost-Boot Actions[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mLoad/Save OS Random Seed[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSession 1 of User root[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSession 3 of User root[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /system/getty[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /system/serial-getty[0m.
+         Stopping [0;1;39mPermit User Sessions[0m...
+         Stopping [0;1;39mUser Manager for UID 0[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mPermit User Sessions[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mNetwork[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mRemote File Systems[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mExtra networking commands.[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPreparation for Network[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mresolvconf update[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Manager for UID 0[0m.
+         Stopping [0;1;39mUser Runtime Directory /run/user/0[0m...
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/user/0[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Runtime Directory /run/user/0[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /user/0[0m.
+         Stopping [0;1;39mUser Login Management[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Login Management[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mBasic System[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPath Units[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDispatch Password Requests to Console Directory Watch[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mForward Password Requests to Wall Directory Watch[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSlice Units[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mUser and Session Slice[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSocket Units[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mNix Daemon Socket[0m.
+         Stopping [0;1;39mD-Bus System Message Bus[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mD-Bus System Message Bus[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mD-Bus System Message Bus Socket[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSystem Initialization[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mApply Kernel Variables[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mLoad Kernel Modules[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate System Files and Directories[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mLocal File Systems[0m.
+         Unmounting [0;1;39m/run/keys[0m...
+         Unmounting [0;1;39m/run/nixos-etc-metadata.K0pJghx4ef[0m...
+         Unmounting [0;1;39m/run/wrappers[0m...
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/nixos-etc-metadata.K0pJghx4ef[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/keys[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/wrappers[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPreparation for Local File Systems[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSwaps[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mUnmount All Filesystems[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate Static Device Nodes in /dev[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mManage Users and Groups[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mRemount Root and Kernel File Systems[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate Static Device Nodes in /dev gracefully[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Shutdown[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLate Shutdown Services[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mSystem Power Off[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Power Off[0m.
+]3008;end=3bfd887ec9194ea9b2f13fe832db79a9\[  142.704522] reboot: Power down
+=== boot 4: nix-shell and rebuild from the pinned channel: OK (145 s)
+=== boot 5: reboot into the locally built generation (kvm:tcg)
+
+SYSLINUX 6.04  Copyright (C) 1994-2015 H. Peter Anvin et al
+e%@)0(B[0;37;40m[?25l[2J[1;11H[0;30;44mlqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqk[2;11H[0;30;44mx[0;1;36;44m -------------------------------------------------------- [0;30;44mx[3;11H[0;30;44mtqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqu[4;11H[0;30;44mx[0;7;37;40m NixOS - Default                                          [0;30;44mx[5;11H[0;30;44mx[0;37;44m NixOS - Configuration 3-default (2026-12-14 10:39 - 26.0 [0;30;44mx[6;11H[0;30;44mx[0;37;44m NixOS - Configuration 2-default (2026-12-14 10:37 - 26.0 [0;30;44mx[7;11H[0;30;44mx[0;37;44m NixOS - Configuration 1-default (1970-01-06 23:14 - 26.0 [0;30;44mx[8;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[9;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[10;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[11;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[12;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[13;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[14;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[15;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[16;11H[0;30;44mmqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqj[0;31;40m[18;27HPress [Tab] to edit options[0;37;40m[24;1H[0;37;40m[22;1H[K[K[23;1H[K[24;1H[K[25;1H[20;26H[0;37;40mAutomatic boot in [0;1;37;40m1[0;37;40m second...[1;11H[0;30;44mlqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqk[2;11H[0;30;44mx[0;1;36;44m -------------------------------------------------------- [0;30;44mx[3;11H[0;30;44mtqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqu[4;11H[0;30;44mx[0;7;37;40m NixOS - Default                                          [0;30;44mx[5;11H[0;30;44mx[0;37;44m NixOS - Configuration 3-default (2026-12-14 10:39 - 26.0 [0;30;44mx[6;11H[0;30;44mx[0;37;44m NixOS - Configuration 2-default (2026-12-14 10:37 - 26.0 [0;30;44mx[7;11H[0;30;44mx[0;37;44m NixOS - Configuration 1-default (1970-01-06 23:14 - 26.0 [0;30;44mx[8;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[9;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[10;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[11;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[12;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[13;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[14;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[15;11H[0;30;44mx[0;37;44m                                                          [0;30;44mx[16;11H[0;30;44mmqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqj[0;31;40m[18;27HPress [Tab] to edit options[0;37;40m[24;1H[?25h[?25h[24;1H[0mLoading ../nixos/bic71pmn43gxadbgjsp2ffr1bcdnkyiy-linux-x86_64-unknown-linux-musl-6.18.66-bzImage... ok
+/nix/store/zs0hn1byg44c7p1xp1g82d63xra5qssp-nixos-system-nixos-26.05.15577.02c2b5b48355/init: line 10: /proc/cmdline: No such file or directory
+
+[1;32m<<< NixOS Stage 2 >>>[0m
+
+/nix/store/zs0hn1byg44c7p1xp1g82d63xra5qssp-nixos-system-nixos-26.05.15577.02c2b5b48355/init: line 114: /dev/fd/63: No such file or directory
+running activation script...
+remounting /etc...
+starting systemd...
+P+q6E616D65\[18t7[32766;32766H[6n8[!p]104\[0m[?7h[1G[0J
+[0;1;39mWelcome to [0m[0;38;2;126;186;228mNixOS 26.05 (Yarara)[0m[0;1;39m![0m
+
+]3008;start=e3f9ad2311bd4c7db9753156dc14bbfe;user=root;hostname=nixos;machineid=accfb8976494404f8f98c43bad658c3a;bootid=bdd612fd2fc844ad9111fabe7f6d49f6;pid=1;pidfdid=2;comm=systemd;type=boot\[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/getty[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/modprobe[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/serial-getty[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mUser and Session Slice[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDispatch Password Requests to Console Directory Watch[0m.
+[[0;32m  OK  [0m] Started [0;1;39mForward Password Requests to Wall Directory Watch[0m.
+         Expecting device [0;1;39m/dev/ttyS0[0m...
+[[0;32m  OK  [0m] Reached target [0;1;39mPath Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mRemote File Systems[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSlice Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSwaps[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mCredential Encryption/Decryption[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Socket (/dev/log)[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Sockets[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mudev Control Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mudev Kernel Socket[0m.
+         Mounting [0;1;39mHuge Pages File System[0m...
+         Mounting [0;1;39mPOSIX Message Queue File System[0m...
+         Mounting [0;1;39mKernel Configuration File System[0m...
+         Starting [0;1;39mLoad Kernel Module drm[0m...
+         Starting [0;1;39mLoad Kernel Module efi_pstore[0m...
+         Mounting [0;1;39mFUSE Control File System[0m...
+         Starting [0;1;39mJournal Service[0m...
+         Starting [0;1;39mLoad Kernel Modules[0m...
+         Starting [0;1;39mRemount Root and Kernel File Systems[0m...
+         Starting [0;1;39mCreate Static Device Nodes in /dev gracefully[0m...
+         Starting [0;1;39mColdplug All udev Devices[0m...
+[[0;32m  OK  [0m] Mounted [0;1;39mHuge Pages File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mPOSIX Message Queue File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mKernel Configuration File System[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module drm[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module efi_pstore[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mFUSE Control File System[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Modules[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mRemount Root and Kernel File Systems[0m.
+         Starting [0;1;39mLoad/Save OS Random Seed[0m...
+         Starting [0;1;39mApply Kernel Variables[0m...
+[[0;32m  OK  [0m] Started [0;1;39mJournal Service[0m.
+         Starting [0;1;39mFlush Journal to Persistent Storage[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mApply Kernel Variables[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate Static Device Nodes in /dev gracefully[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad/Save OS Random Seed[0m.
+         Starting [0;1;39mManage Users and Groups[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mFlush Journal to Persistent Storage[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mManage Users and Groups[0m.
+         Starting [0;1;39mJournal Log Access Socket[0m...
+         Starting [0;1;39mCreate Static Device Nodes in /dev[0m...
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Log Access Socket[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate Static Device Nodes in /dev[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mPreparation for Local File Systems[0m.
+         Starting [0;1;39mRule-based Manager for Device Events and Files[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mColdplug All udev Devices[0m.
+[[0;32m  OK  [0m] Started [0;1;39mRule-based Manager for Device Events and Files[0m.
+[[0;32m  OK  [0m] Found device [0;1;39m/dev/ttyS0[0m.
+         Starting [0;1;39mVirtual Console Setup[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mVirtual Console Setup[0m.
+         Mounting [0;1;39m/run/wrappers[0m...
+[[0;32m  OK  [0m] Mounted [0;1;39m/run/wrappers[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLocal File Systems[0m.
+         Starting [0;1;39mCreate SUID/SGID Wrappers[0m...
+         Starting [0;1;39mCreate System Files and Directories[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mCreate System Files and Directories[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate SUID/SGID Wrappers[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Initialization[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDiscard unused filesystem blocks once a week[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDaily Cleanup of Temporary Directories[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mTimer Units[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mD-Bus System Message Bus Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mNix Daemon Socket[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSocket Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mBasic System[0m.
+         Starting [0;1;39mPost-Boot Actions[0m...
+[[0;32m  OK  [0m] Started [0;1;39mReset console on configuration changes[0m.
+         Starting [0;1;39mresolvconf update[0m...
+         Starting [0;1;39mUser Login Management[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mPost-Boot Actions[0m.
+         Starting [0;1;39mD-Bus System Message Bus[0m...
+[[0;32m  OK  [0m] Started [0;1;39mUser Login Management[0m.
+         Starting [0;1;39mlinger-users.service[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mlinger-users.service[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mresolvconf update[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mPreparation for Network[0m.
+         Starting [0;1;39mDHCP Client[0m...
+         Starting [0;1;39mExtra networking commands.[0m...
+[[0;32m  OK  [0m] Started [0;1;39mD-Bus System Message Bus[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mExtra networking commands.[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mNetwork[0m.
+         Starting [0;1;39mPermit User Sessions[0m...
+[[0;32m  OK  [0m] Started [0;1;39mDHCP Client[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mPermit User Sessions[0m.
+[[0;32m  OK  [0m] Started [0;1;39mGetty on tty1[0m.
+[[0;32m  OK  [0m] Started [0;1;39mSerial Getty on ttyS0[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLogin Prompts[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mMulti-User System[0m.
+[!p]104\[0m[?7h[1G[0J7[32766;32766H[6n8[!p]104\[0m[?7h[1G[0J7[32766;32766H[6n8]3008;start=3f2dc462816545a0857ca11f8bb5c962;user=root;hostname=nixos;machineid=accfb8976494404f8f98c43bad658c3a;bootid=bdd612fd2fc844ad9111fabe7f6d49f6;pid=363;pidfdid=364;comm=(agetty);servicename=serial-getty@ttyS0.service;invocationid=788aa71935ab4b868b82ae14e53ad4dd;type=service\P+q6E616D65\
+
+[1;32m<<< Welcome to NixOS 26.05.15577.02c2b5b48355 (x86_64) - ttyS0 >>>[0m
+
+
+nixos login: root (automatic login)
+
+]3008;start=ccc2a3f12d3d4ab1a9cfc4a74bd8b881;user=root;hostname=nixos;machineid=accfb8976494404f8f98c43bad658c3a;bootid=bdd612fd2fc844ad9111fabe7f6d49f6;pid=363;pidfdid=364;comm=login;targetuser=root;sessionid=3;type=session\[?2004h
+[1;31m[]0;root@nixos: ~root@nixos:~]#[0m cat >/tmp/check.sh <<'EOF'
+[?2004l[?2004h> test "$(readlink /run/booted-system)" = "$(readlink /run/current-system)" || echo CHECKFAIL 0
+[?2004l[?2004h> test "$(readlink /run/current-system)" != /nix/store/f6h2grn81ilfy7cn998smfqzrfzdssar-nixos-system-nixos-26.05.15577.02c2b5b48355 || echo CHECKFAIL 1
+[?2004l[?2004h> ! dmesg | grep -E 'EXT4-fs.*(recovery|orphan)' || echo CHECKFAIL 2
+[?2004l[?2004h> ! grep -q INITRD /boot/extlinux/extlinux.conf && test ! -e /run/booted-system/initrd || echo CHECKFAIL 3
+[?2004l[?2004h> hello | grep -q 'Hello, world!' || echo CHECKFAIL 4
+[?2004l[?2004h> nix-store --verify --check-contents || echo CHECKFAIL 5
+[?2004l[?2004h> echo __CHECK__END__
+[?2004l[?2004h> EOF
+[?2004l[?2004h
+[1;31m[]0;root@nixos: ~root@nixos:~]#[0m sh /tmp/check.sh </dev/null; sync; poweroff
+[?2004lreading the Nix store...
+checking path existence...
+checking link hashes...
+checking store hashes...
+__CHECK__END__
+[?2004h
+[1;31m[]0;root@nixos: ~root@nixos:~         Stopping [0;1;39mSession 1 of User root[0m...
+]#[0m          Stopping [0;1;39mSession 3 of User root[0m...
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /system/modprobe[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mMulti-User System[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mLogin Prompts[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mTimer Units[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDiscard unused filesystem blocks once a week[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDaily Cleanup of Temporary Directories[0m.
+         Stopping [0;1;39mDHCP Client[0m...
+         Stopping [0;1;39mGetty on tty1[0m...
+         Stopping [0;1;39mPost-Boot Actions[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mReset console on configuration changes[0m.
+         Stopping [0;1;39mSerial Getty on ttyS0[0m...
+         Stopping [0;1;39mLoad/Save OS Random Seed[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mGetty on tty1[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDHCP Client[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSerial Getty on ttyS0[0m.
+[!p]104\[0m[?7h[1G[0J7[32766;32766H[6n8]3008;end=3f2dc462816545a0857ca11f8bb5c962\[[0;32m  OK  [0m] Stopped [0;1;39mPost-Boot Actions[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mLoad/Save OS Random Seed[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSession 3 of User root[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSession 1 of User root[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /system/getty[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /system/serial-getty[0m.
+         Stopping [0;1;39mPermit User Sessions[0m...
+         Stopping [0;1;39mUser Manager for UID 0[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mPermit User Sessions[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mNetwork[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mRemote File Systems[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mExtra networking commands.[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPreparation for Network[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mresolvconf update[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Manager for UID 0[0m.
+         Stopping [0;1;39mUser Runtime Directory /run/user/0[0m...
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/user/0[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Runtime Directory /run/user/0[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /user/0[0m.
+         Stopping [0;1;39mUser Login Management[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Login Management[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mBasic System[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPath Units[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDispatch Password Requests to Console Directory Watch[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mForward Password Requests to Wall Directory Watch[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSlice Units[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mUser and Session Slice[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSocket Units[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mNix Daemon Socket[0m.
+         Stopping [0;1;39mD-Bus System Message Bus[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mD-Bus System Message Bus[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mD-Bus System Message Bus Socket[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSystem Initialization[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mApply Kernel Variables[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mLoad Kernel Modules[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate System Files and Directories[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mLocal File Systems[0m.
+         Unmounting [0;1;39m/run/keys[0m...
+         Unmounting [0;1;39m/run/nixos-etc-metadata.9CzMxMVPMb[0m...
+         Unmounting [0;1;39m/run/wrappers[0m...
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/keys[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/nixos-etc-metadata.9CzMxMVPMb[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/run/wrappers[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPreparation for Local File Systems[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSwaps[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mUnmount All Filesystems[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate Static Device Nodes in /dev[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mManage Users and Groups[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mRemount Root and Kernel File Systems[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate Static Device Nodes in /dev gracefully[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Shutdown[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLate Shutdown Services[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mSystem Power Off[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Power Off[0m.
+]3008;end=e3f9ad2311bd4c7db9753156dc14bbfe\[   22.886279] reboot: Power down
+=== boot 5: reboot into the locally built generation: OK (25 s)
+NIXOS_REAL_OK
+
+EXIT=0
