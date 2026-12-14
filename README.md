@@ -21,6 +21,7 @@ busybox-activation-nix     22765568 bytes   21.711 MiB
 busybox-initramfs-nix      19787776 bytes   18.871 MiB
 nix-tiny                    5220352 bytes    4.979 MiB
 nixos-real                419430400 bytes  400.000 MiB
+nixos-real-initrdless     407896064 bytes  389.000 MiB
 $ nix develop -c just nix-tiny run    # serial console; Ctrl-A X quits
 ```
 
@@ -38,20 +39,23 @@ $ nix develop -c just nix-tiny run    # serial console; Ctrl-A X quits
 | [busybox-activation-nix](busybox-activation-nix/) | 22,765,568 | 21.711 | BusyBox | Yes | Yes |
 | [busybox-initramfs-nix](busybox-initramfs-nix/) | 19,787,776 | 18.871 | BusyBox | No | Yes |
 | [nix-tiny](nix-tiny/) | 5,220,352 | 4.979 | BusyBox | No | Yes |
-| [nixos-real](nixos-real/) | 407,896,064 | 389.000 | systemd | Yes | Yes |
+| [nixos-real](nixos-real/) | 419,430,400 | 400.000 | systemd | Yes | Yes |
+| [nixos-real-initrdless](nixos-real-initrdless/) | 407,896,064 | 389.000 | systemd | Yes | Yes |
 | [nixos-real-musl-dev](nixos-real-musl-dev/) (under validation) | Not yet measured | — | systemd | Yes | Yes |
 
 The base images are tested with 32–128 MiB of RAM. The `-nix` siblings of the BusyBox variants are tested with 128 MiB, and the systemd ones with 256 MiB, because less RAM thrashes the compressed store.
 
-The verified images boot Linux 6.18.66 and the pinned NixOS 26.05 (`nixos-26.05.15577.02c2b5b48355`); the new native-musl development variant is still under validation. The serial consoles grant root access. All writable state lives in RAM except in `nixos-real` and `nixos-real-musl-dev`, which have persistent ext4 roots. The BusyBox variants start their services through inittab.
+The verified images boot Linux 6.18.66 and the pinned NixOS 26.05 (`nixos-26.05.15577.02c2b5b48355`); the new native-musl development variant is still under validation. The serial consoles grant root access. All writable state lives in RAM except in `nixos-real`, `nixos-real-initrdless` and `nixos-real-musl-dev`, which have persistent ext4 roots. The BusyBox variants start their services through inittab.
 
 [nix-tiny](nix-tiny/) (5,220,352 bytes) is the size-optimized nix-daemon image: static musl Nix built with LTO, section GC, mbedTLS and patches, a trimmed kernel with IPv4/TCP and virtio-net, a minimal BusyBox, and a 440-byte custom MBR loader. Its README has the step-by-step size history, from 19,787,776 bytes down to 5,220,352.
 
 ## A real, rebuildable NixOS VM
 
-[nixos-real](nixos-real/) retains `nix-shell`, sandboxed builds, `nixos-rebuild`, a persistent system profile, a BIOS boot menu with generations and rollback. Its tested checkpoint is **407,896,064 bytes (389 MiB)** with a **211.4 MiB uncompressed closure**. This is a raw writable ext4 VM disk, not an ISO or a projected/pruned store. The root is uncompressed. There is no initrd: the kernel mounts the ext4 root itself and NixOS's stage 2 mounts the persistent `/etc` overlay. The kernel uses the normal `bzImage` boot format. Its size is therefore not directly comparable to the other variants' compressed squashfs images.
+[nixos-real](nixos-real/) retains `nix-shell`, sandboxed builds, `nixos-rebuild`, a persistent system profile, a BIOS boot menu with generations and rollback. Its tested checkpoint is **419,430,400 bytes (400 MiB)** with a **222.4 MiB uncompressed closure**. This is a raw writable ext4 VM disk, not an ISO or a projected/pruned store. The root is uncompressed; the initrd is xz-compressed and the kernel uses the normal `bzImage` boot format. Its size is therefore not directly comparable to the other variants' compressed squashfs images.
 
-The offline check switches to a second generation, boots it, rolls back and boots generation 1 again. The five-boot online check also passes `nix-shell -p hello`, compiling a C program in that shell, rebuilding edited configuration and booting the locally built generation. Local development with a nixpkgs channel and compiler tools needs additional disk capacity; the README separates that measured cost from the installed system. An experimental glibc-free musl candidate (`--arg musl true`, 328,204,288 bytes raw, 164,483,248-byte closure, also initrd-less) passes the same offline and online checks and a glibc ELF audit of the closure; it is not the default. Full stripping and further reductions remain experimental and are tracked in `hyp`.
+The offline check switches to a second generation, boots it, rolls back and boots generation 1 again. The five-boot online check also passes `nix-shell -p hello`, compiling a C program in that shell, rebuilding edited configuration and booting the locally built generation. Local development with a nixpkgs channel and compiler tools needs additional disk capacity; the README separates that measured cost from the installed system. An experimental glibc-free musl candidate (`--arg musl true`, 339,738,624 bytes raw, 175,185,616-byte closure) passes the same offline and online checks and a glibc ELF audit of the closure; it is not the default. Full stripping and further reductions remain experimental and are tracked in `hyp`.
+
+[nixos-real-initrdless](nixos-real-initrdless/) is the same real NixOS VM with one structural change: **there is no initrd**. The kernel (ext4, virtio-blk, devtmpfs mount all built in) mounts `/dev/vda1` directly, and NixOS's stock stage-2 activation mounts the persistent `/etc` overlay before systemd starts; the extlinux builder emits an `INITRD` line only for generations that have one. Tested at **407,896,064 bytes (389 MiB)** raw with a **221,647,536-byte closure** (its glibc-free musl candidate: 328,204,288 raw, 164,483,248 closure). It passes the full offline and online gates, including switching, booting the locally rebuilt generation and rollback. The trade-off is documented in its README: with no stage-1 fsck, the ext4 journal is the only crash protection.
 
 [nixos-real-musl-dev](nixos-real-musl-dev/) is a separate experimental native-musl development variant. It uses musl for both build and host platforms and a protected default `<nixpkgs>` import, so ordinary shells and their compiler/tool inputs must stay glibc-free. Its native SDK feasibility check passes; the new VM build/boot gates and disk measurements are pending. It does not change the existing variants.
 
@@ -106,7 +110,7 @@ Each variant folder's `justfile` is loaded as a module (`just <variant> build|si
 
 ## Layout
 
-The flake input and every `pin.nix` fetch the same nixexprs tarball, so flake builds and per-folder builds evaluate to identical derivations. Shared inputs (`pin.nix`, `kernel.nix`, `kernel.config`, `experiment.nix`, and for `-nix` folders `nix.nix`, `check-nix.py` and `source/{register,project-nix}.py`, `source/nix-{setup,probe,demo.nix}`) are copied into each folder so that each folder stays standalone. Keep the copies in sync when changing them. [nix-tiny](nix-tiny/) is the exception: it has its own `kernel.defconfig`, static `nix.nix`, MBR loader, init and `nix-setup`, and shares only `check-nix.py`, `source/register.py`, `source/nix-probe` and `source/nix-demo.nix`. `nixos-real` and `nixos-real-musl-dev` instead use full NixOS closures and the standard disk-image builder. The projected NixOS-based variants check that `experiment.nix` still evaluates to the toplevel in `toplevel.txt`, because their store projections and init scripts hard-code its store paths.
+The flake input and every `pin.nix` fetch the same nixexprs tarball, so flake builds and per-folder builds evaluate to identical derivations. Shared inputs (`pin.nix`, `kernel.nix`, `kernel.config`, `experiment.nix`, and for `-nix` folders `nix.nix`, `check-nix.py` and `source/{register,project-nix}.py`, `source/nix-{setup,probe,demo.nix}`) are copied into each folder so that each folder stays standalone. Keep the copies in sync when changing them. [nix-tiny](nix-tiny/) is the exception: it has its own `kernel.defconfig`, static `nix.nix`, MBR loader, init and `nix-setup`, and shares only `check-nix.py`, `source/register.py`, `source/nix-probe` and `source/nix-demo.nix`. `nixos-real`, `nixos-real-initrdless` and `nixos-real-musl-dev` instead use full NixOS closures and the standard disk-image builder. The projected NixOS-based variants check that `experiment.nix` still evaluates to the toplevel in `toplevel.txt`, because their store projections and init scripts hard-code its store paths.
 
 ## Provenance
 

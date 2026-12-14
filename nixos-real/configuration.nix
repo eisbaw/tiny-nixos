@@ -12,26 +12,7 @@ let
     if crossTarget && prev.stdenv.hostPlatform.config != config.nixpkgs.hostPlatform.config then { } else attrs;
   # Native tools, without this module's overlays (also works when the target is musl).
   tools = import pkgs.path { localSystem = pkgs.stdenv.buildPlatform; };
-  # The stock extlinux builder skips any generation without $path/initrd and always writes
-  # an INITRD line (extlinux-conf-builder.sh: addEntry). Patch only those three lines, so a
-  # generation gets INITRD exactly when it has one: initrd-less generations boot, and older
-  # generations that still carry an initrd keep booting with theirs.
-  extlinuxBuilderSrc = pkgs.runCommand "extlinux-conf-builder.sh" { } ''
-    substitute ${/. + modulesPath + "/system/boot/loader/generic-extlinux-compatible/extlinux-conf-builder.sh"} $out \
-      --replace-fail 'if ! test -e $path/kernel -a -e $path/initrd; then' 'if ! test -e $path/kernel; then' \
-      --replace-fail 'copyToKernelsDir "$path/initrd"; initrd=$result' 'initrd=; if test -e $path/initrd; then copyToKernelsDir "$path/initrd"; initrd=$result; fi' \
-      --replace-fail 'echo "  INITRD ../nixos/$(basename $initrd)"' 'if [ -n "$initrd" ]; then echo "  INITRD ../nixos/$(basename $initrd)"; fi'
-  '';
-  extlinuxBuilder = pkgs.replaceVarsWith {
-    name = "extlinux-conf-builder.sh";
-    src = extlinuxBuilderSrc;
-    isExecutable = true;
-    replacements = {
-      path = lib.makeBinPath [ pkgs.coreutils pkgs.gnused pkgs.gnugrep ];
-      inherit (pkgs) bash;
-    };
-  };
-  rootDevice = config.fileSystems."/".device;
+  extlinuxBuilder = import (modulesPath + "/system/boot/loader/generic-extlinux-compatible/extlinux-conf-builder.nix") { inherit lib pkgs; };
   # Only the syslinux pieces BIOS boot needs; the whole package pulls in Perl and mtools.
   syslinuxBios = pkgs.runCommand "syslinux-bios" { nativeBuildInputs = [ pkgs.removeReferencesTo ]; } ''
     mkdir -p $out/bin $out/share
@@ -104,29 +85,14 @@ in
   '');
   # A small kernel with every driver built in, instead of the 144 MiB stock modules tree.
   boot.kernelPackages = pkgs.linuxPackagesFor (import ./kernel.nix { inherit pkgs; });
-  # No initramfs: the kernel (ext4, virtio-blk, erofs, overlayfs, loop all built in) mounts
-  # the root itself, read-only, and execs the generation's init: the stock bash stage-2
-  # (top-level.nix uses it whenever boot.initrd.enable is false). Stage 2 remounts / rw,
-  # mounts /proc, /sys, /dev, /run, and runs the activation script, whose etc snippet
-  # (etc.nix, "called directly without an initrd") mounts the generation's etc metadata
-  # image and the persistent /.rw-etc overlay on /etc before systemd starts. Every later
-  # switch-to-configuration swaps that overlay exactly as on an initrd-booted system.
-  # There is no fsck of the root: it is mounted before userspace runs, and stage 2
-  # remounts it rw before systemd (so systemd-fsck-root is skipped). After an unclean
-  # shutdown the kernel replays the ext4 journal at mount, as stage 1 would have.
-  boot.initrd.enable = false;
-  # The kernel resolves only device paths (and PARTUUID), not labels: the root is the
-  # first partition of the first virtio disk, as make-disk-image's legacy layout creates.
-  fileSystems."/" = { device = "/dev/vda1"; fsType = "ext4"; };
-  boot.kernelParams = [ "console=ttyS0,115200" "root=${rootDevice}" "rootfstype=${config.fileSystems."/".fsType}" ];
-  assertions = [ {
-    assertion = lib.hasPrefix "/dev/" rootDevice && !lib.hasPrefix "/dev/disk/" rootDevice;
-    message = "without an initrd, fileSystems.\"/\".device must be a kernel device name, not ${rootDevice}";
-  } ];
-  # boot.initrd.systemd.enable keeps the perlless default (true). It is inert here (the
-  # systemd initrd module is mkIf boot.initrd.enable), but etc-activation.nix asserts it for
-  # system.etc.overlay: the guarantee it stands for, /etc mounted before anything reads it,
-  # is given above by the stage-2 activation instead. The gate checks the /etc overlay.
+  boot.initrd.includeDefaultModules = false;
+  boot.initrd.allowMissingModules = true; # efivarfs, tpm-*: not in this kernel
+  boot.kernelParams = [ "console=ttyS0,115200" ];
+  boot.initrd.compressor = "xz";
+  # Normal boot does not need the QR-code error screen.
+  boot.initrd.systemd.suppressedUnits = [ "systemd-bsod.service" ];
+  boot.initrd.systemd.suppressedStorePaths = [ "${config.boot.initrd.systemd.package}/lib/systemd/systemd-bsod" ];
+  fileSystems."/" = { device = "/dev/disk/by-label/nixos"; fsType = "ext4"; };
 
   # Tools and services a headless VM doesn't need. nixos-rebuild and nixos-version stay.
   security.sudo.enable = false;
@@ -186,7 +152,7 @@ in
       # DBus bindings require login1.Manager.xml), PAM (user-sessions.service) and kmod.
       withAcl = false; withAnalyze = false; withApparmor = false; withAudit = false;
       withHwdb = false; # the matching NixOS hardware database is overridden below
-      withQrencode = false; # only the QR-code error screen (systemd-bsod) uses it
+      withQrencode = false; # both initrd references to bsod are suppressed above
       withCompression = false; withCoredump = false; withCryptsetup = false; withRepart = false;
       withDocumentation = false; withEfi = false; withFido2 = false; withGcrypt = false;
       withHostnamed = false; withHomed = false; withImportd = false; withLibBPF = false;

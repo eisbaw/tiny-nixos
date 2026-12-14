@@ -92,12 +92,6 @@ boot("1: generation 1, switch to generation 2", [
     'test "$(systemctl is-system-running --wait)" = running',
     "nix-store --verify --check-contents",
     "test -f /etc/nixos/configuration.nix && test -f /etc/nixos/kernel.config",
-    # Booted without an initramfs: the kernel mounted the root named on its command line, and
-    # stage 2's activation mounted the mutable /etc overlay. An /etc edit must survive reboots.
-    "grep -qw 'root=/dev/vda1' /proc/cmdline && test ! -e /run/booted-system/initrd",
-    "! grep -q INITRD /boot/extlinux/extlinux.conf",
-    'test "$(findmnt -n -o FSTYPE /etc)" = overlay && findmnt -n -o OPTIONS /etc | grep -q upperdir=/.rw-etc/upper',
-    "echo persisted > /etc/initrdless-probe",
     "df -B1 / && du -s -B1 /nix/store /boot",
     # ip loads libbpf and libelf at startup: the BPF/libelf client works without debuginfod.
     "ip -V | grep -q libbpf && ip link show lo",
@@ -131,8 +125,6 @@ boot("1: generation 1, switch to generation 2", [
 boot("2: generation 2 after reboot, roll back", [
     current + g2,
     "test -f /etc/nixos/configuration.nix",
-    'test "$(cat /etc/initrdless-probe)" = persisted && test -f /.rw-etc/upper/initrdless-probe',
-    "! grep -q INITRD /boot/extlinux/extlinux.conf",
     # shutdownRamfs is off: every prior poweroff must have left ext4 clean, so this
     # boot may not replay a journal or clean up orphans.
     "! dmesg | grep -E 'EXT4-fs.*(recovery|orphan)'",
@@ -147,7 +139,6 @@ boot("3: generation 1 after reboot", [
     current + g1,
     booted + g1,
     "! dmesg | grep -E 'EXT4-fs.*(recovery|orphan)'",
-    'test "$(cat /etc/initrdless-probe)" = persisted && rm /etc/initrdless-probe',
     "nix-store --verify --check-contents",
 ])
 if a.online:
@@ -174,7 +165,6 @@ if a.online:
         'test "$(readlink /run/booted-system)" = "$(readlink /run/current-system)"',
         'test "$(readlink /run/current-system)" != ' + g1,
         "! dmesg | grep -E 'EXT4-fs.*(recovery|orphan)'",
-        "! grep -q INITRD /boot/extlinux/extlinux.conf && test ! -e /run/booted-system/initrd",
         "hello | grep -q 'Hello, world!'",
         "nix-store --verify --check-contents",
     ])

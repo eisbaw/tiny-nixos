@@ -4,7 +4,7 @@ title: 'nixos-real: initrd-less boot (H-2c8a74a7)'
 status: Done
 assignee: []
 created_date: '2026-12-14T09:14:00Z'
-updated_date: '2026-12-14T10:40:00Z'
+updated_date: '2026-12-14T11:22:00Z'
 labels: []
 dependencies: []
 ordinal: 38000
@@ -47,4 +47,6 @@ Own hard-poweroff observation (not gated): kernel replays the journal ('recovery
 Trade-offs / residual risk: no root fsck at boot any more (initrd ran systemd-fsck; now journal replay only). Root pinned to /dev/vda1 (first virtio disk); /proc/mounts shows /dev/root. hyp: E-2f02a7f7, assessment supported 0.85.
 
 Parent independent verification on the merged branch: default and musl gen1 rebuilt (308/303 paths, NAR 221,647,536 / 164,483,248, no initrd path in either closure), and both five-boot online gates re-run fresh and passed (all 10 boots OK, NIXOS_REAL_OK, EXIT=0; logs /tmp/nr20-verify-online-default.log and /tmp/nr20-verify-online-musl.log). Design reviewed: stock bash stage-2 non-initrd activation path (the nixos-enter one) mounts the /etc overlay; 3-line extlinux builder patch emits INITRD only when a generation has one; root=/dev/vda1 with an assertion rejecting /dev/disk/* paths; gate assertions only added, never weakened. Hard-poweroff journal-replay behavior documented by MPED as its own test outside the gate.
+
+Per operator decision, the initrd-less work moved to its own self-contained variant folder nixos-real-initrdless/ (same tested derivations, offline gate re-run after the move: NIXOS_REAL_OK); nixos-real/ was reverted to the pushed 8d7fe9b state (initrd-based 400 MiB/324 MiB candidates) so it remains exactly as on GitHub. New README table row and section; flake and root justfile wired. No history rewrite was needed or performed.
 <!-- SECTION:NOTES:END -->

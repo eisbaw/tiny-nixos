@@ -12,9 +12,10 @@ mod busybox-activation-nix
 mod busybox-initramfs-nix
 mod nix-tiny
 mod nixos-real
+mod nixos-real-initrdless
 mod nixos-real-musl-dev
 
-variants := "systemd systemd-slim busybox-activation busybox-initramfs busybox-with-nix systemd-nix systemd-slim-nix busybox-activation-nix busybox-initramfs-nix nix-tiny nixos-real nixos-real-musl-dev"
+variants := "systemd systemd-slim busybox-activation busybox-initramfs busybox-with-nix systemd-nix systemd-slim-nix busybox-activation-nix busybox-initramfs-nix nix-tiny nixos-real nixos-real-initrdless nixos-real-musl-dev"
 
 # List recipes, including every variant module.
 default:
