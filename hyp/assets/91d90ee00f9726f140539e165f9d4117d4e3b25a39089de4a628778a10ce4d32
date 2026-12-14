@@ -1,0 +1,130 @@
+# offline nixos-real default @346915e (out /nix/store/nkhs651gm4sm8s022yklqz85bqp6jk61-nixos-real-check)
+346915e
+=== boot 1: generation 1, switch to generation 2 (kvm:tcg)
+=== boot 1: generation 1, switch to generation 2: OK (86 s)
+=== boot 2: generation 2 after reboot, roll back (kvm:tcg)
+=== boot 2: generation 2 after reboot, roll back: OK (24 s)
+=== boot 3: generation 1 after reboot (kvm:tcg)
+=== boot 3: generation 1 after reboot: OK (21 s)
+NIXOS_REAL_OK
+/nix/store/nkhs651gm4sm8s022yklqz85bqp6jk61-nixos-real-check
+EXIT=0
+CHECKFAIL lines: 0
+health-check commands echoed: 3, CHECKFAIL in output: 0
+
+# offline nixos-real-initrdless default @346915e (out /nix/store/ldb3kiy2c6p6xcskki8w62rcsncq6ik7-nixos-real-check)
+346915e
+=== boot 1: generation 1, switch to generation 2 (kvm:tcg)
+=== boot 1: generation 1, switch to generation 2: OK (86 s)
+=== boot 2: generation 2 after reboot, roll back (kvm:tcg)
+=== boot 2: generation 2 after reboot, roll back: OK (12 s)
+=== boot 3: generation 1 after reboot (kvm:tcg)
+=== boot 3: generation 1 after reboot: OK (15 s)
+NIXOS_REAL_OK
+/nix/store/ldb3kiy2c6p6xcskki8w62rcsncq6ik7-nixos-real-check
+EXIT=0
+CHECKFAIL lines: 0
+health-check commands echoed: 3, CHECKFAIL in output: 0
+
+# online nixos-real default @346915e
+346915e
+=== boot 1: generation 1, switch to generation 2 (kvm:tcg)
+=== boot 1: generation 1, switch to generation 2: OK (53 s)
+=== boot 2: generation 2 after reboot, roll back (kvm:tcg)
+=== boot 2: generation 2 after reboot, roll back: OK (17 s)
+=== boot 3: generation 1 after reboot (kvm:tcg)
+=== boot 3: generation 1 after reboot: OK (17 s)
+=== boot 4: nix-shell and rebuild from the pinned channel (kvm:tcg)
+=== boot 4: nix-shell and rebuild from the pinned channel: OK (1698 s)
+=== boot 5: reboot into the locally built generation (kvm:tcg)
+=== boot 5: reboot into the locally built generation: OK (37 s)
+NIXOS_REAL_OK
+EXIT=0
+CHECKFAIL lines: 0
+/dev/vda1      352419840 281952256  42872832  87% /
+/dev/vda1      352419840 291397632  33427456  90% /
+/dev/vda1      352419840 291393536  33431552  90% /
+/dev/vda1      8414593024 292978688 7750766592   4% /
+/dev/vda1      8414593024 2340417536 5703327744  30% /
+
+# online nixos-real-initrdless default @fe4f1d6 (default content identical to 346915e; later commits touch only musl.nix)
+=== boot 1: generation 1, switch to generation 2 (kvm:tcg)
+=== boot 1: generation 1, switch to generation 2: OK (47 s)
+=== boot 2: generation 2 after reboot, roll back (kvm:tcg)
+=== boot 2: generation 2 after reboot, roll back: OK (9 s)
+=== boot 3: generation 1 after reboot (kvm:tcg)
+=== boot 3: generation 1 after reboot: OK (10 s)
+=== boot 4: nix-shell and rebuild from the pinned channel (kvm:tcg)
+=== boot 4: nix-shell and rebuild from the pinned channel: OK (1215 s)
+=== boot 5: reboot into the locally built generation (kvm:tcg)
+=== boot 5: reboot into the locally built generation: OK (37 s)
+NIXOS_REAL_OK
+EXIT=0
+CHECKFAIL lines: 0
+/dev/root      340631552 259469312  54448128  83% /
+/dev/root      340631552 268587008  45330432  86% /
+/dev/root      340631552 268587008  45330432  86% /
+/dev/root      8419610624 270077952 7780069376   4% /
+/dev/root      8419610624 2316640256 5733507072  29% /
+
+# offline nixos-real musl @2065380 (out /nix/store/sap51zxxaj081k2v8xm3xblcp3mx62nj-nixos-real-check)
+=== boot 1: generation 1, switch to generation 2 (kvm:tcg)
+=== boot 1: generation 1, switch to generation 2: OK (79 s)
+=== boot 2: generation 2 after reboot, roll back (kvm:tcg)
+=== boot 2: generation 2 after reboot, roll back: OK (13 s)
+=== boot 3: generation 1 after reboot (kvm:tcg)
+=== boot 3: generation 1 after reboot: OK (12 s)
+NIXOS_REAL_OK
+EXIT=0
+CHECKFAIL lines: 0
+health-check commands echoed: 3, CHECKFAIL in output: 0
+
+# offline nixos-real-initrdless musl @2065380 (out /nix/store/pky0fdypfpjk78zsdgn74m174f5whb7h-nixos-real-check)
+=== boot 1: generation 1, switch to generation 2 (kvm:tcg)
+=== boot 1: generation 1, switch to generation 2: OK (76 s)
+=== boot 2: generation 2 after reboot, roll back (kvm:tcg)
+=== boot 2: generation 2 after reboot, roll back: OK (9 s)
+=== boot 3: generation 1 after reboot (kvm:tcg)
+=== boot 3: generation 1 after reboot: OK (8 s)
+NIXOS_REAL_OK
+EXIT=0
+CHECKFAIL lines: 0
+health-check commands echoed: 3, CHECKFAIL in output: 0
+## online nixos-real musl @2065380
+=== boot 1: generation 1, switch to generation 2 (kvm:tcg)
+=== boot 1: generation 1, switch to generation 2: OK (51 s)
+=== boot 2: generation 2 after reboot, roll back (kvm:tcg)
+=== boot 2: generation 2 after reboot, roll back: OK (14 s)
+=== boot 3: generation 1 after reboot (kvm:tcg)
+=== boot 3: generation 1 after reboot: OK (12 s)
+=== boot 4: nix-shell and rebuild from the pinned channel (kvm:tcg)
+=== boot 4: nix-shell and rebuild from the pinned channel: OK (217 s)
+=== boot 5: reboot into the locally built generation (kvm:tcg)
+=== boot 5: reboot into the locally built generation: OK (28 s)
+NIXOS_REAL_OK
+EXIT=0
+CHECKFAIL lines: 0
+/dev/vda1      278765568 218759168  37916672  86% /
+/dev/vda1      278765568 226545664  30130176  89% /
+/dev/vda1      278765568 226537472  30138368  89% /
+/dev/vda1      8446054400 227749888 7941140480   3% /
+/dev/vda1      8446054400 1458675712 6710214656  18% /
+## online nixos-real-initrdless musl @2065380
+=== boot 1: generation 1, switch to generation 2 (kvm:tcg)
+=== boot 1: generation 1, switch to generation 2: OK (46 s)
+=== boot 2: generation 2 after reboot, roll back (kvm:tcg)
+=== boot 2: generation 2 after reboot, roll back: OK (9 s)
+=== boot 3: generation 1 after reboot (kvm:tcg)
+=== boot 3: generation 1 after reboot: OK (8 s)
+=== boot 4: nix-shell and rebuild from the pinned channel (kvm:tcg)
+=== boot 4: nix-shell and rebuild from the pinned channel: OK (212 s)
+=== boot 5: reboot into the locally built generation (kvm:tcg)
+=== boot 5: reboot into the locally built generation: OK (24 s)
+NIXOS_REAL_OK
+EXIT=0
+CHECKFAIL lines: 0
+/dev/root      268951552 198713344  48885760  81% /
+/dev/root      268951552 206188544  41410560  84% /
+/dev/root      268951552 206180352  41418752  84% /
+/dev/root      8450424832 207368192 7966945280   3% /
+/dev/root      8450424832 1437425664 6736887808  18% /

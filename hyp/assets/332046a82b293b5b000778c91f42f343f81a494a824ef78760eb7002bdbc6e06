@@ -1,0 +1,6 @@
+path: /nix/store/37yblhzz9f3fm5sfj1qm5qn76j9z3qan-python3-minimal-3.13.18
+py files: 540 bytes 10324077
+pyc files: 0
+__pycache__ dirs: 0
+musl path: /nix/store/xkzmq03ac68b2w8ibxcdgz7jx8jg66ms-python3-minimal-x86_64-unknown-linux-musl-3.13.18 py=540 pyc=0 pycache=0
+pin cpython/default.nix:69-70: rebuildBytecode ? !withMinimalDeps, stripBytecode ? true; python/default.nix:109 python3Minimal withMinimalDeps = true

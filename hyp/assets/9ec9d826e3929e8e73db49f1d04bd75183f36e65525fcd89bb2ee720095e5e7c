@@ -1,0 +1,20 @@
+# TASK-21 batch 2: gen1 NAR (nix path-info --json-format 1 -r gen1 toplevel, sum narSize) per step
+# columns: nixos-real default | nixos-real musl | initrdless default | initrdless musl
+baseline (edaefe6)                     233,252,816 | 175,185,616 | 221,647,536 | 164,483,248   (309/304/308/303 paths)
+1 H-c06b6cf6 coreutils unify (0004f15) 230,663,176 | 175,186,144 | 219,057,880 | 164,483,760
+2 H-8b42d597 PATH pass 3   (23d77d7)   227,131,544 | 174,004,864 | 215,526,248 | 163,302,480
+3 H-ddd69c2c shadow        (9e56ab7)   226,641,192 | 173,769,136 | 215,095,944 | 163,124,248
+4 H-d314f204 systemd diet  (fc2cdff)   224,776,240 | 171,734,328 | 213,373,144 | 161,268,400
+5 H-c942d030 python        FALSIFIED, no change
+6 H-5d812e81 e2fsprogs     (0edd1b0)   224,017,776 | 170,969,696 | 212,776,352 | 160,667,752
+9 H-c35203ed pathsToLink   (17dc429)   223,904,536 |      (a)    | 212,663,112 |      (a)
+10 H-c112a0e4 udev path    (d2c912a)   223,826,800 |      (a)    | 212,585,376 |      (a)
+7 H-bd27cb52 bash lib (musl, fe4f1d6)       =      | 169,278,016 |      =      | 159,000,752
+8 H-56d0621c pcre2   (musl, 2065380)        =      | 166,925,312 |      =      | 156,879,776
+(a) musl 6 -> 7 includes items 9+10: system-path -119,000, udev-path -85,384, bash -733,648, bash-interactive -733,672 (+initrd -24,696 nixos-real)
+final paths: 296 | 294 | 295 | 293
+final NAR delta: -9,426,016 | -8,260,304 | -9,062,160 | -7,603,472
+raw disk.nixos.img (nix-build -A disk):
+  baseline  419,430,400 | 339,738,624 | 407,896,064 | 328,204,288
+  final     395,313,152 | 316,669,952 | 382,730,240 | 306,184,192
+  delta     -24,117,248 (-23 MiB) | -23,068,672 (-22 MiB) | -25,165,824 (-24 MiB) | -22,020,096 (-21 MiB)
