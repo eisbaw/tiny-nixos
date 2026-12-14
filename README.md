@@ -40,7 +40,9 @@ $ nix develop -c just nix-tiny run    # serial console; Ctrl-A X quits
 | [busybox-initramfs-nix](busybox-initramfs-nix/) | 19,787,776 | 18.871 | BusyBox | No | Yes |
 | [nix-tiny](nix-tiny/) | 5,220,352 | 4.979 | BusyBox | No | Yes |
 | [nixos-real](nixos-real/) | 395,313,152 | 377.000 | systemd | Yes | Yes |
+| [nixos-real](nixos-real/) `--arg musl true` (glibc-free candidate) | 316,669,952 | 302.000 | systemd | Yes | Yes |
 | [nixos-real-initrdless](nixos-real-initrdless/) | 382,730,240 | 365.000 | systemd | Yes | Yes |
+| [nixos-real-initrdless](nixos-real-initrdless/) `--arg musl true` (glibc-free candidate) | 306,184,192 | 292.000 | systemd | Yes | Yes |
 | [nixos-real-musl-dev](nixos-real-musl-dev/) (under validation) | Not yet measured | — | systemd | Yes | Yes |
 
 The base images are tested with 32–128 MiB of RAM. The `-nix` siblings of the BusyBox variants are tested with 128 MiB, and the systemd ones with 256 MiB, because less RAM thrashes the compressed store.
