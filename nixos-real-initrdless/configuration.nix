@@ -261,6 +261,15 @@ in
     e2fsprogs = (prev.e2fsprogs.override { withFuse = false; }).overrideAttrs (p: {
       buildInputs = builtins.filter (x: lib.getName x != "libarchive") p.buildInputs;
       configureFlags = map (f: if f == "--with-libarchive=direct" then "--without-libarchive" else f) p.configureFlags;
+      # Forensic/maintenance tools no unit, script or gate runs. Kept: e2fsck/fsck.ext* (boot
+      # fsck, also in the initrd), mke2fs/mkfs.ext* (systemd-makefs), tune2fs/e2label,
+      # resize2fs (growing the root), chattr/lsattr, e2freefrag. Without badblocks, the
+      # optional 'mke2fs -c' / 'e2fsck -c' bad-block scans are unavailable. postFixup: most
+      # are installed to sbin/, which the fixup phase merges into bin/ only after postInstall.
+      postFixup = (p.postFixup or "") + ''
+        ( cd $bin/bin && rm debugfs e2image dumpe2fs e2mmpstatus e4defrag badblocks e4crypt \
+            e2undo filefrag logsave mklost+found )
+      '';
     });
     # ip's BPF loader needs libelf (directly and through libbpf), not libdebuginfod, the
     # debug-symbol download client that keeps curl, OpenSSL and Kerberos in the guest.
