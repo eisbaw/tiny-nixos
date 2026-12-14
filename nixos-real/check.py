@@ -19,9 +19,11 @@ p.add_argument("--memory", default="1024")
 p.add_argument("--online", action="store_true", help="also install the pinned channel, run nix-shell -p, rebuild and reboot")
 a = p.parse_args()
 if a.online:
-    # This is a writable test copy, never the release image. Sources and build tools need
-    # extra capacity; report their cost separately from the installed system footprint.
-    os.truncate(a.disk, os.stat(a.disk).st_size + 4 * 1024**3)
+    # Validation scratch only, never release size: the guest's local nixos-rebuild
+    # builds the intentionally-uncached toolchain packages with ALL their outputs
+    # (man/debug included), and composefs's randomized store-fill test needs the rest.
+    # Growth is reported separately from the installed system (see README).
+    os.truncate(a.disk, os.stat(a.disk).st_size + 8 * 1024**3)
 PROMPT = re.compile(rb"root@nixos:~\]#")
 
 
@@ -123,6 +125,9 @@ boot("1: generation 1, switch to generation 2", [
 boot("2: generation 2 after reboot, roll back", [
     current + g2,
     "test -f /etc/nixos/configuration.nix",
+    # shutdownRamfs is off: every prior poweroff must have left ext4 clean, so this
+    # boot may not replay a journal or clean up orphans.
+    "! dmesg | grep -E 'EXT4-fs.*(recovery|orphan)'",
     "df -B1 / && du -s -B1 /nix/store /boot",
     booted + g2,
     "hello | grep -q 'Hello, world!'",
@@ -133,6 +138,7 @@ boot("2: generation 2 after reboot, roll back", [
 boot("3: generation 1 after reboot", [
     current + g1,
     booted + g1,
+    "! dmesg | grep -E 'EXT4-fs.*(recovery|orphan)'",
     "nix-store --verify --check-contents",
 ])
 if a.online:
@@ -158,6 +164,7 @@ if a.online:
     boot("5: reboot into the locally built generation", [
         'test "$(readlink /run/booted-system)" = "$(readlink /run/current-system)"',
         'test "$(readlink /run/current-system)" != ' + g1,
+        "! dmesg | grep -E 'EXT4-fs.*(recovery|orphan)'",
         "hello | grep -q 'Hello, world!'",
         "nix-store --verify --check-contents",
     ])

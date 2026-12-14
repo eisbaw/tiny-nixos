@@ -1,0 +1,33 @@
+TASK-19 panel3 batch 1 — measured results (both variants rebuilt, both offline+online gates passed)
+
+Changes (all pre-NAR-registration, no test disabled):
+1. PATH pass 2: gawk, procps, iputils -> emptyDirectory (system-path import + overlay
+   for network-interfaces' corePackages append). less deliberately kept: systemctl may
+   exec a pager via PATH, invisible to store-reference census.
+2. programs.bash.completion.enable = false (bash-completion + nix-bash-completions).
+3. systemd.shutdownRamfs.enable = false; new gate assertions in boots 2/3/5:
+   ! dmesg | grep -E 'EXT4-fs.*(recovery|orphan)' after every reboot.
+4. environment.etc."ssl/trust-source".enable = false (no p11-kit consumer in closure).
+5. systemd overrideAttrs postInstall: rm pam_systemd_loadkey.so (only invoked by
+   systemd-cryptsetup, not built; no /etc/pam.d stack loads it).
+
+Default glibc: raw 451,936,256 -> 419,430,400 B (400.000 MiB); NAR 245,053,288 ->
+233,252,816 B (-11,800,472; 319 -> 309 paths). Offline check NIXOS_REAL_OK (3 boots).
+Online 5 boots NIXOS_REAL_OK: channel, nix-shell -p hello, C compile in shell,
+edited-config nixos-rebuild switch, boot into locally built generation; composefs
+check-random-fuse OK 408.63s.
+
+Cross-musl: raw 370,147,328 -> 339,738,624 B (324.000 MiB); NAR 185,742,760 ->
+175,185,616 B (-10,557,144; 314 -> 304 paths). Offline NIXOS_REAL_OK (3 boots) and
+online 5 boots NIXOS_REAL_OK.
+
+First online attempt failed: composefs check-random-fuse ENOSPC (mkcomposefs cannot
+fill store). Diagnosis (compared with the passing 61127d4 run): the guest rebuild
+built 25 vs 18 derivations - my batch changes the systemd family, so the guest
+rebuilds systemd-minimal/-libs, libcap, fuse2/3, udev-check-hook, python3-env with
+ALL outputs (man/debug ~ hundreds of MiB), leaving the fill test short. Fix:
+online validation scratch +4 -> +8 GiB (validation fixture only; release image
+unchanged; growth measured separately). One transient DNS failure at boot 4 start
+under concurrent musl gate load; rerun alone passed. Logs:
+/tmp/nr19-default-check2.log /tmp/nr19-musl-check.log /tmp/nr19-default-online2.log
+/tmp/nr19-musl-online.log

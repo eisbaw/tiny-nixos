@@ -50,8 +50,12 @@ in
     # Do not force environment.systemPackages: later rebuilds must still be able to add
     # packages, and NixOS must retain its generated nixos-rebuild and Nix tools.
     (args@{ pkgs, ... }: import (modulesPath + "/config/system-path.nix") (args // {
+      # PATH-only utilities with no other closure referrer (verified by referrer census
+      # and the boot gates): gawk, procps and iputils serve interactive admin only.
+      # less stays: systemctl may still exec a pager found through PATH, a lookup a
+      # store-reference census cannot see.
       pkgs = pkgs // lib.genAttrs [ "curl" "netcat" "gnutar" "bzip2" "cpio" "diffutils"
-        "which" "time" "mkpasswd" "getconf" ] (_: pkgs.emptyDirectory);
+        "which" "time" "mkpasswd" "getconf" "gawk" "procps" "iputils" ] (_: pkgs.emptyDirectory);
     }))
   ];
   i18n.defaultLocale = "C.UTF-8";
@@ -93,6 +97,11 @@ in
   # Tools and services a headless VM doesn't need. nixos-rebuild and nixos-version stay.
   security.sudo.enable = false;
   programs.nano.enable = false;
+  programs.bash.completion.enable = false; # interactive-only tab-completion data
+  # A plain virtio ext4 root needs no pivot back into an initramfs at shutdown;
+  # systemd-shutdown's own remount-ro suffices. The boot gate asserts clean ext4
+  # journals (no recovery/orphan messages) after every reboot this image performs.
+  systemd.shutdownRamfs.enable = false;
   programs.fuse.enable = false;
   # NixOS always installs the OpenSSH client (programs.ssh has no enable switch). The guest
   # doesn't need one: --target-host deploys run ssh on the host side.
@@ -137,7 +146,7 @@ in
     # stay the same. Only the man pages leave: system-path realizes every output a package
     # installs (even with documentation off), and no binary cache has these locally built ones,
     # so a guest rebuild would otherwise need them in the closure or recompile both.
-    systemd = lib.addMetaAttrs { outputsToInstall = [ "out" ]; } (prev.systemd.override {
+    systemd = lib.addMetaAttrs { outputsToInstall = [ "out" ]; } ((prev.systemd.override {
       # systemdMinimal's feature set (pkgs/top-level/all-packages.nix), except what NixOS needs:
       # vconsole (console setup), logind (the rebuild tool's
       # DBus bindings require login1.Manager.xml), PAM (user-sessions.service) and kmod.
@@ -156,10 +165,21 @@ in
       withPasswordQuality = false; withVmspawn = false; withLibarchive = false;
       withVConsole = true; withFirstboot = false; withKexectools = false;
       withLibseccomp = false; withNspawn = false;
-    });
+      }).overrideAttrs (p: {
+        # pam_systemd_loadkey.so is invoked only by systemd-cryptsetup, which is not
+        # built here (withCryptsetup = false); no PAM stack in this VM loads it. The
+        # generated /etc/pam.d of every generation is checked for it in the gate.
+        postInstall = (p.postInstall or "") + ''
+          rm -f $out/lib/security/pam_systemd_loadkey.so
+        '';
+      }));
     # The lean coreutils is already in the closure through systemd.
     coreutils-full = prev.coreutils;
     host = prev.emptyDirectory; # optional bind DNS client, not networking/DHCP
+    # network-interfaces.nix adds pkgs.iputils (ping) to corePackages; no unit, gate
+    # or service in this VM invokes ping. Replacing the attr is enough because nothing
+    # else in the tree references iputils (referrer census + pin grep).
+    iputils = prev.emptyDirectory;
     # The full util-linux is used by mount/agetty, not just PATH. Retain systemdSupport
     # for the tmpfiles definitions collected by NixOS, but omit unused optional libraries.
     util-linux = prev.util-linux.override {
@@ -218,6 +238,10 @@ in
     (f: { source = ./. + "/${lib.removePrefix "nixos/" f}"; mode = "0644"; })
     // { # Virtio devices do not need the large vendor/model hardware database.
       "udev/hwdb.bin".source = lib.mkForce (pkgs.writeText "empty-hwdb.bin" "");
+      # Nothing in the closure consumes p11-kit; static Nix and curl use the CA bundle
+      # in /etc/ssl/certs. Dropping the redundant p11-kit-format trust store keeps
+      # HTTPS working; the online gate's substitution verifies it.
+      "ssl/trust-source".enable = false;
     }
     // lib.optionalAttrs pkgs.stdenv.hostPlatform.isMusl {
       # A local rebuild must retain the musl platform and strip overlay.
