@@ -186,6 +186,10 @@ in
     # that systemd and every unit already reference.
     coreutils-full = final.coreutils;
     host = prev.emptyDirectory; # optional bind DNS client, not networking/DHCP
+    # libbsd only supplies readpassphrase(), for which shadow has its own fallback; tcb is
+    # an alternative per-user shadow file layout. Users here live in /etc/shadow, written by
+    # userborn and checked through PAM. One derivation, so su (shadow.su) follows.
+    shadow = prev.shadow.override { withLibbsd = false; withTcb = false; };
     # network-interfaces.nix adds pkgs.iputils (ping) to corePackages; no unit, gate
     # or service in this VM invokes ping. Replacing the attr is enough because nothing
     # else in the tree references iputils (referrer census + pin grep).
