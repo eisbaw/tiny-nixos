@@ -72,9 +72,16 @@ in
       # PATH-only utilities with no other closure referrer (verified by referrer census
       # and the boot gates): gawk, procps and iputils serve interactive admin only.
       # less stays: systemctl may still exec a pager found through PATH, a lookup a
-      # store-reference census cannot see.
+      # store-reference census cannot see. libcap (capsh, setcap, and captree, a 2 MiB Go
+      # binary), patch (+ ed), gzip and the zstd/xz/attr command-line tools: no unit, unit
+      # script, activation script, /etc file or gate invokes them. Their libraries stay
+      # (kmod, kbd, elfutils and coreutils link them directly), and kbd's decompressors
+      # dlopen() them through libkbdfile's RUNPATH before ever falling back to popen(gzip).
+      # Only this module's copy of the attrs: a global libcap override would rebuild systemd.
+      # hostname stays: the dhcpcd hostname hook runs it through PATH.
       pkgs = pkgs // lib.genAttrs [ "curl" "netcat" "gnutar" "bzip2" "cpio" "diffutils"
-        "which" "time" "mkpasswd" "getconf" "gawk" "procps" "iputils" ] (_: pkgs.emptyDirectory);
+        "which" "time" "mkpasswd" "getconf" "gawk" "procps" "iputils"
+        "libcap" "gnupatch" "zstd" "xz" "gzip" "attr" ] (_: pkgs.emptyDirectory);
     }))
   ];
   i18n.defaultLocale = "C.UTF-8";
