@@ -1,0 +1,40 @@
+# Recipes for the iso-tiny ISO; also loadable as module `iso-tiny` by the root justfile.
+
+# Guest RAM in MiB used by `run`.
+memory := "128"
+
+# List available recipes.
+default:
+    @just --list
+
+# Build the ISO into ./result.
+[group('build')]
+build:
+    nix-build -o result
+
+# Print the size of the built ISO.
+[group('build')]
+size: build
+    @stat -L -c %s result | awk '{ printf "iso-tiny: %d bytes (%.3f MiB)\n", $1, $1 / 1048576 }'
+
+# Byte sizes of the ISO's files and of every xorriso option combination, each boot-tested from -cdrom.
+[group('build')]
+matrix layout="initrd":
+    cat "$(nix-build --no-out-link -E '(import ./. { layout = "{{layout}}"; }).matrix')"
+
+# Remove the ./result symlink.
+[group('build')]
+clean:
+    rm -f result
+
+# Boot the ISO from -cdrom under QEMU (TCG): base and nix-daemon probes, plus the base probe as a disk.
+[group('test')]
+check layout="initrd":
+    nix-build -E '(import ./. { layout = "{{layout}}"; }).check' --no-out-link
+
+# Boot the ISO interactively from -cdrom on the serial console (Ctrl-A X quits).
+[group('run')]
+run: build
+    "$(nix-build --no-out-link -E '(import (import ./pin.nix) {}).qemu')/bin/qemu-system-x86_64" \
+      -accel tcg -cpu max -m {{memory}} -display none -serial mon:stdio -nic none \
+      -cdrom result -boot d
