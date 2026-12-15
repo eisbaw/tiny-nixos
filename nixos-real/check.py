@@ -28,14 +28,16 @@ PROMPT = re.compile(rb"root@nixos:~\]#")
 
 
 # Run at the end of every boot. udev resolves rule programs without PATH lookups only if no
-# rule needs one (services.udev.path is reduced): it logs any program it could not run. The
-# console keymap (KEYMAP=us, i386/qwerty/us.map.gz) must still load: kbd decompresses it with
-# the libraries on its RUNPATH, as the gzip/xz/zstd tools are no longer on PATH.
+# rule needs one (services.udev.path is reduced): it logs any program it could not run.
+# console.enable is off (headless contract): there must be no vconsole setup or kbd, but the
+# getty module (backported to not depend on console.enable) must still run the serial
+# autologin getty this script logs in through, plus the VT getty.
 HEALTH = [
     "! journalctl -b -u systemd-udevd --no-pager | grep -E 'Failed to execute|No such file or directory'",
-    "systemctl restart systemd-vconsole-setup.service && "
-    'test "$(systemctl show -p Result --value systemd-vconsole-setup.service)" = success',
-    "! journalctl -b -u systemd-vconsole-setup --no-pager | grep -iE 'fail|error'",
+    "systemctl is-active serial-getty@ttyS0.service getty@tty1.service",
+    "systemctl cat serial-getty@ttyS0.service | grep -q -- '--autologin root'",
+    "! systemctl cat systemd-vconsole-setup.service && test ! -e /etc/vconsole.conf && test ! -e /etc/kbd",
+    "! nix-store -qR /run/current-system | grep -E -- '-kbd-'",
 ]
 
 
