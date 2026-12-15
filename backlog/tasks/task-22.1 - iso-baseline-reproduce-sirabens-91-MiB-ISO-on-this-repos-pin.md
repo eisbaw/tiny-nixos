@@ -1,10 +1,10 @@
 ---
 id: TASK-22.1
 title: 'iso-baseline: reproduce siraben''s 91 MiB ISO on this repo''s pin'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-15T13:38:00Z'
-updated_date: '2026-12-15T13:39:00Z'
+updated_date: '2026-12-15T21:50:00Z'
 labels: []
 dependencies: []
 references:
@@ -21,8 +21,14 @@ New folder iso-baseline/: siraben's gist config (iso-image.nix, slim systemd + u
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 iso-baseline/ builds standalone (nix-build in the folder) and via the flake (packages/checks.x86_64-linux.iso-baseline)
-- [ ] #2 QEMU boot test from -cdrom reaches the root shell on ttyS0 and passes its probe; just iso-baseline check works
-- [ ] #3 ISO size in bytes recorded in iso-baseline/README.md with the comparison to the gist's 91 MiB and any deviations explained
-- [ ] #4 Root justfile mod/variants, flake, README table updated
+- [x] #1 iso-baseline/ builds standalone (nix-build in the folder) and via the flake (packages/checks.x86_64-linux.iso-baseline)
+- [x] #2 QEMU boot test from -cdrom reaches the root shell on ttyS0 and passes its probe; just iso-baseline check works
+- [x] #3 ISO size in bytes recorded in iso-baseline/README.md with the comparison to the gist's 91 MiB and any deviations explained
+- [x] #4 Root justfile mod/variants, flake, README table updated
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Merged iso-baseline-mped (a5d9367, 6f46611, 9a5142c) to main. ISO: 95,490,048 B (91.066 MiB); toplevel closure: 218,661,000 B (208.5 MiB, 286 paths). Booted from QEMU -cdrom under TCG (124 s, is-system-running=running, 0 failed units). Needed two nixpkgs backports (getty without console.enable; empty /etc/machine-id on ro /etc) and programs.command-not-found.enable=false to block host-channel Perl impurity, all isolated in iso-baseline/pin-compat.nix. Verified nix build .#iso-baseline, .#checks.x86_64-linux.iso-baseline, and just iso-baseline size on merged main.
+<!-- SECTION:NOTES:END -->
