@@ -1,9 +1,10 @@
 ---
 id: TASK-23.2
 title: 'container-nixos-slim: minimal NixOS userspace OCI container'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-15T21:55:00Z'
+updated_date: '2026-12-15T23:39:00Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-23

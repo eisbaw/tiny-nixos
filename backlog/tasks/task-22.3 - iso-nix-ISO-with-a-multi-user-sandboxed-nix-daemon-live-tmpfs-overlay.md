@@ -1,9 +1,10 @@
 ---
 id: TASK-22.3
 title: 'iso-nix: ISO with a multi-user sandboxed nix-daemon (live, tmpfs overlay)'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-15T13:38:00Z'
+updated_date: '2026-12-15T23:39:00Z'
 labels: []
 dependencies:
   - TASK-22.2
