@@ -30,9 +30,10 @@ build:
 # Print the size of every image. Each variant has exactly one result/<variant>.{img,iso}.
 [group('build')]
 sizes: build
-    @for v in {{variants}}; do f=$(ls result/$v.img result/$v.iso 2>/dev/null) \
-      && [ "$(echo "$f" | wc -l)" = 1 ] && stat -L -c "%s $v" "$f" || { echo "no single image for $v" >&2; exit 1; }; done \
-      | awk '{ printf "%-24s %10d bytes %8.3f MiB\n", $2, $1, $1 / 1048576 }'
+    @for v in {{variants}}; do n=0; for e in img iso; do [ -e "result/$v.$e" ] && f="result/$v.$e" && n=$((n + 1)); done; \
+      [ "$n" = 1 ] || { echo "sizes: expected exactly one result/$v.{img,iso}, found $n" >&2; exit 1; }; \
+      bytes=$(stat -L -c %s "$f") || exit 1; \
+      awk -v v="$v" -v b="$bytes" 'BEGIN { printf "%-24s %10d bytes %8.3f MiB\n", v, b, b / 1048576 }'; done
 
 # Remove ./result symlinks here and in every variant folder.
 [group('build')]
