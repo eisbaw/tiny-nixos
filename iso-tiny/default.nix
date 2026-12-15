@@ -109,7 +109,7 @@ let
     nativeBuildInputs = [ pkgs.qemu_test pkgs.python3 ];
   } (''
     for f in ${tree}/*; do printf '%-14s %10d\n' "''${f##*/}" "$(stat -c %s "$f")"; done >$out
-    printf 'payload        %10d\n' "$(cat ${tree}/* | wc -c)" >>$out
+    printf 'tree (files)   %10d\n' "$(cat ${tree}/* | wc -c)" >>$out
   '' + lib.concatMapStrings (c: let iso = mkIso c; in ''
     python3 ${./check.py} ${iso} --memory ${memory} --layout ${layout} >/dev/null
     printf 'joliet=%-5s pad=%-5s cylAlign=%-5s %10d\n' ${lib.boolToString c.joliet} ${lib.boolToString c.pad} \

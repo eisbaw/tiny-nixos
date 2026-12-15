@@ -20,12 +20,13 @@ case @layout@ in
     cp -a /nix/store /new/nix/store
     ;;
   squashfs)
-    # The CD drive (ATA probe) or virtio disk appears asynchronously; 10 s bound.
-    i=0
-    until [ -b /dev/sr0 ] || [ -b /dev/vda ]; do i=$((i+1)); [ "$i" -lt 100 ] || exit 1; sleep 0.1; done
-    if [ -b /dev/sr0 ]; then dev=/dev/sr0; else dev=/dev/vda; fi
+    # The CD drive (ATA probe) or virtio disk appears asynchronously, and QEMU's `pc` machine has an
+    # empty IDE CD drive even when the image is a disk, so take whichever mounts first; 10 s bound.
     mkdir -p /new/iso /new/nix/store /new/nix/.ro-store /new/nix/.rw-store
-    mount -t iso9660 -o ro "$dev" /new/iso
+    i=0
+    until for dev in /dev/sr0 /dev/vda; do [ -b "$dev" ] && mount -t iso9660 -o ro "$dev" /new/iso 2>/dev/null && break; false; done; do
+      i=$((i+1)); [ "$i" -lt 100 ] || exit 1; sleep 0.1
+    done
     mount -t squashfs -o loop,ro,nosuid,nodev /new/iso/store.sqfs /new/nix/.ro-store
     mount -t tmpfs tmpfs /new/nix/.rw-store
     mkdir -p /new/nix/.rw-store/upper /new/nix/.rw-store/work

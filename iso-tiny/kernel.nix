@@ -17,7 +17,7 @@ pkgs.stdenv.mkDerivation {
     runHook preConfigure
     cp ${./kernel.defconfig} .config
 '' + pkgs.lib.optionalString (extraConfig != "") ''
-    cat ${extra} >>.config
+    chmod u+w .config && cat ${extra} >>.config
 '' + ''
     make ARCH=x86_64 olddefconfig
 '' + pkgs.lib.concatMapStrings (l: ''
