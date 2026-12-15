@@ -22,6 +22,7 @@ busybox-initramfs-nix      19787776 bytes   18.871 MiB
 nix-tiny                    5220352 bytes    4.979 MiB
 nixos-real                395313152 bytes  377.000 MiB
 nixos-real-initrdless     382730240 bytes  365.000 MiB
+iso-baseline               95490048 bytes   91.066 MiB
 $ nix develop -c just nix-tiny run    # serial console; Ctrl-A X quits
 ```
 
@@ -40,6 +41,7 @@ Booted, probed and discarded: a fixed system image with no persistence and no re
 | [busybox-activation](busybox-activation/) | 8.062 | BusyBox | Yes | No |
 | [busybox-initramfs](busybox-initramfs/) | 4.000 | BusyBox | No | No |
 | *External:* [siraben's smallest bootable NixOS ISO](https://gist.github.com/siraben/a8fce9912891d85e1ec3cf74081ba4f6) | 91 | systemd | Yes | No |
+| [iso-baseline](iso-baseline/) (that ISO, rebuilt on this repo's pin) | 91.066 | systemd | Yes | No |
 | [busybox-with-nix](busybox-with-nix/) | 31.605 | BusyBox | Yes | No |
 | [systemd-nix](systemd-nix/) | 35.734 | systemd | Yes | Yes |
 | [systemd-slim-nix](systemd-slim-nix/) | 29.289 | systemd | Yes | Yes |
@@ -49,7 +51,7 @@ Booted, probed and discarded: a fixed system image with no persistence and no re
 
 The base images are tested with 32–128 MiB of RAM. The `-nix` siblings of the BusyBox variants are tested with 128 MiB, and the systemd ones with 256 MiB, because less RAM thrashes the compressed store.
 
-The external ISO row is for comparison: an immutable xz-squashfs ISO that boots systemd with NixOS activation to a root shell, with no Nix, networking or `switch-to-configuration`. Its like-for-like variant here is `systemd-slim`, which is 4.8× smaller mainly because of the custom kernel and the pruned store. Most of the ISO's closure trims (slim systemd and minimal util-linux overlays, dbus on the slim systemd without X11, empty hwdb, no lastlog, perlless `/etc`) are also used in [nixos-real](nixos-real/).
+The external ISO row is for comparison: an immutable xz-squashfs ISO that boots systemd with NixOS activation to a root shell, with no Nix, networking or `switch-to-configuration`. [iso-baseline](iso-baseline/) rebuilds it from the gist's `iso.nix` on this repo's pin and boots it from `-cdrom` in its check. It needs two backports from newer nixpkgs (getty without `console.enable`, and an empty `/etc/machine-id` on an immutable `/etc`) and pins command-not-found off, which by default depends on the build host's channels; its README lists each change. It comes to 95,490,048 bytes. The like-for-like disk-image variant is `systemd-slim`, which is 4.8× smaller mainly because of the custom kernel and the pruned store. Most of the ISO's closure trims (slim systemd and minimal util-linux overlays, dbus on the slim systemd without X11, empty hwdb, no lastlog, perlless `/etc`) are also used in [nixos-real](nixos-real/).
 
 ### Rebuildable NixOS VMs — persistent ext4 root, generations, rollback
 
@@ -87,7 +89,7 @@ Each `-nix` check boots its image twice. The first boot runs the base variant's 
 
 ```sh
 nix develop                   # shell with just, QEMU and Python
-just build                    # all images -> result/<variant>.img
+just build                    # all images -> result/<variant>.img (ISOs: result/<variant>.iso)
 just sizes                    # byte and MiB size of each image
 just check                    # nix flake check: boots every image under QEMU (TCG)
 just <variant> run            # interactive serial console for one variant
@@ -97,7 +99,7 @@ Each variant folder's `justfile` is loaded as a module (`just <variant> build|si
 
 ## Layout
 
-The flake input and every `pin.nix` fetch the same nixexprs tarball, so flake builds and per-folder builds evaluate to identical derivations. Shared inputs (`pin.nix`, `kernel.nix`, `kernel.config`, `experiment.nix`, and for `-nix` folders `nix.nix`, `check-nix.py` and `source/{register,project-nix}.py`, `source/nix-{setup,probe,demo.nix}`) are copied into each folder so that each folder stays standalone. Keep the copies in sync when changing them. [nix-tiny](nix-tiny/) is the exception: it has its own `kernel.defconfig`, static `nix.nix`, MBR loader, init and `nix-setup`, and shares only `check-nix.py`, `source/register.py`, `source/nix-probe` and `source/nix-demo.nix`. `nixos-real`, `nixos-real-initrdless` and `nixos-real-musl-dev` instead use full NixOS closures and the standard disk-image builder. The projected NixOS-based variants check that `experiment.nix` still evaluates to the toplevel in `toplevel.txt`, because their store projections and init scripts hard-code its store paths.
+The flake input and every `pin.nix` fetch the same nixexprs tarball, so flake builds and per-folder builds evaluate to identical derivations. Shared inputs (`pin.nix`, `kernel.nix`, `kernel.config`, `experiment.nix`, and for `-nix` folders `nix.nix`, `check-nix.py` and `source/{register,project-nix}.py`, `source/nix-{setup,probe,demo.nix}`) are copied into each folder so that each folder stays standalone. Keep the copies in sync when changing them. [nix-tiny](nix-tiny/) is the exception: it has its own `kernel.defconfig`, static `nix.nix`, MBR loader, init and `nix-setup`, and shares only `check-nix.py`, `source/register.py`, `source/nix-probe` and `source/nix-demo.nix`. `nixos-real`, `nixos-real-initrdless` and `nixos-real-musl-dev` instead use full NixOS closures and the standard disk-image builder, and `iso-baseline` uses the full closure and the stock `iso-image.nix` builder. The projected NixOS-based variants check that `experiment.nix` still evaluates to the toplevel in `toplevel.txt`, because their store projections and init scripts hard-code its store paths.
 
 ## Provenance
 

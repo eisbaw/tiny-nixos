@@ -1,0 +1,35 @@
+# Recipes for the iso-baseline ISO; also loaded as module `iso-baseline` by the root justfile.
+
+# Guest RAM in MiB used by `run`.
+memory := "1024"
+
+# List available recipes.
+default:
+    @just --list
+
+# Build the ISO into ./result.
+[group('build')]
+build:
+    nix-build -o result
+
+# Print the size of the built ISO.
+[group('build')]
+size: build
+    @stat -L -c %s result | awk '{ printf "iso-baseline: %d bytes (%.3f MiB)\n", $1, $1 / 1048576 }'
+
+# Remove the ./result symlink.
+[group('build')]
+clean:
+    rm -f result
+
+# Boot the ISO from -cdrom under QEMU (TCG) and run the automated serial-console probe.
+[group('test')]
+check:
+    nix-build -E '(import ./. {}).check' --no-out-link
+
+# Boot the ISO interactively on the serial console (Ctrl-A X quits).
+[group('run')]
+run: build
+    "$(nix-build --no-out-link -E '(import (import ./pin.nix) {}).qemu')/bin/qemu-system-x86_64" \
+      -machine accel=kvm:tcg -cpu max -m {{memory}} -display none -serial mon:stdio -nic none \
+      -cdrom result -boot d
