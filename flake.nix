@@ -1,5 +1,5 @@
 {
-  description = "Boot-tested tiny NixOS x86-64 BIOS disk and ISO images";
+  description = "Boot-tested tiny NixOS x86-64 BIOS disk, ISO, and OCI container images";
 
   # Same tarball as each folder's pin.nix, so flake and per-folder builds evaluate identically.
   inputs.nixpkgs = {
@@ -15,12 +15,17 @@
       variants = [
         "systemd" "systemd-slim" "busybox-activation" "busybox-initramfs" "busybox-with-nix"
         "systemd-nix" "systemd-slim-nix" "busybox-activation-nix" "busybox-initramfs-nix" "nix-tiny"
-        "nixos-real" "nixos-real-initrdless" "nixos-real-musl-dev" "iso-baseline"
+        "nixos-real" "nixos-real-initrdless" "nixos-real-musl-dev"
+        "iso-baseline" "iso-slim" "iso-tiny" "container-nix-tiny"
       ];
       images = lib.genAttrs variants (name: import ./${name} { inherit pkgs; });
-      # Hybrid ISOs keep their .iso extension in result/; everything else is a raw disk .img.
-      isoVariants = [ "iso-baseline" ];
-      extension = name: if lib.elem name isoVariants then "iso" else "img";
+      # Hybrid ISOs keep .iso, OCI containers keep .tar.gz, raw disk images keep .img.
+      isoVariants = [ "iso-baseline" "iso-slim" "iso-tiny" ];
+      containerVariants = [ "container-nix-tiny" ];
+      extension = name:
+        if lib.elem name isoVariants then "iso"
+        else if lib.elem name containerVariants then "tar.gz"
+        else "img";
     in
     {
       packages.${system} = images // {

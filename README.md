@@ -42,16 +42,26 @@ Booted, probed and discarded: a fixed system image with no persistence and no re
 | [busybox-initramfs](busybox-initramfs/) | 4.000 | BusyBox | No | No |
 | *External:* [siraben's smallest bootable NixOS ISO](https://gist.github.com/siraben/a8fce9912891d85e1ec3cf74081ba4f6) | 91 | systemd | Yes | No |
 | [iso-baseline](iso-baseline/) (that ISO, rebuilt on this repo's pin) | 91.066 | systemd | Yes | No |
+| [iso-slim](iso-slim/) (`systemd-slim` as a `-cdrom`-bootable hybrid ISO) | 18.609 | systemd | Yes | No |
 | [busybox-with-nix](busybox-with-nix/) | 31.605 | BusyBox | Yes | No |
 | [systemd-nix](systemd-nix/) | 35.734 | systemd | Yes | Yes |
 | [systemd-slim-nix](systemd-slim-nix/) | 29.289 | systemd | Yes | Yes |
 | [busybox-activation-nix](busybox-activation-nix/) | 21.711 | BusyBox | Yes | Yes |
 | [busybox-initramfs-nix](busybox-initramfs-nix/) | 18.871 | BusyBox | No | Yes |
 | [nix-tiny](nix-tiny/) | 4.979 | BusyBox | No | Yes |
+| [iso-tiny](iso-tiny/) (`nix-tiny` as a `-cdrom`-bootable hybrid ISO) | 5.049 | BusyBox | No | Yes |
 
 The base images are tested with 32–128 MiB of RAM. The `-nix` siblings of the BusyBox variants are tested with 128 MiB, and the systemd ones with 256 MiB, because less RAM thrashes the compressed store.
 
 The external ISO row is for comparison: an immutable xz-squashfs ISO that boots systemd with NixOS activation to a root shell, with no Nix, networking or `switch-to-configuration`. [iso-baseline](iso-baseline/) rebuilds it from the gist's `iso.nix` on this repo's pin and boots it from `-cdrom` in its check. It needs two backports from newer nixpkgs (getty without `console.enable`, and an empty `/etc/machine-id` on an immutable `/etc`) and pins command-not-found off, which by default depends on the build host's channels; its README lists each change. It comes to 95,490,048 bytes. The like-for-like disk-image variant is `systemd-slim`, which is 4.8× smaller mainly because of the custom kernel and the pruned store. Most of the ISO's closure trims (slim systemd and minimal util-linux overlays, dbus on the slim systemd without X11, empty hwdb, no lastlog, perlless `/etc`) are also used in [nixos-real](nixos-real/).
+
+### OCI / Docker containers — no kernel, no initrd, no bootloader
+
+Pure-userspace container images tested with `nix flake check` (OCI/docker-save format verification plus `unshare` execution probe) and rootless `podman`.
+
+| Variant | `.tar.gz` MiB | `.tar.xz` MiB | Uncompressed `.tar` MiB |
+|---|---:|---:|---:|
+| [container-nix-tiny](container-nix-tiny/) | 4.556 | 3.652 | 10.410 |
 
 ### Rebuildable NixOS VMs — persistent ext4 root, generations, rollback
 
