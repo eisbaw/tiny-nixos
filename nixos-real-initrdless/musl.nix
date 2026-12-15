@@ -111,6 +111,19 @@
       buildInputs = builtins.filter (x: lib.getName x != "pcre2") p.buildInputs;
       configureFlags = map (f: if f == "--with-regex=pcre2" then "--with-regex=posix" else f) p.configureFlags;
     });
+    # The terminfo compiler and converters (tic, captoinfo, infotocap, infocmp) move from
+    # ncurses' runtime output to its dev output: nothing at runtime compiles or decompiles
+    # terminfo (terminfo sources are compiled on the build machine), and dev is what a build
+    # that lists ncurses as an input gets, so builds still find them; 'nix-shell -p
+    # ncurses.dev' provides them interactively. clear, reset, tabs, tput, tset and the
+    # terminfo database stay. Only here: with glibc, ncurses is an input of ~500 cached
+    # derivations (full Python, LLVM via libedit, ...), all of which a change would rebuild.
+    ncurses = prev.ncurses.overrideAttrs (p: {
+      postFixup = (p.postFixup or "") + ''
+        mkdir -p $dev/bin
+        mv $out/bin/{tic,captoinfo,infotocap,infocmp} $dev/bin/
+      '';
+    });
     util-linux = prev.util-linux.overrideAttrs (p: {
       buildInputs = builtins.filter (x: lib.getName x != "sqlite") p.buildInputs;
     });
