@@ -1,0 +1,43 @@
+# Recipes for the iso-slim ISO; also loaded as module `iso-slim` by the root justfile.
+
+# Guest RAM in MiB used by `run`.
+memory := "256"
+
+# List available recipes.
+default:
+    @just --list
+
+# Build the ISO into ./result.
+[group('build')]
+build:
+    nix-build -o result
+
+# Print the size of the built ISO.
+[group('build')]
+size: build
+    @stat -L -c %s result | awk '{ printf "iso-slim: %d bytes (%.3f MiB)\n", $1, $1 / 1048576 }'
+
+# Build the measured alternatives (embedded squashfs file, xorriso default padding) and print all sizes.
+[group('build')]
+compare:
+    @for args in "" "--argstr layout embedded" "--arg pad true"; do \
+      f=$(nix-build --no-out-link $args) && stat -L -c '%s' "$f" | \
+      awk -v n="$(basename "$f" .iso | cut -c34-)" '{ printf "%-24s %d bytes (%.3f MiB)\n", n, $1, $1 / 1048576 }'; \
+    done
+
+# Remove the ./result symlink.
+[group('build')]
+clean:
+    rm -f result
+
+# Boot the ISO from -cdrom under QEMU (TCG) and run the automated serial-console probe.
+[group('test')]
+check:
+    nix-build -E '(import ./. {}).check' --no-out-link
+
+# Boot the ISO interactively on the serial console (Ctrl-A X quits).
+[group('run')]
+run: build
+    "$(nix-build --no-out-link -E '(import (import ./pin.nix) {}).qemu')/bin/qemu-system-x86_64" \
+      -machine accel=kvm:tcg -cpu max -m {{memory}} -display none -serial mon:stdio -nic none \
+      -cdrom result -boot d

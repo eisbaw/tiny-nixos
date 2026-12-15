@@ -1,0 +1,49 @@
+#!/bin/busybox sh
+set -eu
+export PATH=/bin
+mount -t devtmpfs devtmpfs /dev
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+# The ATAPI drive appears asynchronously after the PIIX/ATA probe; 300 x 0.1 s bounds the wait
+# with ample slack for TCG (the probe takes well under a second there).
+i=0
+while [ ! -b /dev/sr0 ]; do i=$((i+1)); [ "$i" -lt 300 ] || { echo "early-init: no /dev/sr0" >&2; exit 1; }; sleep 0.1; done
+mount -t tmpfs tmpfs /new
+mkdir -p /new/root /new/nix/store /new/run /new/dev /new/proc /new/sys /new/etc /new/bin /new/.rw-etc/upper /new/.rw-etc/work
+layout=@layout@
+case "$layout" in
+appended)
+  # Linux does not partition-scan CD-ROMs (sr disks have a single minor), so the isohybrid
+  # MBR's partition 2 is not a block device. Read its start LBA (512-byte sectors) from the MBR
+  # itself, the single source of truth written by xorriso, and loop-mount that extent.
+  [ "$(od -An -tx1 -j510 -N2 /dev/sr0)" = " 55 aa" ] || { echo "early-init: no MBR on /dev/sr0" >&2; exit 1; }
+  [ "$(od -An -tx1 -j466 -N1 /dev/sr0)" = " 83" ] || { echo "early-init: partition 2 is not type 0x83" >&2; exit 1; }
+  start=$(od -An -tu4 -j470 -N4 /dev/sr0)
+  start=$((start))
+  [ "$start" -gt 0 ] || { echo "early-init: partition 2 has no start" >&2; exit 1; }
+  losetup -r -o $((start * 512)) /dev/loop0 /dev/sr0
+  mount -t squashfs -o ro,nosuid,nodev /dev/loop0 /new/nix/store
+  ;;
+embedded)
+  mkdir /new/iso
+  mount -t iso9660 -o ro /dev/sr0 /new/iso
+  mount -t squashfs -o loop,ro,nosuid,nodev /new/iso/store.sqfs /new/nix/store
+  ;;
+*) echo "early-init: unknown layout $layout" >&2; exit 1 ;;
+esac
+mount -t tmpfs tmpfs /new/run
+mkdir -p /new/run/nixos-etc-metadata
+mount -t erofs -o loop,ro /new/nix/store/c08ylsdvsj15scaxgs98kbxmm9jrq6mq-etc-metadata.erofs /new/run/nixos-etc-metadata
+mount -t overlay -o lowerdir=/new/run/nixos-etc-metadata::/new/nix/store/h1rg333ik8g70y9xbxcvv5drab5b3lhy-etc-lowerdir,upperdir=/new/.rw-etc/upper,workdir=/new/.rw-etc/work,redirect_dir=on,metacopy=on overlay /new/etc
+/bin/busybox cp /bin/busybox /new/bin/busybox
+cat >/new/start <<'START'
+#!/nix/store/9g53s4a9kv7k5xbfjhyaxjymgw62di6r-bash-interactive-5.3p9/bin/bash
+set -e
+export IN_NIXOS_SYSTEMD_STAGE1=true
+/nix/store/8qs08g09sxyc5r0dy3kmkdvs4lrr90m8-nixos-system-nixos-26.05.15577.02c2b5b48355/prepare-root
+unset IN_NIXOS_SYSTEMD_STAGE1
+exec /run/current-system/systemd/lib/systemd/systemd
+START
+chmod 755 /new/start
+for fs in dev proc sys; do mount -o move "/$fs" "/new/$fs"; done
+exec switch_root /new /start
