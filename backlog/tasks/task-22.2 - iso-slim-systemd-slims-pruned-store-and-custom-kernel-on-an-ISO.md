@@ -1,9 +1,10 @@
 ---
 id: TASK-22.2
 title: 'iso-slim: systemd-slim''s pruned store and custom kernel on an ISO'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-15T13:38:00Z'
+updated_date: '2026-12-15T21:55:00Z'
 labels: []
 dependencies:
   - TASK-22.1

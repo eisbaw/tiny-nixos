@@ -1,9 +1,10 @@
 ---
 id: TASK-22.4
 title: 'iso-tiny: nix-tiny as a bootable ISO'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-15T13:38:00Z'
+updated_date: '2026-12-15T21:55:00Z'
 labels: []
 dependencies: []
 parent_task_id: TASK-22
