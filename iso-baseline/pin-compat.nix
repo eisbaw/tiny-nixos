@@ -31,7 +31,8 @@
 
   # The default is `builtins.pathExists <root's nixos channel>/programs.sqlite`, decided at
   # eval time on the build host: with a root channel (as on this repo's build host) it
-  # enables command-not-found and pulls Perl + DBI + DBD-SQLite + sqlite (~64 MiB closure).
+  # enables command-not-found and pulls Perl + DBI + DBD-SQLite + sqlite (+67 MiB closure,
+  # +16 MiB ISO).
   # The gist's closure has no Perl, so its host had no channel. Pin it off so the ISO does
   # not depend on the machine that evaluates it.
   programs.command-not-found.enable = false;
