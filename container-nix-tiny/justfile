@@ -1,0 +1,40 @@
+# Recipes for the container-nix-tiny OCI/docker image (podman on the host for load/run).
+
+image := "localhost/container-nix-tiny:latest"
+
+# List available recipes.
+default:
+    @just --list
+
+# Build the image archive (.tar.gz, the `podman load` / `docker load` format) into ./result.
+[group('build')]
+build:
+    nix-build -o result
+
+# Print exact sizes: .tar/.tar.gz/.tar.xz, the buildLayeredImage comparison and the components.
+[group('build')]
+size:
+    @cat "$(nix-build --no-out-link -A sizes)"
+
+# Remove the ./result symlink.
+[group('build')]
+clean:
+    rm -f result
+
+# Validate the archive format and run the probe in the extracted rootfs (inside the Nix build sandbox).
+[group('test')]
+check:
+    @cat "$(nix-build -E '(import ./. {}).check' --no-out-link)"
+
+# Load the image into podman and run the probe in a rootless container, without and with the Nix sandbox.
+[group('test')]
+podman-check: build
+    podman load -i result
+    podman run --rm -i {{image}} sh -s <source/probe
+    podman run --rm -i -e PROBE_REQUIRE_SANDBOX=1 --security-opt 'unmask=/proc/*' --security-opt seccomp=unconfined {{image}} sh -s <source/probe
+
+# Load the image into podman and start an interactive shell in it.
+[group('run')]
+run: build
+    podman load -i result
+    podman run --rm -it {{image}}
