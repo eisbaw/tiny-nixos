@@ -1,0 +1,4 @@
+#!/bin/busybox sh
+export PATH=/bin HOME=/root TERM=vt100 PS1='appliance# '
+cd /root
+exec /bin/busybox ash -i

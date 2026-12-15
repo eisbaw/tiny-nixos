@@ -1,0 +1,56 @@
+#!/bin/busybox sh
+# Stage 1: build a tmpfs root (the Nix sandbox cannot pivot_root away from the initramfs rootfs),
+# put the Nix store into it, then switch root. Layout @layout@:
+# - initrd:   the store is inside this initramfs; copy it to the tmpfs. No block device is touched,
+#             so the kernel needs no CD-ROM, ATA, ISO9660 or squashfs driver.
+# - squashfs: mount the ISO9660 volume (/dev/sr0 from -cdrom, /dev/vda when the hybrid image is a
+#             disk) at /iso and its store.sqfs through a loop device, with a tmpfs overlay on top.
+set -eu
+export PATH=/bin
+mount -t devtmpfs devtmpfs /dev
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t tmpfs -o mode=755 tmpfs /new
+mkdir -p /new/bin /new/dev /new/proc /new/sys /new/etc /new/root /new/run /new/tmp /new/nix
+cp /bin/busybox /new/bin/busybox
+cp /console /new/console
+cp /run/nix-registration /run/nix-setup /run/nix-probe /run/nix-demo.nix /run/udhcpc.script /new/run/
+case @layout@ in
+  initrd)
+    cp -a /nix/store /new/nix/store
+    ;;
+  squashfs)
+    # The CD drive (ATA probe) or virtio disk appears asynchronously; 10 s bound.
+    i=0
+    until [ -b /dev/sr0 ] || [ -b /dev/vda ]; do i=$((i+1)); [ "$i" -lt 100 ] || exit 1; sleep 0.1; done
+    if [ -b /dev/sr0 ]; then dev=/dev/sr0; else dev=/dev/vda; fi
+    mkdir -p /new/iso /new/nix/store /new/nix/.ro-store /new/nix/.rw-store
+    mount -t iso9660 -o ro "$dev" /new/iso
+    mount -t squashfs -o loop,ro,nosuid,nodev /new/iso/store.sqfs /new/nix/.ro-store
+    mount -t tmpfs tmpfs /new/nix/.rw-store
+    mkdir -p /new/nix/.rw-store/upper /new/nix/.rw-store/work
+    mount -t overlay -o lowerdir=/new/nix/.ro-store,upperdir=/new/nix/.rw-store/upper,workdir=/new/nix/.rw-store/work,nosuid,nodev overlay /new/nix/store
+    ;;
+  *) exit 1 ;;
+esac
+cat >/new/start <<'START'
+#!/bin/busybox sh
+# Stage 2: BusyBox init as PID 1 with a respawned root shell and nix-daemon.
+set -eu
+export PATH=/bin
+/bin/busybox --install -s /bin
+mkdir -p /dev/pts
+mount -t devpts -o gid=5,mode=620,ptmxmode=666 devpts /dev/pts
+chmod 1777 /tmp
+printf 'root:x:0:0:root:/root:/bin/ash\n' >/etc/passwd
+printf 'root:x:0:\n' >/etc/group
+ifconfig lo 127.0.0.1 up
+chmod 755 /run/udhcpc.script
+# DHCP on eth0 in the background (no-op without a NIC); its log stays off the serial console.
+printf 'ttyS0::respawn:/console\n::sysinit:/bin/busybox sh /run/nix-setup\n::once:/bin/busybox sh -c "exec udhcpc -b -i eth0 -s /run/udhcpc.script >/run/udhcpc.log 2>&1"\n::respawn:/bin/busybox sh -c "exec @nix@/bin/nix-daemon >>/run/nix-daemon.log 2>&1"\n::shutdown:/bin/busybox sync\n' >/etc/inittab
+exec /bin/busybox init
+START
+chmod 755 /new/start
+for fs in dev proc sys; do mount -o move "/$fs" "/new/$fs"; done
+# switch_root empties the initramfs, which frees the initrd layout's first copy of the store.
+exec switch_root /new /start
