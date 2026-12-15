@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 718" width="1000" height="718" role="img" aria-labelledby="t d">
+<title id="t">Tiny NixOS image sizes</title>
+<desc id="d">Log-scale bar chart of the disk image sizes in this repository compared with external minimal NixOS ISOs.</desc>
+<style>
+  text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #222; font-size: 13px; }
+  .h1 { font-size: 22px; font-weight: 700; }
+  .sub { font-size: 13px; fill: #555; }
+  .group { font-size: 13px; font-weight: 700; fill: #333; }
+  .label { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12px; }
+  .val { font-weight: 600; }
+  .note { fill: #666; font-style: italic; font-size: 12px; }
+  .tick { fill: #666; font-size: 11px; }
+  .grid { stroke: #e3e3e3; stroke-width: 1; }
+  .legend { font-size: 12px; }
+  .foot { font-size: 11.5px; fill: #555; }
+</style>
+<rect width="1000" height="718" fill="#fff"/>
+<text x="20" y="36" class="h1">Tiny NixOS: what each piece costs on disk</text>
+<text x="20" y="58" class="sub">x86-64 images built from pure Nix and boot-tested under QEMU, next to the published minimal NixOS ISOs.</text>
+<line x1="270.0" y1="96" x2="270.0" y2="596" class="grid"/>
+<text x="270.0" y="612" class="tick" text-anchor="middle">2</text>
+<line x1="340.0" y1="96" x2="340.0" y2="596" class="grid"/>
+<text x="340.0" y="612" class="tick" text-anchor="middle">4</text>
+<line x1="410.0" y1="96" x2="410.0" y2="596" class="grid"/>
+<text x="410.0" y="612" class="tick" text-anchor="middle">8</text>
+<line x1="480.0" y1="96" x2="480.0" y2="596" class="grid"/>
+<text x="480.0" y="612" class="tick" text-anchor="middle">16</text>
+<line x1="550.0" y1="96" x2="550.0" y2="596" class="grid"/>
+<text x="550.0" y="612" class="tick" text-anchor="middle">32</text>
+<line x1="620.0" y1="96" x2="620.0" y2="596" class="grid"/>
+<text x="620.0" y="612" class="tick" text-anchor="middle">64</text>
+<line x1="690.0" y1="96" x2="690.0" y2="596" class="grid"/>
+<text x="690.0" y="612" class="tick" text-anchor="middle">128</text>
+<line x1="760.0" y1="96" x2="760.0" y2="596" class="grid"/>
+<text x="760.0" y="612" class="tick" text-anchor="middle">256</text>
+<line x1="830.0" y1="96" x2="830.0" y2="596" class="grid"/>
+<text x="830.0" y="612" class="tick" text-anchor="middle">512</text>
+<text x="550.0" y="630" class="tick" text-anchor="middle">image size, MiB (log scale)</text>
+<text x="20" y="110" class="group">Boot-only images (this repo) — no persistence, all state in RAM</text>
+<text x="260" y="134.5" class="label" text-anchor="end">systemd-nix</text>
+<rect x="270.0" y="122.0" width="291.1" height="16" rx="3" fill="#2f6fdf"/>
+<text x="567.1" y="134.5"><tspan class="val">35.7 MiB</tspan></text>
+<text x="260" y="158.5" class="label" text-anchor="end">busybox-with-nix</text>
+<rect x="270.0" y="146.0" width="278.7" height="16" rx="3" fill="#36a88f"/>
+<text x="554.7" y="158.5"><tspan class="val">31.6 MiB</tspan><tspan class="note" dx="8">single-user Nix</tspan></text>
+<text x="260" y="182.5" class="label" text-anchor="end">systemd-slim-nix</text>
+<rect x="270.0" y="170.0" width="271.1" height="16" rx="3" fill="#2f6fdf"/>
+<text x="547.1" y="182.5"><tspan class="val">29.3 MiB</tspan></text>
+<text x="260" y="206.5" class="label" text-anchor="end">systemd</text>
+<rect x="270.0" y="194.0" width="256.2" height="16" rx="3" fill="#36a88f"/>
+<text x="532.2" y="206.5"><tspan class="val">25.3 MiB</tspan></text>
+<text x="260" y="230.5" class="label" text-anchor="end">busybox-activation-nix</text>
+<rect x="270.0" y="218.0" width="240.8" height="16" rx="3" fill="#2f6fdf"/>
+<text x="516.8" y="230.5"><tspan class="val">21.7 MiB</tspan></text>
+<text x="260" y="254.5" class="label" text-anchor="end">busybox-initramfs-nix</text>
+<rect x="270.0" y="242.0" width="226.7" height="16" rx="3" fill="#2f6fdf"/>
+<text x="502.7" y="254.5"><tspan class="val">18.9 MiB</tspan></text>
+<text x="260" y="278.5" class="label" text-anchor="end">systemd-slim</text>
+<rect x="270.0" y="266.0" width="226.5" height="16" rx="3" fill="#36a88f" stroke="#111" stroke-width="1.5"/>
+<text x="502.5" y="278.5"><tspan class="val">18.8 MiB</tspan><tspan class="note" dx="8">like-for-like with the 91 MiB ISO</tspan></text>
+<text x="260" y="302.5" class="label" text-anchor="end">busybox-activation</text>
+<rect x="270.0" y="290.0" width="140.8" height="16" rx="3" fill="#36a88f"/>
+<text x="416.8" y="302.5"><tspan class="val">8.1 MiB</tspan></text>
+<text x="260" y="326.5" class="label" text-anchor="end">nix-tiny</text>
+<rect x="270.0" y="314.0" width="92.1" height="16" rx="3" fill="#2f6fdf"/>
+<text x="368.1" y="326.5"><tspan class="val">5.0 MiB</tspan><tspan class="note" dx="8">smallest with a nix-daemon</tspan></text>
+<text x="260" y="350.5" class="label" text-anchor="end">busybox-initramfs</text>
+<rect x="270.0" y="338.0" width="70.0" height="16" rx="3" fill="#36a88f"/>
+<text x="346.0" y="350.5"><tspan class="val">4 MiB</tspan></text>
+<text x="20" y="382" class="group">External NixOS ISOs — immutable, systemd, no Nix in the smaller two</text>
+<text x="260" y="406.5" class="label" text-anchor="end">stock minimal ISO</text>
+<rect x="270.0" y="394.0" width="548.7" height="16" rx="3" fill="#9a9a9a"/>
+<text x="824.7" y="406.5"><tspan class="val">458 MiB</tspan><tspan class="note" dx="8">includes Nix</tspan></text>
+<text x="260" y="430.5" class="label" text-anchor="end">natkr: NixOS but smol</text>
+<rect x="270.0" y="418.0" width="456.1" height="16" rx="3" fill="#9a9a9a"/>
+<text x="732.1" y="430.5"><tspan class="val">183 MiB</tspan></text>
+<text x="260" y="454.5" class="label" text-anchor="end">siraben: smallest bootable ISO</text>
+<rect x="270.0" y="442.0" width="385.5" height="16" rx="3" fill="#9a9a9a" stroke="#111" stroke-width="1.5"/>
+<text x="661.5" y="454.5"><tspan class="val">91 MiB</tspan></text>
+<text x="20" y="486" class="group">Rebuildable NixOS VMs (this repo) — raw ext4, generations, rollback</text>
+<text x="260" y="510.5" class="label" text-anchor="end">nixos-real</text>
+<rect x="270.0" y="498.0" width="529.1" height="16" rx="3" fill="#8a52c8"/>
+<text x="805.1" y="510.5"><tspan class="val">377 MiB</tspan></text>
+<text x="260" y="534.5" class="label" text-anchor="end">nixos-real-initrdless</text>
+<rect x="270.0" y="522.0" width="525.8" height="16" rx="3" fill="#8a52c8"/>
+<text x="801.8" y="534.5"><tspan class="val">365 MiB</tspan></text>
+<text x="260" y="558.5" class="label" text-anchor="end">nixos-real, musl candidate</text>
+<rect x="270.0" y="546.0" width="506.7" height="16" rx="3" fill="#8a52c8"/>
+<text x="782.7" y="558.5"><tspan class="val">302 MiB</tspan><tspan class="note" dx="8">glibc-free</tspan></text>
+<text x="260" y="582.5" class="label" text-anchor="end">nixos-real-initrdless, musl</text>
+<rect x="270.0" y="570.0" width="503.3" height="16" rx="3" fill="#8a52c8"/>
+<text x="779.3" y="582.5"><tspan class="val">292 MiB</tspan><tspan class="note" dx="8">glibc-free</tspan></text>
+<rect x="20" y="648" width="12" height="12" rx="2" fill="#2f6fdf"/>
+<text x="38" y="658" class="legend">this repo, multi-user sandboxed nix-daemon</text>
+<rect x="341.2" y="648" width="12" height="12" rx="2" fill="#36a88f"/>
+<text x="359.2" y="658" class="legend">this repo, no nix-daemon</text>
+<rect x="543.5999999999999" y="648" width="12" height="12" rx="2" fill="#8a52c8"/>
+<text x="561.5999999999999" y="658" class="legend">this repo, rebuildable</text>
+<rect x="732.8" y="648" width="12" height="12" rx="2" fill="#9a9a9a"/>
+<text x="750.8" y="658" class="legend">external ISO</text>
+<text x="20" y="684" class="foot">Boot-only and ISO sizes are compressed read-only images; rebuildable VMs are uncompressed writable ext4 disks.</text>
+<text x="20" y="700" class="foot">systemd-slim vs the 91 MiB ISO: both boot systemd with NixOS activation and no Nix — 4.8× smaller here, via a custom kernel and a pruned store.</text>
+</svg>

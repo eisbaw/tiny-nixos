@@ -27,6 +27,8 @@ $ nix develop -c just nix-tiny run    # serial console; Ctrl-A X quits
 
 ## Variants
 
+![Image sizes of every variant next to the published minimal NixOS ISOs, log scale](sizes.svg)
+
 ### Boot-only images — all writable state lives in RAM
 
 Booted, probed and discarded: a fixed system image with no persistence and no rebuild. The `-nix` siblings add a multi-user sandboxed `nix-daemon` over a tmpfs overlay of the projected store.
@@ -37,6 +39,7 @@ Booted, probed and discarded: a fixed system image with no persistence and no re
 | [systemd-slim](systemd-slim/) | 18.832 | systemd | Yes | No |
 | [busybox-activation](busybox-activation/) | 8.062 | BusyBox | Yes | No |
 | [busybox-initramfs](busybox-initramfs/) | 4.000 | BusyBox | No | No |
+| *External:* [siraben's smallest bootable NixOS ISO](https://gist.github.com/siraben/a8fce9912891d85e1ec3cf74081ba4f6) | 91 | systemd | Yes | No |
 | [busybox-with-nix](busybox-with-nix/) | 31.605 | BusyBox | Yes | No |
 | [systemd-nix](systemd-nix/) | 35.734 | systemd | Yes | Yes |
 | [systemd-slim-nix](systemd-slim-nix/) | 29.289 | systemd | Yes | Yes |
@@ -45,6 +48,8 @@ Booted, probed and discarded: a fixed system image with no persistence and no re
 | [nix-tiny](nix-tiny/) | 4.979 | BusyBox | No | Yes |
 
 The base images are tested with 32–128 MiB of RAM. The `-nix` siblings of the BusyBox variants are tested with 128 MiB, and the systemd ones with 256 MiB, because less RAM thrashes the compressed store.
+
+The external ISO row is for comparison: an immutable xz-squashfs ISO that boots systemd with NixOS activation to a root shell, with no Nix, networking or `switch-to-configuration`. Its like-for-like variant here is `systemd-slim`, which is 4.8× smaller mainly because of the custom kernel and the pruned store. Most of the ISO's closure trims (slim systemd and minimal util-linux overlays, dbus on the slim systemd without X11, empty hwdb, no lastlog, perlless `/etc`) are also used in [nixos-real](nixos-real/).
 
 ### Rebuildable NixOS VMs — persistent ext4 root, generations, rollback
 
@@ -97,6 +102,11 @@ The flake input and every `pin.nix` fetch the same nixexprs tarball, so flake bu
 ## Provenance
 
 The five base images have the same byte sizes and partition layouts as the original boot-tested disks. Their contents differ in bytes because the kernel is compiled with the pinned gcc 15.3 and the timestamps differ. The `systemd` variant is a reconstruction: its original sources were lost, so it is built as `systemd-slim` without the four size-reduction steps. `busybox-with-nix` is the original single-user experiment, with Nix 2.28.3 from the official installer and no daemon or sandbox. It predates the nix-daemon requirement and is kept for comparison.
+
+## References
+
+- natkr, [NixOS but smol](https://natkr.com/2026-06-19-nixos-but-smol/): a stock minimal NixOS ISO from 458 MiB to 183 MiB.
+- siraben, [Smallest bootable NixOS ISO](https://gist.github.com/siraben/a8fce9912891d85e1ec3cf74081ba4f6): continues that post from 183 MiB to 91 MiB.
 
 ## License
 
