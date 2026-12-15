@@ -1,0 +1,50 @@
+# Runs inside the container (`sh -s < probe`): evaluation, store integrity, an unsandboxed
+# build, a sandboxed build if the runtime allows it, and GC safety of the shipped closure.
+# PROBE_REQUIRE_SANDBOX=1 makes an unusable Nix sandbox an error instead of a report.
+set -eu
+# Offline: only local evaluation and builds are under test here.
+export NIX_CONFIG="substituters =${NIX_CONFIG:+
+$NIX_CONFIG}"
+nix --version
+test "$(nix-instantiate --eval -E '1 + 1')" = 2
+nix-store --verify --check-contents
+
+# The builder reports whether it can see the container's /etc/nix/nix.conf (only unsandboxed),
+# and fails unless that matches the requested mode. `mode` is part of the derivation, so the two
+# builds have different outputs and neither can be satisfied by the other.
+cat >/tmp/probe.nix <<'EOF'
+{ mode }:
+derivation {
+  name = "container-probe-${mode}";
+  system = builtins.currentSystem;
+  builder = "/bin/sh";
+  inherit mode;
+  args = [ "-c" "r=unsandboxed; [ -e /etc/nix/nix.conf ] || r=sandboxed; [ $r = $mode ] && echo $r >$out" ];
+}
+EOF
+build() { nix-build --no-out-link /tmp/probe.nix --argstr mode "$1" --option sandbox "$2" --option sandbox-fallback false; }
+
+out=$(build unsandboxed false)
+test "$(cat "$out")" = unsandboxed
+echo "BUILD_UNSANDBOXED_OK $out"
+if out=$(build sandboxed true); then
+  test "$(cat "$out")" = sandboxed
+  echo "BUILD_SANDBOXED_OK $out"
+elif [ "${PROBE_REQUIRE_SANDBOX:-0}" = 1 ]; then
+  echo "sandboxed build failed and PROBE_REQUIRE_SANDBOX=1" >&2
+  exit 1
+else
+  echo "BUILD_SANDBOXED_UNAVAILABLE"
+fi
+
+nix-store --verify --check-contents
+nix-collect-garbage >/dev/null
+# The image's GC roots must keep Nix itself and the CA bundle alive (verify alone would pass
+# if GC had deleted and unregistered them).
+nix_path=$(dirname "$(dirname "$(command -v nix)")")
+ca_path=$(dirname "$NIX_SSL_CERT_FILE")
+nix-store --check-validity "$nix_path" "$ca_path"
+test -f "$NIX_SSL_CERT_FILE"
+nix-store --verify --check-contents
+test "$(nix-instantiate --eval -E 'builtins.length (builtins.attrNames builtins)')" -gt 100
+echo CONTAINER_OK

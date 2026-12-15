@@ -1,0 +1,57 @@
+# Populates a container root filesystem in "$1". Shared by the single-layer image and the
+# dockerTools.buildLayeredImage comparison so both contain the same tree.
+# "$2" = store: copy the store paths into "$1/nix/store" (the layered image ships them as layers).
+set -eu
+root=$1 mode=$2
+case $mode in store | nostore) ;; *) echo "mkrootfs: bad mode '$mode'" >&2; exit 1 ;; esac
+[ -d "$root" ] || { echo "mkrootfs: $root is not a directory" >&2; exit 1; }
+root=$(cd "$root" && pwd)
+
+# The registered closure must be exactly Nix + CA bundle: anything else would be registered but
+# missing from the image (or shipped but unregistered, failing --verify).
+expected=$(printf '%s\n' @nix@ @caBundle@ | sort)
+[ "$(sort @closure@/store-paths)" = "$expected" ] || { echo "mkrootfs: unexpected closure: $(cat @closure@/store-paths)" >&2; exit 1; }
+
+mkdir -p "$root/bin" "$root/etc/nix" "$root/etc/ssl/certs" "$root/root" "$root/tmp" \
+  "$root/nix/store" "$root/nix/var/nix/gcroots" "$root/var/empty"
+
+# BusyBox multicall: one file, every applet a hard link (the single-layer tar keeps the links).
+cp @busybox@/bin/busybox "$root/bin/busybox"
+chmod 555 "$root/bin/busybox"
+applets=$("$root/bin/busybox" --list)
+[ -n "$applets" ] || { echo "mkrootfs: busybox --list is empty" >&2; exit 1; }
+for applet in $applets; do
+  [ "$applet" = busybox ] || ln "$root/bin/busybox" "$root/bin/$applet"
+done
+[ -e "$root/bin/sh" ] || { echo "mkrootfs: busybox has no sh applet" >&2; exit 1; }
+
+cat >"$root/etc/passwd" <<'EOF'
+root:x:0:0:root:/root:/bin/sh
+nobody:x:65534:65534:nobody:/var/empty:/bin/false
+EOF
+cat >"$root/etc/group" <<'EOF'
+root:x:0:
+nogroup:x:65534:
+EOF
+install -m444 @nixConf@ "$root/etc/nix/nix.conf"
+# Conventional names for tools other than Nix (Nix itself reads NIX_SSL_CERT_FILE from the image config).
+ln -s @caBundle@/ca-bundle.crt "$root/etc/ssl/certs/ca-bundle.crt"
+ln -s ca-bundle.crt "$root/etc/ssl/certs/ca-certificates.crt"
+
+if [ "$mode" = store ]; then
+  cp -r @nix@ @caBundle@ "$root/nix/store/"
+fi
+
+# Register the closure in the image's own database, using the image's own Nix.
+@nix@/bin/nix-store --store "local?root=$root" --load-db <@closure@/registration
+# load-db stamps registrationTime with the wall clock; pin it so the image is reproducible.
+@sqlite@/bin/sqlite3 "$root/nix/var/nix/db/db.sqlite" 'UPDATE ValidPaths SET registrationTime = 1; VACUUM;'
+# gc-reserved-space: Nix recreates this 8 MiB ballast on first use; don't ship it.
+rm -f "$root/nix/var/nix/db/reserved"
+# load-db creates the (empty) store-optimisation directory; rmdir fails if it ever isn't empty.
+rmdir "$root/nix/store/.links"
+for path in @nix@ @caBundle@; do ln -s "$path" "$root/nix/var/nix/gcroots/"; done
+
+chmod 1777 "$root/tmp"
+chmod 700 "$root/root"
+chmod 555 "$root/var/empty"
