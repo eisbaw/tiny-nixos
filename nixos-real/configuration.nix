@@ -117,6 +117,10 @@ in
   # Normal boot does not need the QR-code error screen.
   boot.initrd.systemd.suppressedUnits = [ "systemd-bsod.service" ];
   boot.initrd.systemd.suppressedStorePaths = [ "${config.boot.initrd.systemd.package}/lib/systemd/systemd-bsod" ];
+  # No bus in stage 1: no initrd unit talks D-Bus, and systemctl falls back to PID 1's private
+  # socket (upstream's dbus.nix default exists only to hide that fallback's one-line notice).
+  # This drops dbus-daemon, libdbus, expat and libsystemd.so.0 from the initrd.
+  boot.initrd.systemd.dbus.enable = false;
   fileSystems."/" = { device = "/dev/disk/by-label/nixos"; fsType = "ext4"; };
 
   # Tools and services a headless VM doesn't need. nixos-rebuild and nixos-version stay.
