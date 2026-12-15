@@ -1,9 +1,10 @@
 ---
 id: TASK-22.1
 title: 'iso-baseline: reproduce siraben''s 91 MiB ISO on this repo''s pin'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-15T13:38:00Z'
+updated_date: '2026-12-15T13:39:00Z'
 labels: []
 dependencies: []
 references:
