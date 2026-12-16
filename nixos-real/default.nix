@@ -1,6 +1,11 @@
 # A minimal real NixOS: an unmodified NixOS system installed by nixpkgs' make-disk-image on a
 # persistent ext4 root, with boot-menu generations, nix-daemon and nixos-rebuild.
-{ pkgs ? import (import ./pin.nix) { }, musl ? false }:
+# ext4BlockSize: the root filesystem's block size in bytes. make-disk-image hardcodes 4096
+# for both mkfs.ext4 -b and its automatic sizing; smaller blocks waste less on the store's
+# many small files and directories. Its sizing also budgets two blocks per inode, which is
+# where most of the image's free space comes from: keep that budget at 8 KiB per inode, or
+# a 1 KiB image has no room left for even a sandboxed build (falsified with the stock rule).
+{ pkgs ? import (import ./pin.nix) { }, musl ? false, ext4BlockSize ? 4096 }:
 let
   lib = pkgs.lib;
   system = extra: if musl then import "${pkgs.path}/nixos/lib/eval-config.nix" {
@@ -10,7 +15,22 @@ let
   # What the check switches to: the same configuration plus one package.
   gen2 = system ({ pkgs, ... }: { environment.systemPackages = [ pkgs.hello ]; });
 
-  disk = import "${pkgs.path}/nixos/lib/make-disk-image.nix" {
+  makeDiskImage = let
+    src = builtins.readFile "${pkgs.path}/nixos/lib/make-disk-image.nix";
+    stock = "blockSize = toString (4 * 1024);";
+    inodeBudget = "diskUsage=$(( (diskUsage + 2 * numInodes) * \${blockSize} ))";
+    patched = builtins.replaceStrings [ stock inodeBudget ] [
+      "blockSize = toString ${toString ext4BlockSize};"
+      "diskUsage=$(( (diskUsage + ${toString (2 * 4096 / ext4BlockSize)} * numInodes) * \${blockSize} ))"
+    ] src;
+  in
+    assert lib.elem ext4BlockSize [ 1024 2048 4096 ];
+    # Fail loudly if a nixpkgs update moves either knob.
+    assert lib.hasInfix stock src && lib.hasInfix inodeBudget src;
+    if ext4BlockSize == 4096 then import "${pkgs.path}/nixos/lib/make-disk-image.nix"
+    else import (builtins.toFile "make-disk-image.nix" patched);
+
+  disk = makeDiskImage {
     inherit pkgs lib;
     inherit (gen1) config;
     name = "nixos-real";
