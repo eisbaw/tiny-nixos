@@ -1,0 +1,70 @@
+# Runs inside the container as `bash --login -s < probe` (podman: the image's Cmd plus -s).
+# Asserts the NixOS identity, activation results, login environment, core utilities and the
+# registered store. PROBE_TOPLEVEL / PROBE_LIBC are optional: when set (nix check), the
+# system path and the target libc are asserted too.
+set -euo pipefail
+# set +u before exiting: the login shell then runs /etc/bash_logout, which is not -u clean.
+fail() { echo "PROBE_FAIL: $*" >&2; set +u; exit 1; }
+
+# NixOS identity.
+. /etc/os-release
+[ "$ID" = nixos ] && [ "$VERSION_ID" = 26.05 ] || fail "os-release: ID=$ID VERSION_ID=$VERSION_ID"
+echo "OS_RELEASE_OK $PRETTY_NAME"
+toplevel=$(readlink /run/current-system)
+[ -z "${PROBE_TOPLEVEL:-}" ] || [ "$toplevel" = "$PROBE_TOPLEVEL" ] || fail "current-system is $toplevel"
+[ "$(readlink -f /nix/var/nix/profiles/system)" = "$toplevel" ] || fail "system profile is not current-system"
+case "$(nixos-version)" in "$VERSION_ID".*) ;; *) fail "nixos-version: $(nixos-version)" ;; esac
+echo "NIXOS_VERSION_OK $(nixos-version)"
+
+# Activation: /bin/sh, /usr/bin/env and /etc as the system's activate script sets them up.
+grep -qF "ln -sfn \"$(readlink /bin/sh)\" /bin/.sh.tmp" "$toplevel/activate" || fail "/bin/sh differs from activate"
+grep -qF "ln -sfn $(readlink /usr/bin/env) /usr/bin/.env.tmp" "$toplevel/activate" || fail "/usr/bin/env differs from activate"
+[ "$(/bin/sh -c 'echo $((6 * 7))')" = 42 ] || fail "/bin/sh"
+[ "$(/usr/bin/env printf ok)" = ok ] || fail "/usr/bin/env"
+for f in passwd group shadow; do [ -f /etc/$f ] && [ ! -L /etc/$f ] || fail "/etc/$f is not a regular file"; done
+[ "$(readlink /etc/profile)" = "$(readlink "$toplevel/etc/profile")" ] || fail "/etc/profile is not the system's"
+[ "$(cat /etc/hostname 2>/dev/null || hostname)" != "" ] || fail "hostname"
+[ "$(readlink /etc/mtab)" = /proc/mounts ] || fail "/etc/mtab"
+echo "ETC_OK $(find /etc -mindepth 1 | wc -l) entries"
+
+# Users (static userborn) and the login environment (/etc/profile -> set-environment).
+[ "$(id -u):$(id -g)" = 0:0 ] || fail "not root: $(id)"
+[ "$(id -un)" = root ] || fail "uid 0 is $(id -un)"
+root_entry=$(grep '^root:' /etc/passwd)
+[ "${root_entry##*:}" = /run/current-system/sw/bin/bash ] || fail "root shell: $root_entry"
+grep -q '^nixbld:' /etc/group || fail "no nixbld group"
+[ "${__NIXOS_SET_ENVIRONMENT_DONE:-}" = 1 ] || fail "/etc/profile did not source set-environment"
+[ "$LANG" = C.UTF-8 ] && [ "$NIX_REMOTE" = local ] && [ "$TZDIR" = /etc/zoneinfo ] || fail "environment: LANG=$LANG NIX_REMOTE=$NIX_REMOTE"
+case ":$PATH:" in *:/run/current-system/sw/bin:*) ;; *) fail "PATH=$PATH" ;; esac
+echo "ENVIRONMENT_OK SHELL=$BASH ${BASH_VERSION}"
+
+# Core utilities from the system profile.
+for tool in bash ls cat cp mv rm mkdir sort sha256sum grep sed find xargs less ip mount su login \
+  systemctl journalctl nix nix-store nixos-version; do
+  case "$(command -v "$tool")" in /run/current-system/sw/bin/*) ;; *) fail "$tool not in the system profile" ;; esac
+done
+work=$(mktemp -d)
+printf 'b\na\nc\n' >"$work/in"
+[ "$(sort "$work/in" | tr -d '\n')" = abc ] || fail sort
+[ "$(grep -c . "$work/in")" = 3 ] && [ "$(sed -n 2p "$work/in")" = a ] || fail "grep/sed"
+[ "$(find "$work" -name in | xargs cat | sha256sum | cut -c1-8)" = "$(printf 'b\na\nc\n' | sha256sum | cut -c1-8)" ] || fail "find/xargs"
+rm -r "$work"
+ip -V >/dev/null || fail ip
+# Not `| head -1`: under pipefail, head closing the pipe early fails the probe with SIGPIPE.
+systemd_version=$(systemctl --version)
+echo "${systemd_version%%$'\n'*}"
+case "${PROBE_LIBC:-}" in
+  "") ;;
+  musl) grep -qa ld-musl-x86_64 "$(readlink -f "$(command -v bash)")" || fail "bash is not musl-linked" ;;
+  glibc) grep -qa ld-linux-x86-64 "$(readlink -f "$(command -v bash)")" || fail "bash is not glibc-linked" ;;
+  *) fail "PROBE_LIBC=$PROBE_LIBC" ;;
+esac
+echo "UTILITIES_OK libc=${PROBE_LIBC:-unchecked}"
+
+# The image's own registered store: the whole system closure, valid and intact.
+nix --version
+[ "$(nix-store -q --requisites "$toplevel" | wc -l)" = "$(ls /nix/store | wc -l)" ] || fail "store differs from the system closure"
+nix-store --verify --check-contents
+echo "STORE_OK $(ls /nix/store | wc -l) paths"
+echo CONTAINER_OK
+set +u

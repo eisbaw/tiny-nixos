@@ -1,0 +1,41 @@
+# Populates the container root filesystem in "$1": the NixOS system closure, its registered
+# store database and system profile, and what the system's activation script would set up on
+# boot (activate: binsh, usrbinenv, /run/current-system; etc is materialized by setup-etc.py
+# because the overlay mount it would do is not available in a container). The container
+# runs a shell, not systemd, so nothing else here is done at runtime.
+set -eu
+root=$1
+[ -d "$root" ] && [ -z "$(ls -A "$root")" ] || { echo "mkrootfs: $root must be an empty directory" >&2; exit 1; }
+root=$(cd "$root" && pwd)
+
+toplevel=@toplevel@
+# The activation script must still do only what is replicated here; a NixOS update that adds
+# an activation snippet must fail the build, not ship an unactivated image.
+snippets=$(sed -n 's/^ *printf "Activation script snippet .* "\([^"]*\)" "$_localstatus"$/\1/p' "$toplevel/activate" | sort | tr '\n' ' ')
+[ "$snippets" = "binsh etc specialfs usrbinenv " ] || { echo "mkrootfs: unexpected activation snippets: $snippets" >&2; exit 1; }
+
+mkdir -p "$root/nix/store" "$root/nix/var/nix/profiles" "$root/nix/var/nix/gcroots" \
+  "$root/bin" "$root/usr/bin" "$root/run" "$root/tmp" "$root/root" "$root/var/empty" \
+  "$root/var/tmp" "$root/var/lib" "$root/var/log"
+while read -r path; do cp -a "$path" "$root/nix/store/"; done <@closure@/store-paths
+
+# Register the closure in the image's own database, using the image's own Nix.
+@nix@/bin/nix-store --store "local?root=$root" --load-db <@closure@/registration
+# load-db stamps registrationTime with the wall clock; pin it so the image is reproducible.
+@sqlite@/bin/sqlite3 "$root/nix/var/nix/db/db.sqlite" 'UPDATE ValidPaths SET registrationTime = 1; VACUUM;'
+rm -f "$root/nix/var/nix/db/reserved"   # 8 MiB GC ballast Nix recreates on first use
+rmdir "$root/nix/store/.links"          # empty store-optimisation directory
+# Generation 1 of the system profile (what nixos-rebuild / the docker-container profile
+# create); profiles are GC roots, so `nix-collect-garbage` keeps the system.
+ln -s "$toplevel" "$root/nix/var/nix/profiles/system-1-link"
+ln -s system-1-link "$root/nix/var/nix/profiles/system"
+
+# Activation, in the order of $toplevel/activate.
+ln -s @binsh@ "$root/bin/sh"
+python3 @setupEtc@ "$toplevel/etc" "$root/etc"
+ln -s @usrbinenv@ "$root/usr/bin/env"
+ln -s "$toplevel" "$root/run/current-system"
+
+chmod 1777 "$root/tmp" "$root/var/tmp"
+chmod 700 "$root/root"
+chmod 555 "$root/var/empty"
