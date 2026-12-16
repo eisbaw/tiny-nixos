@@ -50,7 +50,9 @@ printf 'b\na\nc\n' >"$work/in"
 [ "$(find "$work" -name in | xargs cat | sha256sum | cut -c1-8)" = "$(printf 'b\na\nc\n' | sha256sum | cut -c1-8)" ] || fail "find/xargs"
 rm -r "$work"
 ip -V >/dev/null || fail ip
-systemctl --version | head -1
+# Not `| head -1`: under pipefail, head closing the pipe early fails the probe with SIGPIPE.
+systemd_version=$(systemctl --version)
+echo "${systemd_version%%$'\n'*}"
 case "${PROBE_LIBC:-}" in
   "") ;;
   musl) grep -qa ld-musl-x86_64 "$(readlink -f "$(command -v bash)")" || fail "bash is not musl-linked" ;;
