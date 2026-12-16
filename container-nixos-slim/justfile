@@ -1,0 +1,41 @@
+# Recipes for the container-nixos-slim OCI/docker image (podman on the host for load/run).
+# musl=true selects the musl-libc build of the same system (`nix-build --arg musl true`).
+
+musl := "false"
+image := if musl == "true" { "localhost/container-nixos-slim-musl:latest" } else { "localhost/container-nixos-slim:latest" }
+
+# List available recipes.
+default:
+    @just --list
+
+# Build the image archive (.tar.gz, the `podman load` / `docker load` format) into ./result.
+[group('build')]
+build:
+    nix-build --arg musl {{musl}} -o result
+
+# Print exact sizes: system closure (NAR), layer, .tar, .tar.gz and .tar.xz.
+[group('build')]
+size:
+    @cat "$(nix-build --arg musl {{musl}} --no-out-link -A sizes)"
+
+# Remove the ./result symlink.
+[group('build')]
+clean:
+    rm -f result
+
+# Validate the archive format and run the probe in the extracted rootfs (inside the Nix build sandbox).
+[group('test')]
+check:
+    @cat "$(nix-build -E '(import ./. { musl = {{musl}}; }).check' --no-out-link)"
+
+# Load the image into podman and run the probe through the image's own login shell (Cmd).
+[group('test')]
+podman-check: build
+    podman load -i result
+    podman run --rm -i {{image}} /run/current-system/sw/bin/bash --login -s <source/probe
+
+# Load the image into podman and start an interactive NixOS login shell in it.
+[group('run')]
+run: build
+    podman load -i result
+    podman run --rm -it {{image}}
