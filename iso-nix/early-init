@@ -1,0 +1,63 @@
+#!/bin/busybox sh
+set -eu
+export PATH=/bin
+mount -t devtmpfs devtmpfs /dev
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+# The ATAPI drive appears asynchronously after the PIIX/ATA probe; 300 x 0.1 s bounds the wait
+# with ample slack for TCG (the probe takes well under a second there).
+i=0
+while [ ! -b /dev/sr0 ]; do i=$((i+1)); [ "$i" -lt 300 ] || { echo "early-init: no /dev/sr0" >&2; exit 1; }; sleep 0.1; done
+mount -t tmpfs -o mode=755 tmpfs /new
+mkdir -p /new/root /new/nix/store /new/nix/.ro-store /new/nix/.rw-store /new/run /new/dev /new/proc /new/sys /new/etc /new/bin /new/.rw-etc/upper /new/.rw-etc/work
+# Linux does not partition-scan CD-ROMs (sr disks have a single minor), so the isohybrid MBR's
+# partition 2 is not a block device. Read its start LBA (512-byte sectors) from the MBR itself,
+# the single source of truth written by xorriso, and loop-mount that extent.
+[ "$(od -An -tx1 -j510 -N2 /dev/sr0)" = " 55 aa" ] || { echo "early-init: no MBR on /dev/sr0" >&2; exit 1; }
+[ "$(od -An -tx1 -j466 -N1 /dev/sr0)" = " 83" ] || { echo "early-init: partition 2 is not type 0x83" >&2; exit 1; }
+start=$(od -An -tu4 -j470 -N4 /dev/sr0)
+start=$((start))
+[ "$start" -gt 0 ] || { echo "early-init: partition 2 has no start" >&2; exit 1; }
+losetup -r -o $((start * 512)) /dev/loop0 /dev/sr0
+mount -t squashfs -o ro,nosuid,nodev /dev/loop0 /new/nix/.ro-store
+# nix-daemon writes build outputs and its database; the CD is read-only, so the store is an
+# overlay with a RAM-backed upper layer (lost at power-off, bounded by tmpfs's default 50% RAM).
+mount -t tmpfs tmpfs /new/nix/.rw-store
+mkdir -p /new/nix/.rw-store/upper /new/nix/.rw-store/work
+mount -t overlay -o lowerdir=/new/nix/.ro-store,upperdir=/new/nix/.rw-store/upper,workdir=/new/nix/.rw-store/work,nosuid,nodev overlay /new/nix/store
+mount -t tmpfs tmpfs /new/run
+mkdir -p /new/run/nixos-etc-metadata
+mount -t erofs -o loop,ro /new/nix/store/c08ylsdvsj15scaxgs98kbxmm9jrq6mq-etc-metadata.erofs /new/run/nixos-etc-metadata
+mount -t overlay -o lowerdir=/new/run/nixos-etc-metadata::/new/nix/store/h1rg333ik8g70y9xbxcvv5drab5b3lhy-etc-lowerdir,upperdir=/new/.rw-etc/upper,workdir=/new/.rw-etc/work,redirect_dir=on,metacopy=on overlay /new/etc
+# Static BusyBox outside the store: the shell for the probes and, via nix.conf sandbox-paths,
+# /bin/sh inside the build sandbox.
+/bin/busybox cp /bin/busybox /new/bin/busybox
+/bin/busybox cp /nix-registration /nix-setup /nix-probe /nix-demo.nix /new/run/
+# The NixOS configuration (and so toplevel.txt and the store manifest) is iso-slim's, which has
+# nix.enable = false; the daemon is a runtime unit instead of part of the system closure.
+mkdir -p /new/run/systemd/system/multi-user.target.wants
+cat >/new/run/systemd/system/nix-daemon.service <<'UNIT'
+[Unit]
+Description=Nix daemon
+After=userborn.service
+
+[Service]
+# Under TCG from -cdrom, nix-setup takes about 45 s (not profiled), close enough to systemd's
+# default start timeout to fail on a loaded host; 300 s keeps a bound with slack.
+TimeoutStartSec=300
+ExecStartPre=/bin/busybox sh /run/nix-setup
+ExecStart=@nix@/bin/nix-daemon
+KillMode=process
+UNIT
+/bin/busybox ln -s ../nix-daemon.service /new/run/systemd/system/multi-user.target.wants/nix-daemon.service
+cat >/new/start <<'START'
+#!/nix/store/9g53s4a9kv7k5xbfjhyaxjymgw62di6r-bash-interactive-5.3p9/bin/bash
+set -e
+export IN_NIXOS_SYSTEMD_STAGE1=true
+/nix/store/8qs08g09sxyc5r0dy3kmkdvs4lrr90m8-nixos-system-nixos-26.05.15577.02c2b5b48355/prepare-root
+unset IN_NIXOS_SYSTEMD_STAGE1
+exec /run/current-system/systemd/lib/systemd/systemd
+START
+chmod 755 /new/start
+for fs in dev proc sys; do mount -o move "/$fs" "/new/$fs"; done
+exec switch_root /new /start
