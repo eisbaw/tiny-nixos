@@ -24,8 +24,15 @@ in
 {
   # perlless: userborn for users and an overlay-mounted /etc instead of the Perl activation
   # scripts; it also asserts that nothing in the system depends on Perl.
-  disabledModules = [ "config/system-path.nix" "security/wrappers/default.nix" ];
+  disabledModules = [ "config/system-path.nix" "security/wrappers/default.nix" "services/ttys/getty.nix" ];
   imports = [
+    # Backport nixpkgs b9ce8900b0 "nixos/getty: do not conditionalize on console" (#480686,
+    # after the 26.05 branch-off; also in ../iso-baseline/pin-compat.nix). The pinned getty
+    # module sits under `mkIf config.console.enable`, so console.enable = false (below) would
+    # drop every getty unit, including the serial autologin. Evaluating the pinned module as
+    # if console.enable were true is exactly that upstream change; it reads no other console.*.
+    (args@{ config, lib, pkgs, ... }: import (modulesPath + "/services/ttys/getty.nix")
+      (args // { config = config // { console = config.console // { enable = true; }; }; }))
     (modulesPath + "/profiles/minimal.nix")
     (modulesPath + "/profiles/perlless.nix")
     # Keep the stock wrapper C code, permissions and activation logic. pkgsStatic promotes
@@ -56,8 +63,7 @@ in
       # store-reference census cannot see. libcap (capsh, setcap, and captree, a 2 MiB Go
       # binary), patch (+ ed), gzip and the zstd/xz/attr command-line tools: no unit, unit
       # script, activation script, /etc file or gate invokes them. Their libraries stay
-      # (kmod, kbd, elfutils and coreutils link them directly), and kbd's decompressors
-      # dlopen() them through libkbdfile's RUNPATH before ever falling back to popen(gzip).
+      # (kmod, elfutils and coreutils link them directly).
       # Only this module's copy of the attrs: a global libcap override would rebuild systemd.
       # hostname stays: the dhcpcd hostname hook runs it through PATH.
       pkgs = pkgs // lib.genAttrs [ "curl" "netcat" "gnutar" "bzip2" "cpio" "diffutils"
@@ -117,6 +123,10 @@ in
   # Normal boot does not need the QR-code error screen.
   boot.initrd.systemd.suppressedUnits = [ "systemd-bsod.service" ];
   boot.initrd.systemd.suppressedStorePaths = [ "${config.boot.initrd.systemd.package}/lib/systemd/systemd-bsod" ];
+  # No bus in stage 1: no initrd unit talks D-Bus, and systemctl falls back to PID 1's private
+  # socket (upstream's dbus.nix default exists only to hide that fallback's one-line notice).
+  # This drops dbus-daemon, libdbus, expat and libsystemd.so.0 from the initrd.
+  boot.initrd.systemd.dbus.enable = false;
   fileSystems."/" = { device = "/dev/disk/by-label/nixos"; fsType = "ext4"; };
 
   # Tools and services a headless VM doesn't need. nixos-rebuild and nixos-version stay.
@@ -178,8 +188,8 @@ in
     # so a guest rebuild would otherwise need them in the closure or recompile both.
     systemd = lib.addMetaAttrs { outputsToInstall = [ "out" ]; } ((prev.systemd.override {
       # systemdMinimal's feature set (pkgs/top-level/all-packages.nix), except what NixOS needs:
-      # vconsole (console setup), logind (the rebuild tool's
-      # DBus bindings require login1.Manager.xml), PAM (user-sessions.service) and kmod.
+      # logind (the rebuild tool's DBus bindings require login1.Manager.xml), PAM
+      # (user-sessions.service) and kmod. No vconsole: console.enable is off (see below).
       withAcl = false; withAnalyze = false; withApparmor = false; withAudit = false;
       withHwdb = false; # the matching NixOS hardware database is overridden below
       withQrencode = false; # both initrd references to bsod are suppressed above
@@ -193,7 +203,7 @@ in
       withSysupdate = false; withSysusers = false; withTimedated = false; withTimesyncd = false;
       withTpm2Tss = false; withUserDb = false; withUkify = false; withBootloader = false;
       withPasswordQuality = false; withVmspawn = false; withLibarchive = false;
-      withVConsole = true; withFirstboot = false; withKexectools = false;
+      withVConsole = false; withFirstboot = false; withKexectools = false;
       withLibseccomp = false; withNspawn = false;
       }).overrideAttrs (p: {
         # pam_systemd_loadkey.so is invoked only by systemd-cryptsetup, which is not
@@ -233,7 +243,22 @@ in
     # libbsd only supplies readpassphrase(), for which shadow has its own fallback; tcb is
     # an alternative per-user shadow file layout. Users here live in /etc/shadow, written by
     # userborn and checked through PAM. One derivation, so su (shadow.su) follows.
-    shadow = prev.shadow.override { withLibbsd = false; withTcb = false; };
+    shadow = (prev.shadow.override { withLibbsd = false; withTcb = false; }).overrideAttrs (p: {
+      # Account tools nothing here runs. Kept: login and nologin (getty, PAM), passwd, chsh,
+      # newgrp/sg, newuidmap/newgidmap (the setuid wrappers and gettys reference these), and
+      # the imperative user/group tools of a mutableUsers system (useradd/usermod/userdel,
+      # groupadd/groupmod/groupdel, chpasswd; the gate runs some). userborn writes
+      # /etc/passwd, group and shadow itself and execs none of them. The removed ones are
+      # root-only consistency, migration and aging tools (no setuid wrapper exists for them):
+      # pwck/grpck, pwconv/pwunconv/grpconv/grpunconv, vipw/vigr, newusers, chgpasswd,
+      # gpasswd, groupmems, chage, chfn, expiry, faillog, logoutd, getsubids.
+      # Plain rm: a shadow update that renames one must fail here, not linger. postFixup:
+      # the sbin tools merge into bin/ only in the fixup phase, after postInstall.
+      postFixup = (p.postFixup or "") + ''
+        ( cd $out/bin && rm pwck grpck pwconv pwunconv grpconv grpunconv vipw vigr newusers \
+            chgpasswd gpasswd groupmems chage chfn expiry faillog logoutd getsubids )
+      '';
+    });
     # network-interfaces.nix adds pkgs.iputils (ping) to corePackages; no unit, gate
     # or service in this VM invokes ping. Replacing the attr is enough because nothing
     # else in the tree references iputils (referrer census + pin grep).
@@ -324,5 +349,10 @@ in
   networking.firewall.enable = false;
   networking.dhcpcd.wait = "background";
   services.getty.autologinUser = "root";
+  # Headless: serial console only. No keymap or font setup (systemd-vconsole-setup,
+  # /etc/vconsole.conf, /etc/kbd) and no kbd package, so loadkeys/setfont are gone and the
+  # VGA text console (kernel VT, getty@tty1) keeps the kernel's built-in US map and font.
+  # The bashless and container profiles upstream make the same choice.
+  console.enable = false;
   users.allowNoPasswordLogin = true;
 }
