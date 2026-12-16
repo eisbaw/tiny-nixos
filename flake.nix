@@ -16,12 +16,13 @@
         "systemd" "systemd-slim" "busybox-activation" "busybox-initramfs" "busybox-with-nix"
         "systemd-nix" "systemd-slim-nix" "busybox-activation-nix" "busybox-initramfs-nix" "nix-tiny"
         "nixos-real" "nixos-real-initrdless" "nixos-real-musl-dev"
-        "iso-baseline" "iso-slim" "iso-tiny" "container-nix-tiny"
+        "iso-baseline" "iso-slim" "iso-nix" "iso-tiny"
+        "container-nix-tiny" "container-nixos-slim"
       ];
       images = lib.genAttrs variants (name: import ./${name} { inherit pkgs; });
       # Hybrid ISOs keep .iso, OCI containers keep .tar.gz, raw disk images keep .img.
-      isoVariants = [ "iso-baseline" "iso-slim" "iso-tiny" ];
-      containerVariants = [ "container-nix-tiny" ];
+      isoVariants = [ "iso-baseline" "iso-slim" "iso-nix" "iso-tiny" ];
+      containerVariants = [ "container-nix-tiny" "container-nixos-slim" ];
       extension = name:
         if lib.elem name isoVariants then "iso"
         else if lib.elem name containerVariants then "tar.gz"

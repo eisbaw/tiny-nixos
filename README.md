@@ -43,6 +43,7 @@ Booted, probed and discarded: a fixed system image with no persistence and no re
 | *External:* [siraben's smallest bootable NixOS ISO](https://gist.github.com/siraben/a8fce9912891d85e1ec3cf74081ba4f6) | 91 | systemd | Yes | No |
 | [iso-baseline](iso-baseline/) (that ISO, rebuilt on this repo's pin) | 91.066 | systemd | Yes | No |
 | [iso-slim](iso-slim/) (`systemd-slim` as a `-cdrom`-bootable hybrid ISO) | 18.609 | systemd | Yes | No |
+| [iso-nix](iso-nix/) (`iso-slim` + static musl `nix-daemon`, `-cdrom` hybrid ISO) | 21.754 | systemd | Yes | Yes |
 | [busybox-with-nix](busybox-with-nix/) | 31.605 | BusyBox | Yes | No |
 | [systemd-nix](systemd-nix/) | 35.734 | systemd | Yes | Yes |
 | [systemd-slim-nix](systemd-slim-nix/) | 29.289 | systemd | Yes | Yes |
@@ -62,6 +63,8 @@ Pure-userspace container images tested with `nix flake check` (OCI/docker-save f
 | Variant | `.tar.gz` MiB | `.tar.xz` MiB | Uncompressed `.tar` MiB |
 |---|---:|---:|---:|
 | [container-nix-tiny](container-nix-tiny/) | 4.556 | 3.652 | 10.410 |
+| [container-nixos-slim](container-nixos-slim/) (perlless NixOS 26.05, glibc) | 55.517 | 30.450 | 161.338 |
+| [container-nixos-slim](container-nixos-slim/) `--arg musl true` (glibc-free) | 37.951 | 19.926 | 113.037 |
 
 ### Rebuildable NixOS VMs — persistent ext4 root, generations, rollback
 
@@ -69,11 +72,13 @@ Real NixOS installations: `nix-shell`, sandboxed multi-user builds, `nixos-rebui
 
 | Variant | MiB |
 |---|---:|
-| [nixos-real](nixos-real/) | 377.000 |
-| [nixos-real](nixos-real/) `--arg musl true` (glibc-free candidate) | 302.000 |
-| [nixos-real-initrdless](nixos-real-initrdless/) | 365.000 |
-| [nixos-real-initrdless](nixos-real-initrdless/) `--arg musl true` (glibc-free candidate) | 292.000 |
+| [nixos-real](nixos-real/) | 356.000 |
+| [nixos-real](nixos-real/) `--arg musl true` (glibc-free candidate) | 281.000 |
+| [nixos-real-initrdless](nixos-real-initrdless/) | 346.000 |
+| [nixos-real-initrdless](nixos-real-initrdless/) `--arg musl true` (glibc-free candidate) | 273.000 |
 | [nixos-real-musl-dev](nixos-real-musl-dev/) (under validation) | — | — |
+
+With opt-in `--arg ext4BlockSize 1024`, those four candidates drop a further 20–22 MiB raw (334.0 / 261.0 / 324.0 / 253.0 MiB) while passing the same offline 3-boot checks.
 
 All verified images boot Linux 6.18.66 and the pinned NixOS 26.05 (`nixos-26.05.15577.02c2b5b48355`); the native-musl development variant is still under validation. The serial consoles grant root access. The BusyBox variants start their services through inittab.
 

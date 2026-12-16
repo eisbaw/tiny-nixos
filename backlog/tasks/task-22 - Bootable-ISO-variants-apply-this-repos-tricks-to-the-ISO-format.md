@@ -1,10 +1,10 @@
 ---
 id: TASK-22
 title: 'Bootable ISO variants: apply this repo''s tricks to the ISO format'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-15T13:38:00Z'
-updated_date: '2026-12-15T13:39:00Z'
+updated_date: '2026-12-16T00:23:00Z'
 labels: []
 dependencies: []
 references:
@@ -21,7 +21,13 @@ Add bootable hybrid ISO (El Torito, CD-ROM + USB/disk) variants alongside the ra
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each ISO variant boots under QEMU from -cdrom (TCG) in its own check and reaches its probe
-- [ ] #2 ISO sizes measured in bytes and recorded per step in the variant README and hyp
-- [ ] #3 Root README table, flake outputs, justfile and sizes.svg list the ISO variants
+- [x] #1 Each ISO variant boots under QEMU from -cdrom (TCG) in its own check and reaches its probe
+- [x] #2 ISO sizes measured in bytes and recorded per step in the variant README and hyp
+- [x] #3 Root README table, flake outputs, justfile and sizes.svg list the ISO variants
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+All four ISO variants completed, verified under TCG -cdrom, wired into flake/justfile/README/sizes.svg, and recorded in hyp: iso-baseline (91.066 MiB), iso-slim (18.609 MiB), iso-nix (21.754 MiB), iso-tiny (5.049 MiB).
+<!-- SECTION:NOTES:END -->
