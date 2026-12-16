@@ -1,0 +1,35 @@
+# Recipes for the iso-nix ISO; also loadable as module `iso-nix` by the root justfile.
+
+# Guest RAM in MiB used by `run` (the checks use 256 too; see README.md).
+memory := "256"
+
+# List available recipes.
+default:
+    @just --list
+
+# Build the ISO into ./result.
+[group('build')]
+build:
+    nix-build -o result
+
+# Print the size of the built ISO.
+[group('build')]
+size: build
+    @stat -L -c %s result | awk '{ printf "iso-nix: %d bytes (%.3f MiB)\n", $1, $1 / 1048576 }'
+
+# Remove the ./result symlink.
+[group('build')]
+clean:
+    rm -f result
+
+# Boot the ISO twice from -cdrom under QEMU (TCG): the base login probe, then the nix-daemon probe.
+[group('test')]
+check:
+    nix-build -E '(import ./. {}).check' --no-out-link
+
+# Boot the ISO interactively on the serial console (Ctrl-A X quits); `sh /run/nix-probe` runs the daemon probe.
+[group('run')]
+run: build
+    "$(nix-build --no-out-link -E '(import (import ./pin.nix) {}).qemu')/bin/qemu-system-x86_64" \
+      -machine accel=kvm:tcg -cpu max -m {{memory}} -display none -serial mon:stdio -nic none \
+      -cdrom result -boot d
